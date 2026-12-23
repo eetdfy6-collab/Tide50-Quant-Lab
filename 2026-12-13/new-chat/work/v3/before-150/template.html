@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>潮汐 · 50 USDT 对照模拟</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f3;color:#1b3736;font:14px/1.55 'Segoe UI','Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums}
+header{background:#fff;border-bottom:1px solid #e1eae4}header>div,main{max-width:1200px;margin:auto;padding:0 30px}header>div,.row,h2,.key,.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}header>div{min-height:74px}.brand{font-size:19px;font-weight:700}.brand small{letter-spacing:1.2px;color:#14765d;font-size:11px}a{font-size:13px;font-weight:600;color:#00755d;text-decoration:none}a:hover{text-decoration:underline}nav{display:flex;align-items:center;gap:21px}
+h1,h2,p{margin:0}h1{letter-spacing:-.7px;font-size:27px}h2{font-size:16px;margin-bottom:19px}small,.small,footer,th{color:#637a76;font-size:12px;font-weight:400}.title{margin:27px 0 18px}.title p{margin-top:3px}.badge{color:#006551;font-weight:650;font-size:12px;background:#e0f5e9;display:inline-block;padding:5px 11px;border-radius:20px}.warn{background:#fff2d6;color:#80551c;padding:12px;border-radius:10px;margin-bottom:13px}.red{color:#ae3e47}.green{color:#05775b}.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}section,.summary{background:#fff;border:1px solid #e0e8e3;border-radius:16px;padding:20px 23px;margin-bottom:16px;min-width:0}.summary:first-child{background:#0c443e;color:#fff;border-color:transparent}.summary:first-child small{color:#b4d7cc}.summary:first-child .green{color:#9ae5bc}.summary:first-child .red{color:#ffb8ae}.summary b{font-size:15px}.summary strong{font-size:34px;letter-spacing:-1px;margin-right:9px}.details{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.details b{display:block;font-size:15px}.line{margin-top:10px;border-radius:5px;background:#ddebe6;overflow:hidden}.line div{height:5px;background:#088665;min-width:2px}.right{text-align:right}.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(290px,1fr);gap:16px}.metrics .row{margin:10px 0;font-size:13px}.metrics .row span{color:#637a76}.key{font-size:12px;font-weight:500}.key i{width:15px;height:3px;display:inline-block;margin:0 5px 3px 0}.table{overflow:auto;max-height:400px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px;text-align:right}td,th{padding:11px 10px;border-bottom:1px solid #edf2f0}td:first-child,th:first-child{text-align:left}th{background:#f6f9f7;position:sticky;top:0}tr:last-child td{border-bottom:0}td:first-child{font-weight:650}td .small{font-size:11px}.empty{padding:22px;color:#66817c;text-align:center;background:#f7faf9;border-radius:10px}.chart svg{width:100%;display:block}.note{padding:13px 0 0;font-size:12px;color:#607774}.title .small{font-size:13px}footer{text-align:center;padding:3px 0 26px}.half{display:grid;grid-template-columns:1fr 1fr;gap:16px}.event{display:flex;gap:14px;padding:7px 0;font-size:13px}.event small{white-space:nowrap}.chip{color:#07674e;background:#e2f6ed;padding:3px 9px;font-size:12px;border-radius:6px}.wait{background:#f0f3f3;color:#62756e}.missing{background:#fff0d6;color:#8d5c1d}
+@media(max-width:850px){.grid,.half{grid-template-columns:100%;gap:0}main,header>div{padding:0 15px}.details{grid-template-columns:1fr 1fr}.summary strong{font-size:27px}.summary,section{padding:16px}nav{gap:12px}.brand small{display:none}}
+@media(max-width:615px){.cards{grid-template-columns:100%;gap:0}.details{grid-template-columns:repeat(4,1fr)}.details b{font-size:13px}.title{align-items:start;flex-direction:column;margin-top:19px}.right{text-align:left}h1{font-size:22px}h2{font-size:15px}nav a{font-size:12px}.brand{gap:6px;font-size:16px}.brand svg{width:28px}nav a:last-child{display:none}.title p{font-size:12px}.summary{margin-bottom:12px}.key{gap:6px}.chart svg{min-height:135px}}
+</style></head><body>
+<header><div><div class="brand"><svg width="36" height="36" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="12" fill="#086858"/><path d="M6 19Q11 19 14 13T22 14T34 14 M6 26Q11 26 14 20T22 21T34 21 M10 31Q14 30 16 27T22 28T32 29" stroke="#AEF6D8" stroke-linecap="round" stroke-width="2.5"/></svg>潮汐 <small>TIDE 50</small></div>
+<nav><a href="trades.csv">成交明细 ↓</a><a href="equity.csv">权益记录 ↓</a><a href="snapshot.json">云端账本 ↓</a></nav></div></header>
+<main><div class="row title"><div><h1>OKX 云端 · 15 天模拟对照</h1><p class="small" id="period"></p></div><div class="right"><span class="badge" id="health"></span><p id="last" class="small"></p></div></div>
+<div id="warning" class="warn" hidden></div><div class="cards" id="cards"></div>
+<div class="grid"><section><h2>模拟权益 · USDT <span class="key"><span><i style="background:#07896a"></i>5分钟假突破</span><span><i style="background:#7986d3"></i>15分钟确认突破</span></span></h2><div id="chart" class="chart"></div><p class="note" id="diff"></p></section>
+<section class="metrics"><h2>观测进度 <small id="percent"></small></h2><div class="line"><div id="bar"></div></div><div id="progress"></div></section></div>
+<section><h2>行情与开仓状态<small>USDT 永续 · 30× 全仓参数</small></h2><div class="table" id="prices"></div><p class="note">每个账户独立使用 50 USDT 虚拟本金。短线、波段单笔名义金额上限分别为 10 和 7.50 USDT。低于最低订单金额或数量步长不足时跳过。</p></section>
+<section><h2>模拟持仓 <small>标记价格估值</small></h2><div id="pos" class="table"></div></section>
+<section><h2>最近成交 <small>平仓净额含开平手续费与资金费</small></h2><div class="table" id="trades"></div></section>
+<div class="half"><section><h2>运行记录</h2><div id="events" class="table"></div></section><section><h2>怎么看这次对照</h2><p>短线组只在假突破收回区间且有足够回归空间时考虑入场。波段组等待突破后再一根收盘确认方向。每组每天最多开仓 2 笔，同一时间最多 1 个仓位。</p><p class="note">两组都按单边手续费 0.05% 与滑点 0.06% 模拟，资金费按已公布的实际费率和结算前一小时线的收盘标记价估算。30× 为全仓杠杆上限，仓位由策略限制，未模拟交易所强平过程。此页面只显示本次运行记录。历史回测单独导出，不计入账户权益。停止或到期后按最后有效行情模拟平仓。</p></section></div>
+<footer>Cloudflare 云端模拟 · 仅调用OKX 公开行情 · 不读取账户或发送订单 · 时间均为北京时间 · 保持查看窗口运行时每分钟同步，关闭后仅显示最后快照</footer>
+</main><script>
+const data=__DATA__;
+const $=id=>document.getElementById(id), keys=['breakout','base'], label=['5分钟假突破','15分钟确认突破'], lines=['#07896a','#7986d3'];
+const dt=t=>new Date(t+28800000).toISOString().replace('T',' ').slice(0,19);
+const f=(n,p=4)=>Number(n).toFixed(p),sg=(n,p=4)=>(n>0?'+':'')+f(n,p),cl=n=>n>0?'green':n<0?'red':'';
+function tbl(id,heads,rows,empty){$(id).innerHTML=rows.length?'<table><thead><tr>'+heads.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<div class="empty">'+empty+'</div>';}
+const arr=keys.map(k=>data.accounts[k]);
+const rows=(pairs)=>pairs.map(([k,v])=>'<div class="row"><span>'+k+'</span><b>'+v+'</b></div>').join('');
+$('period').textContent=dt(data.start)+' 至 '+dt(data.end)+' · 第 2 轮';
+$('last').textContent='最近观测 '+dt(data.last);
+let late=Date.now()-data.last>150000;
+$('health').textContent=data.complete?'已结算':late?'数据待更新':data.message?'行情异常':'●  云端模拟中';
+let msg=data.complete?data.reason+' · '+dt(data.finished)+' · 请查看 final.md。':late?'本地副本已超过 150 秒未同步，请运行 02 查看云端结果并核对云端状态。':data.message;
+if(msg){$('warning').textContent=msg;$('warning').hidden=false;}
+$('cards').innerHTML=arr.map((a,i)=>'<div class="summary"><div class="row"><b>'+label[i]+'</b><small>'+(i?'主观察':'对照')+' · USDT</small></div><div><strong>'+f(a.eq)+'</strong> <b class="'+cl(a.eq-50)+'">'+sg(2*(a.eq-50),3)+'%</b></div><div class="details">'+[['净盈亏',sg(a.eq-50)],['最大回撤',f(a.dd*100,2)+'%'],['平仓次数',a.closed],['手续费',f(a.fees)]].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div></div>').join('');
+const tail=data.finished||data.last, pct=(tail-data.start)/(data.end-data.start)*100;
+$('bar').style.width=f(pct,3)+'%';$('percent').textContent=f(pct,2)+'%';
+$('progress').innerHTML=rows([['运行时长',Math.floor((tail-data.start)/3600000)+' 小时 '+Math.floor((tail-data.start)%3600000/60000)+' 分钟'],['有效快照',data.count+' 次'],['超过 150 秒的间隔',data.gaps.length+' 次'],['估算缺测',f(data.missed/60000,1)+' 分钟'],['累计请求异常',data.issues+' 次'],['净资金费 · 短 / 波',sg(arr[0].funding)+' / '+sg(arr[1].funding)]]);
+$('diff').textContent='短线相对波段 '+sg(arr[0].eq-arr[1].eq)+' USDT 。图中保留每 15 分钟最后一次有效观测。';
+const price=v=>f(v,v<10?5:v<100?3:2);
+const badge=v=>'<span class="chip '+(v.includes('低于')?'missing':v.includes('等待')?'wait':'')+'">'+v+'</span>';
+tbl('prices',['合约','标记价','24 小时区间位置','上期资金费率','最低名义金额（约）','5分钟假突破','15分钟确认突破'],Object.entries(data.quotes).map(([s,a])=>[a.contract,price(a.price),a.trend>0?'上部':a.trend<0?'下部':'中部或待更新',sg(a.rate*100,4)+'%',a.min+' U',...arr.map(b=>badge(b.status[s]))]));
+tbl('pos',['策略','合约','方向','数量','入场价','止损价','止盈价','浮动盈亏'],arr.flatMap((a,i)=>Object.entries(a.positions).map(([s,p])=>[label[i],s,p.qty>0?'多':'空',Math.abs(p.qty),price(p.entry),price(p.stop),price(p.take),sg((data.quotes[s].price-p.entry)*p.qty)])),'两组均为空仓');
+tbl('trades',['时间','策略','合约','动作','数量','成交价','单边费用','平仓净额','原因'],arr.flatMap((a,i)=>a.ledger.map(r=>[dt(r[0]),label[i],r[1],r[2],Math.abs(r[3]),price(r[4]),f(r[5]),r[7]==null?'—':sg(r[7]),r[8]])).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,40),'还没有模拟成交，等待符合规则的短线或波段信号');
+for(const [t,v] of data.events){const d=document.createElement('div');d.className='event';const tm=document.createElement('small');tm.textContent=dt(t).slice(5);d.append(tm,document.createTextNode(v));$('events').append(d);}
+function chart(){
+ const w=Math.max(275,$('chart').clientWidth),h=198,all=arr.flatMap(a=>a.curve.map(v=>v[1]));
+ const low=Math.min(...all,50),high=Math.max(...all,50),pad=Math.max(.02,(high-low)*.15);
+ const y=v=>12+(high+pad-v)/(high-low+2*pad)*(h-40);
+ const x=t=>4+(w-72)*(t-data.start)/Math.max(900000,tail-data.start);let html='';
+ for(let j=0;j<5;j++){
+ const v=low-pad+j*(high-low+2*pad)/4;
+ html+='<path d="M4 '+y(v)+'H'+(w-66)+'" stroke="#dce9e3" stroke-dasharray="4 4"/><text x="'+(w-58)+'" y="'+(y(v)+4)+'">'+f(v,3)+'</text>';
+ }
+ arr.forEach((a,i)=>{const pts=[[data.start,50],...a.curve];let d=pts.map(([t,v],j)=>(j?'L':'M')+x(t)+' '+y(v)).join(' ');
+ html+='<path d="'+d+'" fill="none" stroke="'+lines[i]+'" stroke-width="2" '+(i?'stroke-dasharray="4 5"':'')+'/><circle cx="'+x(pts.at(-1)[0])+'" cy="'+y(pts.at(-1)[1])+'" r="'+(i?2.5:5)+'" fill="'+lines[i]+'"/>';});
+ html+='<text x="5" y="194">'+dt(data.start).slice(5,16)+'</text><text text-anchor="end" x="'+(w-60)+'" y="194">'+dt(tail).slice(5,16)+'</text>';
+ $('chart').innerHTML='<svg role="img" aria-label="模拟权益走势" viewBox="0 0 '+w+' '+h+'" font-size="11" fill="#69817a">'+html+'</svg>';
+}
+chart();window.onresize=chart;if(!data.complete)setTimeout(()=>location.reload(),60000);
+</script></body></html>

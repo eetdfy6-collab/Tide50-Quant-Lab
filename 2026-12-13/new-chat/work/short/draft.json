@@ -1,0 +1,52 @@
+{
+  "start": 1796533200000,
+  "end": 1797138000000,
+  "old": [
+    {
+      "name": "顺势突破",
+      "trades": 5,
+      "profit": -0.2888,
+      "fees": 0.0377,
+      "slippage": 0.0452,
+      "wins": 1,
+      "ddPct": 1.2,
+      "long": 0,
+      "short": 5
+    },
+    {
+      "name": "原版均线",
+      "trades": 13,
+      "profit": -0.1507,
+      "fees": 0.0816,
+      "slippage": 0.0979,
+      "wins": 5,
+      "ddPct": 1.699,
+      "long": 8,
+      "short": 5
+    }
+  ],
+  "intraday": [
+    {
+      "name": "5分钟短线",
+      "trades": 76,
+      "profit": -2.866,
+      "fees": 0.8048,
+      "slippage": 0.9657,
+      "wins": 19,
+      "ddPct": 6.657,
+      "long": 50,
+      "short": 26
+    },
+    {
+      "name": "15分钟波段",
+      "trades": 32,
+      "profit": 0.0861,
+      "fees": 0.1814,
+      "slippage": 0.2177,
+      "wins": 11,
+      "ddPct": 1.274,
+      "long": 20,
+      "short": 12
+    }
+  ]
+}

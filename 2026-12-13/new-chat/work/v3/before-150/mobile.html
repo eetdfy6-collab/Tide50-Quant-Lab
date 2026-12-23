@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f7f7"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>潮汐 · 模拟账户</title>
+<style nonce="TIDENONCE">
+*{box-sizing:border-box}body{margin:0;background:#f4f7f7;color:#142f34;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;--green:#007c66;--blue:#405cc2;--light:#677d80;--line:#e8eeee}
+main{max-width:780px;margin:auto;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;min-height:40px;padding:0 9px;font-size:13px;font-weight:600;touch-action:manipulation}button:active{opacity:.65}button:disabled{opacity:.55}
+h1,h2,p{margin:0}h1{font-size:19px}h2{font-size:16px}small,.muted{color:var(--light);font-size:12px}
+.flex,header,.between,.tag,.tools,.legend,nav{display:flex;align-items:center;gap:8px}header,.between{justify-content:space-between}header{height:72px}
+.logo{width:35px;height:35px}.tag{font-size:11px;font-weight:600;padding:3px 7px;border-radius:6px;background:#e2eeec;color:#36605b}.tools{gap:0}.tools button{width:40px;padding:0;display:grid;place-items:center}.tools svg{width:20px;height:20px}.spin svg{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.hero{background:#093e41;color:white;border-radius:22px;padding:18px;position:relative;overflow:hidden}.hero>*{position:relative}.hero .water{position:absolute;right:0;top:0;height:100%;width:85%;opacity:.36;pointer-events:none}
+#health{font-size:13px;color:#91f4ce;font-weight:600}#health.bad{color:#ffdda2}#last{font-size:12px;color:#d0e4e0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.twins{gap:0;margin:22px 0 16px}.twin+ .twin{padding-left:16px;border-left:1px solid #ffffff30}
+.twin b{display:block;font-weight:600;font-size:clamp(21px,6.3vw,32px);line-height:1.5;letter-spacing:-.7px}
+.twin .flex{font-size:13px;color:#eefaf8}.twin small{color:#b9d6d2;font-size:11px}.twin .num{font-size:13px}
+.dot{display:inline-block;width:8px;height:8px;flex:none;border-radius:3px;background:var(--green)}.dot.d1{background:var(--blue)}.hero .dot{background:#6ff1c6}.hero .d1{background:#a9bbff}
+.hero .up{color:#78ffca}.hero .down{color:#ffa79f}.up{color:#007b59}.down{color:#c34342}
+#period{border-top:1px solid #ffffff24;padding-top:12px;font-size:12px;color:#d0e4e0}
+.twin .num{overflow-wrap:anywhere}.twin .num:before{content:"净收益 · 收益率";display:block;color:#b9d6d2;font-size:11px;margin:4px 0 2px}.water svg{width:100%;height:100%}
+.panel{background:#fff;border:1px solid #e5ecec;border-radius:19px;margin-top:12px;padding:16px;box-shadow:0 3px 12px #12363904}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:4px;font-size:13px;margin-top:8px}.row:first-child{margin-top:0}.row span{font-size:12px;color:var(--light)}.row b{font-weight:600}
+.kpi{padding:13px}.kpi .row:first-child{font-weight:600;margin-bottom:12px;font-size:13px}
+.switch{background:#f0f4f4;border-radius:9px;padding:3px;display:flex;gap:2px}.switch button{min-height:30px;font-size:12px;color:var(--light);border-radius:7px}.switch .on{background:white;color:#103f41;box-shadow:0 1px 5px #163f4224}
+.legend{margin:10px 0 3px;gap:14px;color:var(--light);font-size:12px}.legend .flex{gap:5px}
+#plot{position:relative;touch-action:pan-y;user-select:none}#plot svg{display:block;width:100%;height:148px}#tip{position:absolute;background:#103c40ed;color:white;pointer-events:none;top:0;border-radius:9px;padding:6px 10px;font-size:11px;white-space:pre-line}
+nav{border-bottom:1px solid var(--line);gap:20px}nav button{font-size:15px;padding:0 0 11px;color:var(--light);border-bottom:2px solid transparent}nav button.on{color:var(--green);border-color:var(--green)}
+.empty{text-align:center;padding:24px 0 15px}.empty svg{height:42px;width:58px;display:block;margin:0 auto 10px}.empty p{font-weight:600;margin-bottom:4px}
+.item{padding:14px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0;padding-bottom:0}.item strong{font-size:15px}.item .grid{grid-template-columns:repeat(3,1fr);margin:12px 0 6px;gap:9px}.item .grid b{display:block;font-size:13px}.item .grid small{font-size:11px}
+.note{font-size:12px;color:var(--light);margin-top:8px}.danger{background:#fff1d8;color:#86511a;padding:11px 13px;border-radius:12px;margin-bottom:12px;font-size:13px}
+footer{margin:16px 3px;color:var(--light);font-size:12px;line-height:1.9}footer button{padding:0;color:var(--green)}
+#login{max-width:415px;margin:7vh auto 0;padding:24px}#login h2{font-size:23px;line-height:1.4;margin-bottom:8px}#login p{color:var(--light);font-size:13px}
+#login input{border:1px solid #bfcecb;display:block;width:100%;margin:24px 0 12px;border-radius:12px;font-size:16px;padding:14px;text-transform:uppercase;background:#f9fbfb}
+#login button{background:#0a695c;color:white;border-radius:12px;width:100%;padding:13px;font-size:16px;margin-bottom:14px}
+#login .banner{height:92px;background:#0a4040;overflow:hidden;border-radius:16px;margin-bottom:23px}.banner svg{width:100%;height:100%}
+@media(max-width:365px){main{padding:0 10px 20px}.kpi{padding:10px 8px}.grid{gap:8px}.twin+.twin{padding-left:10px}.hero{padding:14px}.row,.row span,#period{font-size:11px}.tools button{width:35px}nav{gap:13px}.twin .num{font-size:11px}#last{font-size:11px}}
+@media(min-width:600px){.hero{padding:25px}.twin+.twin{padding-left:28px}.panel{padding:20px}.kpi .row,.kpi .row span{font-size:14px}header{height:84px}}
+</style></head><body>
+<main>
+<header><div class="flex"><svg viewBox="0 0 40 40" class="logo"><rect width="40" height="40" rx="13" fill="#096355"/><path d="M6 19Q11 19 14 13T22 14T34 14 M6 26Q11 26 14 20T22 21T34 21 M11 31Q14 28 19 29T30 29" stroke="#affbe0" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg><h1>潮汐</h1><span class="tag">OKX 模拟 · 第 2 轮</span></div>
+<div class="tools" id="tools" hidden><button id="reload" aria-label="刷新数据"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a8 8 0 1 0-1 6M20 4v6h-6"/></svg></button></div></header>
+<div role="status" id="err" class="danger" hidden></div>
+<div id="loading" class="muted">正在读取云端模拟账本…</div>
+<form id="login" class="panel" hidden>
+<div class="banner" id="banner"></div><h2>查看模拟账户</h2><p>用手机扫描电脑上的专属二维码，或输入查看码，查看两组策略的收益和持仓。</p>
+<input id="code" type="password" autocapitalize="characters" spellcheck="false" aria-label="查看码" autocomplete="current-password" placeholder="输入查看码" maxlength="32" required>
+<button id="enter">进入看板</button><p>仅供查看 · 请在自己的设备上使用。浏览器可记住访问权限 30 天。</p>
+</form>
+<div id="app" hidden>
+<section class="hero">
+<div class="water" id="water"></div>
+<div class="between"><span id="health"></span><span id="last"></span></div>
+<div class="grid twins" id="balances"></div>
+<div class="between" id="period"></div>
+</section>
+<div class="grid" id="stats"></div>
+<section class="panel"><nav id="nav"><button class="on">当前持仓</button><button>最近成交</button><button>盯盘状态</button></nav><div id="list"></div></section>
+<section class="panel">
+<div class="between"><h2>累计收益率</h2><div class="switch" id="range"><button data-days="1">近 24 小时</button><button data-days="0" class="on">全部</button></div></div>
+<div class="legend"><span class="flex"><i class="dot"></i>5分钟假突破</span><span class="flex"><i class="dot d1"></i>15分钟确认突破</span></div>
+<div id="plot"><div id="graph"></div><div id="tip" hidden></div></div>
+<p class="note" id="chartnote"></p></section>
+<section class="panel"><h2>运行记录</h2><div id="run"></div></section>
+<footer>5 分钟组观察假突破后收回区间。15 分钟组等下一根收盘确认突破。每组每天最多开仓 2 笔，同时最多 1 个仓位，持仓上限分别为 2 / 12 小时。行情缺失时可能延迟退出。<br>两组各以 50 USDT 独立模拟，采用 30× 全仓上限。净收益包含浮动盈亏、模拟手续费和估算资金费。持仓浮盈亏按标记价计算。未模拟强平。<br>时间均为北京时间，查看期间每分钟自动刷新。<br><button id="exit">退出此设备</button></footer>
+</div></main>
+<script nonce="TIDENONCE">
+'use strict';
+const $=id=>document.getElementById(id), names=['5分钟假突破','15分钟确认突破'], colors=['#00836d','#5e70d6'];
+const waves='<svg viewBox="0 0 320 150" preserveAspectRatio="none" fill="none">'+Array.from({length:23},(_,i)=>'<path d="M-15 '+(64+i*4)+' C140 '+(225-i*6)+' 199 '+(i*8-100)+' 347 '+(32+i*6)+'" stroke="'+(i<12?'#60eac0':'#68b7c9')+'" opacity="'+(.12+i*.017)+'" stroke-width="1.3"/>').join('')+'</svg>';
+$('banner').innerHTML=$('water').innerHTML=waves;
+let d,tab=0,days=0,busy=false,offset=0,points=[],scaleX,loggingOut=false;
+const time=t=>new Date(t+28800000).toISOString().slice(5,19).replace('T',' ');
+const money=(v,p=4)=>Number(v).toFixed(p),sg=(v,p=4)=>(+money(v,p)>0?'+':'')+money(v,p).replace(/^-0\.0+$/,money(0,p));
+const color=v=>v>0?'up':v<0?'down':'',price=v=>money(v,v>=1000?2:v>=10?3:5);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const row=(k,v,c='')=>'<div class="row"><span>'+k+'</span><b class="'+c+'">'+v+'</b></div>';
+const badge=i=>'<span class="flex"><i class="dot d'+i+'"></i>'+names[i]+'</span>';
+const empty=(a,b)=>'<div class="empty"><svg viewBox="0 0 60 46" fill="none"><circle cx="30" cy="23" r="23" fill="#eef7f5"/><path d="M11 28h11l5-12 6 16 5-10 3 6h8M17 12h7m12 0h7" stroke="#5b9388" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><p>'+a+'</p><small>'+b+'</small></div>';
+function health(){
+ if(!d)return;
+ const stale=Date.now()+offset-d.last>150000;
+ $('health').textContent=d.complete?'已结算':stale?'行情已延迟':d.alert?'采样异常':!d.scheduled?'等待调度':'● 云端运行中';
+ $('health').className=!d.complete&&(stale||d.alert||!d.scheduled)?'bad':'';
+ $('last').textContent='行情 '+time(d.last);
+}
+function render(){
+ health();
+ $('balances').innerHTML=d.accounts.map((a,i)=>'<div class="twin">'+badge(i)+'<div style="margin-top:11px"><small>账户权益 · USDT</small></div><b>'+money(a.eq)+'</b><div class="num '+color(a.eq-50)+'">'+sg(a.eq-50)+' · '+sg((a.eq-50)*2,3)+'%</div></div>').join('');
+ $('period').innerHTML='<span>'+ (d.complete?'模拟结束':'第 '+Math.min(15,Math.floor((d.last-d.start)/86400000)+1)+' / 15 天')+'</span><span>'+time(d.start).slice(0,5)+' — '+time(d.end).slice(0,11)+' 到期</span>';
+ $('stats').innerHTML=d.accounts.map((a,i)=>{
+  const f=a.positions.reduce((s,p)=>s+p.qty*(d.quotes[p.symbol]-p.entry),0);
+  return '<section class="panel kpi"><div class="row">'+badge(i)+'</div>'+row('持仓',a.positions.length+' 笔')+row('浮动盈亏',sg(f),color(f))+row('最大回撤',money(a.dd*100,2)+'%')+row('平仓胜率',a.closed?money(100*a.wins/a.closed,1)+'%':'—')+row('手续费',money(a.fees))+row('资金费',sg(a.funding))+'</section>';
+ }).join('');
+ $('run').innerHTML=row('第 2 轮开始',time(d.start))+row('最近完整信号收盘',d.signalClose?time(d.signalClose):'待更新')+row(d.complete?'结束时间':'计划结束',time(d.finished||d.end))+row('有效采样',d.cloudCount+' 次')+row('超过 150 秒的间隔',d.gaps+' 次')+row('采样异常',d.issues+' 次');
+ chart();list();
+}
+function list(){
+ let s='';
+ if(tab===0){
+  d.accounts.forEach((a,i)=>a.positions.forEach(p=>{
+   const px=d.quotes[p.symbol],v=p.qty*(px-p.entry);
+   s+='<div class="item"><div class="between"><div class="flex"><strong>'+esc(p.symbol)+'</strong><b class="'+color(p.qty)+'">'+(p.qty>0?'多':'空')+'</b></div>'+badge(i)+'</div><div class="grid">'+[['浮盈亏 U',sg(v),color(v)],['开仓价',price(p.entry)],['标记价',price(px)],['数量 · '+esc(p.symbol.slice(0,-4)),Math.abs(p.qty)],['止盈',price(p.take)],['止损',price(p.stop)]].map(([k,v,c])=>'<div><small>'+k+'</small><b class="'+(c||'')+'">'+v+'</b></div>').join('')+'</div><small>开仓 '+time(p.since)+'</small></div>';
+  }));
+  if(!s)s=empty('两组均为空仓',d.complete?'模拟已结束':'当前没有未平仓合约，可在盯盘状态查看各币种信号');
+ }else if(tab===1){
+  const entries=d.accounts.flatMap((a,i)=>a.ledger.map(r=>[i,r])).sort((a,b)=>b[1][0]-a[1][0]).slice(0,30);
+  for(const [i,[t,sym,act,q,px,fee,fund,net,why]] of entries){
+   s+='<div class="item"><div class="between"><strong>'+esc(sym)+' · '+esc(act)+'</strong>'+badge(i)+'</div>'+row('成交数量 / 价格',Math.abs(q)+' / '+price(px))+row('本次手续费',money(fee,5)+' U')+(net==null?'':row('平仓净收益',sg(net)+' U',color(net)))+'<small>'+time(t)+' · '+esc(why)+'</small></div>';
+  }
+  if(!s)s=empty('还没有成交','开仓和平仓后会显示最近 30 条记录');
+ }else for(const [k,v] of Object.entries(d.quotes)){
+  s+='<div class="item"><div class="between"><strong>'+esc(k)+'</strong><b>'+price(v)+'</b></div>'+d.accounts.map((a,i)=>row(names[i],esc(a.status[k]||'—'))).join('')+'</div>';
+ }
+ $('list').innerHTML=s;
+}
+function chart(){
+ if(!d)return;
+ const w=$('plot').clientWidth||320, end=d.finished||d.last, start=Math.max(d.start,days?end-86400000:d.start);
+ const xs=new Map([[d.start,[0,0]]]);
+ d.accounts.forEach((a,i)=>a.curve.forEach(([t,v])=>{if(!xs.has(t))xs.set(t,[0,0]);xs.get(t)[i]=(v-50)*2}));
+ const all=[...xs].sort((a,b)=>a[0]-b[0]);
+ points=all.filter(([t])=>t>=start);
+ if(!points.length)return;
+ if(points[0][0]>start&&start>d.start){
+  const prev=all.filter(([t])=>t<start).at(-1);
+  if(prev)points.unshift([start,prev[1]]);
+ }
+ const values=points.flatMap(v=>v[1]),hi=Math.max(0,...values),lo=Math.min(0,...values),pad=Math.max(.01,(hi-lo)*.12);
+ const y=v=>10+(hi+pad-v)/(hi-lo+2*pad)*108;
+ const x=scaleX=t=>5+(w-68)*(t-start)/Math.max(1,end-start);
+ let svg='<svg viewBox="0 0 '+w+' 148" role="img" aria-label="两组累计收益率走势">';
+ for(let j=0;j<3;j++){
+  const val=hi+pad-j*(hi-lo+2*pad)/2;
+  svg+='<path d="M5 '+y(val)+'H'+(w-61)+'" stroke="#dfebeb" stroke-dasharray="4 4"/><text x="'+(w-2)+'" y="'+(y(val)+4)+'" text-anchor="end" fill="#678185" font-size="10">'+money(val,2)+'%</text>';
+ }
+ for(let i=0;i<2;i++){
+  const path=points.map(([t,v],j)=>(j?'L':'M')+x(t).toFixed(1)+' '+y(v[i]).toFixed(2)).join(' ');
+  svg+='<path d="'+path+'" fill="none" stroke="'+colors[i]+'" stroke-width="'+(i?2:2.6)+'" stroke-linejoin="round" '+(i?'stroke-dasharray="6 4"':'')+'/><circle cx="'+x(points.at(-1)[0])+'" cy="'+y(points.at(-1)[1][i])+'" r="'+(i?2.7:4.6)+'" fill="'+colors[i]+'"/>';
+ }
+ const fmt=t=>time(t).slice(end-start>86400000?0:6,end-start>86400000?5:11);
+ $('graph').innerHTML=svg+'<g font-size="11" fill="#678185"><text x="4" y="141">'+fmt(start)+'</text><text x="'+(w-60)+'" y="141" text-anchor="end">'+fmt(end)+'</text></g></svg>';
+ $('tip').hidden=true;
+ $('chartnote').textContent=(points.every(p=>p[1][0]===p[1][1])?'两组曲线重合。':'')+'每 15 分钟保留一个点，轻触曲线查看。';
+}
+function probe(e){
+ if(!d||!points.length)return;
+ const box=$('plot').getBoundingClientRect(),x=e.clientX-box.left;
+ const [t,v]=points.reduce((a,b)=>Math.abs(scaleX(b[0])-x)<Math.abs(scaleX(a[0])-x)?b:a);
+ $('tip').hidden=false;$('tip').textContent=time(t)+'\n'+names[0]+' '+sg(v[0],3)+'%\n'+names[1]+' '+sg(v[1],3)+'%';
+ $('tip').style.left=Math.max(0,Math.min(box.width-$('tip').offsetWidth,x-54))+'px';
+}
+$('plot').onpointerdown=probe;$('plot').onpointermove=e=>{if(e.buttons)probe(e)};
+$('plot').onpointerleave=()=>{$('tip').hidden=true};
+function sw(id,fn){
+ const buttons=[...$(id).querySelectorAll('button')];
+ buttons.forEach((b,i)=>b.onclick=()=>{buttons.forEach(q=>q.classList.toggle('on',b===q));fn(i,b)});
+}
+sw('nav',i=>{tab=i;list()});sw('range',(_,b)=>{days=+b.dataset.days;chart()});
+const error=s=>{$('err').textContent=s;$('err').hidden=!s};
+function lock(){
+ d=null;points=[];$('tools').hidden=$('app').hidden=true;$('login').hidden=false;
+ for(const k of ['balances','stats','period','graph','tip','list','run','last','health','chartnote'])$(k).textContent='';
+}
+const post=(op,code='')=>fetch('/m/'+op,{method:'POST',cache:'no-store',headers:{'X-Tide-View':'1','X-Tide-Code':code},signal:AbortSignal.timeout(12000)});
+async function load(code){
+ if(busy||loggingOut)return;
+ busy=true;$('reload').classList.add('spin');$('enter').disabled=true;error('');
+ try{
+  if(code){
+   const auth=await post('login',code);
+   if(!auth.ok){lock();error('查看码无效，请重新扫码或核对输入。');return}
+  }
+  const res=await fetch('/m/data',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+  if(loggingOut)return;
+  if(res.status===401){lock();if(code)error('请允许浏览器保存本站 Cookie，再重新扫码。');return}
+  if(!res.ok)throw Error();
+  const data=await res.json();if(loggingOut)return;
+  d=data;offset=d.now-Date.now();
+  $('code').value='';$('login').hidden=true;$('tools').hidden=$('app').hidden=false;render();
+ }catch{
+  if(!d)lock();
+  error(d?'同步失败，正在显示上一次的数据。请检查网络后刷新。':'暂时无法连接云端，请检查网络后重新加载。');
+ }finally{
+  $('loading').hidden=true;$('reload').classList.remove('spin');$('enter').disabled=false;busy=false;
+ }
+}
+$('login').onsubmit=e=>{e.preventDefault();const code=$('code').value.toUpperCase().replace(/[\s-]/g,'');if(!/^[A-Z2-7]{20}$/.test(code))return error('请输入 20 位查看码，分隔符可省略。');load(code)};
+$('exit').onclick=async()=>{
+ if(loggingOut)return;
+ loggingOut=true;
+ try{const r=await post('logout');if(!r.ok)throw Error();lock();error('');window.scrollTo(0,0)}
+ catch{error('退出失败，请检查网络后再试。')}
+ finally{loggingOut=false}
+};
+$('reload').onclick=()=>load();
+window.addEventListener('resize',chart);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&d)load()});
+window.addEventListener('pageshow',e=>{if(e.persisted)load()});
+setInterval(()=>{if(!document.hidden&&d&&!d.complete)load()},60000);
+setInterval(health,10000);
+function scan(){
+ const code=location.hash.slice(1);
+ if(location.hash)history.replaceState(null,'',location.pathname);
+ load(/^[A-Z2-7]{20}$/.test(code)?code:'');
+}
+window.addEventListener('hashchange',scan);scan();
+</script></body></html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>潮汐 · 合约工作台</title>
+<link rel="stylesheet" href="style.css"><script src="ui.js" defer></script></head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="12" fill="#086858"/><path d="M6 19Q11 19 14 13T22 14T34 14 M6 26Q11 26 14 20T22 21T34 21 M10 31Q14 30 16 27T22 28T32 29" stroke="#AEF6D8" stroke-linecap="round" stroke-width="2.5"/></svg><span>潮汐<small>TIDE FUTURES</small></span></div>
+<nav><button id="now" class="selected">交易总览</button><button id="history">策略回测</button></nav>
+<div class="grow"></div><span id="mode" class="chip">连接本机</span><button id="pause" disabled>暂停开仓</button><button id="quit" class="quiet">停止程序</button></div></header>
+<main class="wrap">
+<section class="top"><div><div id="flag">BINANCE &nbsp; / &nbsp; USDⓈ-M</div><h1 id="heading">永续合约工作台</h1></div><div class="sync"><div id="health">正在同步</div><div id="updated"></div></div></section>
+<div id="alert" hidden role="alert"></div>
+<div id="live">
+<div class="stats" id="stats"></div>
+<div class="grid">
+<section class="card watch"><div class="title"><h2>行情与信号</h2><span>1 小时 · 标记价格</span></div><div class="scroll"><table><thead><tr><th>合约</th><th>标记价 / USDT</th><th>近 24 小时</th><th>资金费率</th><th>均线趋势</th><th>策略状态</th></tr></thead><tbody id="quotes"></tbody></table></div></section>
+<section class="card risk"><div class="title"><h2>策略与限额</h2><span class="chip">全仓 30×</span></div><div id="rules"></div><div class="hint">全仓共享合约余额。保护单可能滑点或无法成交，初始保证金不代表损失上限。</div></section>
+</div>
+<section class="card"><div class="title"><h2>当前持仓 <span id="count"></span></h2><span>单向持仓 · 多空双向信号</span></div><div class="scroll"><table><thead><tr><th>合约</th><th>方向</th><th>数量</th><th>开仓价</th><th>标记价</th><th>止损价</th><th>止盈价</th><th>浮动盈亏 / USDT</th></tr></thead><tbody id="positions"></tbody></table></div></section>
+<section class="card"><div class="title"><h2>账户权益</h2><span>最近 7 天内 · 15 分钟采样</span></div><div id="curve"></div></section>
+</div>
+<div id="replay" hidden>
+<div id="btstats" class="stats"></div>
+<section class="card"><div class="title"><h2>历史权益曲线</h2><span id="period"></span></div><div id="btcurve"></div><div class="caption" id="costs"></div></section>
+<section class="card explanation"><b>回测说明</b><p id="explain"></p>历史结果不能预测未来收益。切换至此页不会暂停交易。</section>
+</div>
+<section class="card"><div class="title"><div class="tabs"><button id="fills" class="selected">交易记录</button><button id="logs">运行日志</button></div><a href="trades.csv" id="csv">导出全部 CSV ↓</a></div>
+<div class="scroll" id="list"><table><thead><tr><th>时间 / UTC+8</th><th>合约</th><th>动作</th><th>数量</th><th>成交价</th><th>模拟手续费</th><th>模拟净损益</th><th>原因</th></tr></thead><tbody id="trades"></tbody></table></div>
+<div id="events" hidden></div><div class="caption" id="foot"></div></section>
+<footer>潮汐 &nbsp;·&nbsp; 本机运行 &nbsp; / &nbsp; 关掉网页后程序继续运行，停止程序不会自动平仓。所有时间均为 UTC+8，日亏损按 UTC 零点重置。</footer>
+</main></body></html>

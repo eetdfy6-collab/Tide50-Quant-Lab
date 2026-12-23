@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {createPaper,cycle,settle,pairs,finish,M} from './engine.mjs';
+const t=1_797_000_000_000, map=fn=>Object.fromEntries(pairs.map((s,i)=>[s,fn(i)])),px=map(()=>100),rules=map(()=>({tick:.01,minqty:.00001,maxqty:1e9,minimum:0}));
+const seed=capital=>Object.assign(createPaper(capital),{start:t-1,switchAt:t-1,latest:map(()=>({t:t-100,rate:0})),last:t-1,end:t+10*M});
+const sig=(bar,dirs)=>map(i=>({bar,close:100,atr:.6,side:dirs[i]||0,trend:dirs[i]||0,setup:'test'}));
+const near=(a,b)=>assert(Math.abs(a-b)<1e-7);
+for(const capital of [10,11,50,100]){
+ const d=seed(capital),a=d.accounts.shared;
+ cycle(d,t,sig(t,[1,-1,1,-1,1]),px,rules);
+ const count=capital===10?1:capital===11?2:5;
+ assert.equal(Object.keys(a.positions).length,count);
+ assert(a.positions.BTCUSDT.qty>0);
+ if(count>1)assert(a.positions.ETHUSDT.qty<0);
+ near(a.cash,capital-.075*count);
+ assert(a.eq>=5*count);
+ cycle(d,t+M,sig(t,[1,-1,1,-1,1]),px,rules);assert.equal(a.ledger.length,count);
+ const old=a.positions.BTCUSDT.qty;
+ cycle(d,t+2*M,sig(t+2*M,[-1]),px,rules);
+ assert(a.positions.BTCUSDT.qty<0);
+ assert.equal(a.ledger[count][2],'平多');assert.equal(a.ledger[count+1][2],'开空');
+ settle(d,'BTCUSDT',t+2*M,.0001,100);
+ settle(d,'BTCUSDT',t+2*M,.0001,100);
+ near(a.ledger[count][6],-old*.01);
+ near(a.positions.BTCUSDT.fund,0);
+ const q=a.positions.BTCUSDT.qty;
+ settle(d,'BTCUSDT',t+3*M,.0001,100);
+ near(a.funding,(-old-q)*.01);near(a.positions.BTCUSDT.fund,-q*.01);
+ near(a.cash,capital+a.ledger.reduce((n,r)=>n+(r[7]??0),0)+Object.values(a.positions).reduce((n,o)=>n+o.fund-o.fee,0));
+ d.quotes=map(()=>({price:100}));d.last=t+3*M;finish(d,t+4*M,'test');
+ assert.equal(Object.keys(a.positions).length,0);near(a.eq,capital+a.ledger.reduce((n,r)=>n+(r[7]??0),0));
+}
+console.log('PASS shared margin, mixed sides, reversal, no duplicate entries, late funding assigned once, ledger reconciliation');

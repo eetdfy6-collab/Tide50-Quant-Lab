@@ -1,0 +1,265 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {derive,SPAN} from './rules.mjs';
+const base=fileURLToPath(new URL('.',import.meta.url));
+const read=n=>JSON.parse(fs.readFileSync(base+n,'utf8').replace(/^\uFEFF/,''));
+const iso=d=>Date.parse('2026-'+d+'T00:00:00+08:00');
+const M=60000,H=60*M,DAY=24*H,FIVE=5*M,from=iso('08-01'),sep=iso('09-01'),cut=iso('10-01'),to=iso('12-23')+10*H;
+const pairs=['BTCUSDT','ETHUSDT','BNBUSDT','SOLUSDT','XRPUSDT'],map=fn=>Object.fromEntries(pairs.map(s=>[s,fn(s)]));
+const ix=s=>s.slice(0,-4);
+const aggregate=(rows,t)=>[t,rows[0][1],Math.max(...rows.map(r=>r[2])),Math.min(...rows.map(r=>r[3])),rows.at(-1)[4]];
+function collect(m,t,step,n){return Array.from({length:n},(_,i)=>m.get(t+i*step))}
+function bars(b,t,step,n){return Array.from({length:n},(_,i)=>{const u=t-step*(n-i);return aggregate(collect(b.five,u,FIVE,3),u)})}
+const x=map(s=>{
+ const name=ix(s),a=read('inputs/sep-'+name+'.json'),b=read('inputs/main-'+name+'.json'),c=read('marks/'+name+'.json'),z=read('tape/'+name+'.json');
+ const tape=read('prior/'+name+'.json');
+ const m=new Map(),tick=new Map(),v=new Map(),hour=new Map(),five=new Map(),f=z.f.filter(q=>q[0]<sep).concat(a.f.filter(q=>q[0]>=sep),b.f);
+ assert(c.warm.length===100&&c.m.length===(sep-from+8*H)/M&&z.deals.length===c.m.length);
+ for(let i=0;i<100;i++){const t=from+(i-100)*H;hour.set(t,[t,...c.warm[i]])}
+ assert(tape.length===(to-cut)/M);
+ let diff=0;
+ for(let t=from-8*H;t<to;t+=M){
+  const prior=t<sep,j=(t-(prior?from-8*H:t<cut?sep-8*H:cut))/M,q=prior?c:t<cut?a:b;
+  const d=prior?[t,...z.deals[j]]:t<cut?[t,...a.deals[j]]:tape[j],mark=[t,...q.m[j]];
+  assert(d[0]===t&&d.length>=6&&d[5]>=0);
+  for(const r of [mark,d])assert(r[3]>0&&r[3]<=Math.min(r[1],r[4])&&r[2]>=Math.max(r[1],r[4]));
+  m.set(t,mark);tick.set(t,d);
+  if(t%FIVE===0&&!prior)v.set(t,[t,0,0,0,0,q.v[j/5]]);
+  if(prior&&t>=sep-8*H){
+   const u=(t-sep+8*H)/M;
+   if(c.m[j].some((p,k)=>p!==a.m[u][k])||z.deals[j].some((p,k)=>Math.abs(p-a.deals[u][k])>1e-7))diff++;
+  }
+ }
+ for(let t=from-8*H;t<to;t+=FIVE){
+  five.set(t,aggregate(collect(m,t,M,5),t));
+  if(t>=from&&t%H===0)hour.set(t,aggregate(collect(m,t,M,60),t));
+  const sum=collect(tick,t,M,5).reduce((n,r)=>n+r[5],0);
+  if(t<sep)v.set(t,[t,0,0,0,0,sum]);else assert(Math.abs(sum-v.get(t)[5])<.00001);
+ }
+ console.log(name,'overlap differences',diff,'rates',f.length);
+ return {m,tick,v,hour,f,five}
+});
+const specs=read('spec/okx_public.json').instruments.data;
+const lots=map(s=>{
+ const a=specs.find(v=>v.instId===s.slice(0,-4)+'-USDT-SWAP');
+ assert(a&&a.ctType==='linear'&&a.state==='live'&&+a.lever>=30&&a.ctValCcy===s.slice(0,-4));
+ const unit=a.ctMult*a.ctVal;
+ return {contractStep:+a.lotSz,tick:+a.tickSz,step:+a.lotSz*unit,min:a.minSz*unit,max:a.maxMktSz*unit}
+});
+const tiers=map(s=>{const tier=read('inputs/'+ix(s)+'-tier.json').data[0];assert(tier.instFamily===ix(s)+'-USDT'&&+tier.tier===1&&+tier.maxLever>=30);return tier});
+const fundingStart=Math.max(...pairs.map(s=>x[s].f[0][0]));
+const verified=Math.max(from,Math.ceil((fundingStart+H+8*H)/DAY)*DAY-8*H);
+assert(fundingStart<=from-H);for(const s of pairs){
+ const f=x[s].f;
+ assert(f.every(([t,r],j)=>Number.isFinite(r)&&(!j||(t>f[j-1][0]&&t-f[j-1][0]<=8*H))));
+ assert(f.at(-1)[0]>=to-8*H);
+}
+const stateTimes=new Map();
+for(const s of pairs)for(const [t,rate] of x[s].f)if(t>=from&&t<to){
+ if(!stateTimes.has(t))stateTimes.set(t,[]);
+ stateTimes.get(t).push([s,rate,x[s].hour.get(t-H)[4]]);
+}
+function ema(hrs){const out=[hrs[0][4]];for(const h of hrs.slice(1))out.push(out.at(-1)+(h[4]-out.at(-1))*2/21);return out}
+function adx(hrs){
+ let up=0,down=0,range=0,avg=0;
+ for(let j=1;j<hrs.length;j++){
+  const a=hrs[j],b=hrs[j-1],u=a[2]-b[2],v=b[3]-a[3];
+  const k=j<=14?1:13/14;
+  up=up*k+(u>0&&u>v?u:0);down=down*k+(v>0&&v>u?v:0);
+  range=range*k+Math.max(a[2],b[4])-Math.min(a[3],b[4]);
+  if(j>=14){
+   const dx=up+down?100*Math.abs(up-down)/(up+down):0;
+   avg=j<=27?avg+dx/14:(avg*13+dx)/14;
+  }
+ }
+ return avg;
+}
+function context(s,h){
+ const b=x[s],hrs=Array.from({length:100},(_,i)=>b.hour.get(h-(100-i)*H));
+ const window=hrs.slice(-24),last=hrs.at(-1)[4],amp=(Math.max(...window.map(r=>r[2]))-Math.min(...window.map(r=>r[3])))/last;
+ const fourEnd=Math.floor(h/(4*H))*4*H;
+ const closes=Array.from({length:24},(_,j)=>b.hour.get(fourEnd-((23-j)*4+1)*H)[4]);
+ const strength=adx(hrs),dir=0;
+ const mid=Math.floor((h+8*H)/DAY)*DAY-8*H;
+ const prev=Array.from({length:24},(_,j)=>b.hour.get(mid-(24-j)*H));
+ const intraday=hrs.slice(-24),four=Array.from({length:4},(_,j)=>b.hour.get(fourEnd-(4-j)*H));
+ const bounds=rows=>[Math.min(...rows.map(z=>z[3])),Math.max(...rows.map(z=>z[2]))];
+ const ma=ema(hrs);
+ const direction=(v,w)=>v>0&&w>0?1:v<0&&w<0?-1:0;
+ const c4=Array.from({length:24},(_,j)=>[0,0,0,0,closes[j]]),m4=ema(c4);
+ return {hrs,dir,strength,amp,hr:direction(last-ma.at(-1),ma.at(-1)-ma.at(-4)),longer:direction(closes.at(-1)-m4.at(-1),m4.at(-1)-m4.at(-2)),pd:bounds(prev),day:bounds(intraday),four:bounds(four),ret:last/hrs.at(-25)[4]-1};
+}
+const ids=['FXG','PULL','SWEEP','LEVEL','RANK','MIX'];
+const sigs=new Map(),price=[],series=pairs.map(s=>x[s]);
+let ctx;
+for(let t=from;t<to;t+=M){
+ const rows=series.map(z=>z.m.get(t)),deals=series.map(z=>z.tick.get(t));
+ assert(rows.every(r=>r&&r[0]===t)&&deals.every(r=>r&&r[0]===t));
+ price.push({rows,deals,t});
+ if(t%SPAN) continue;
+ const h=Math.floor(t/H)*H;
+ if(t===h)ctx=map(s=>context(s,h));
+ const cands=Object.fromEntries(ids.map(id=>[id,[]])),trends=[];
+ for(let j=0;j<5;j++){
+  const s=pairs[j],b=x[s],e=ctx[s],h15=bars(b,t,SPAN,32);
+  const vols=Array.from({length:21},(_,u)=>{const v=t-(21-u)*SPAN;return [v,[0,1,2].reduce((n,k)=>n+b.v.get(v+k*FIVE)[5],0)]});
+  const p=derive(h15,e.hrs,vols),{atr,close,volumeRatio,trend}=p,last=h15.at(-1),prior=h15.at(-2);
+  trends[j]={trend,close};
+  if(e.amp<.03||atr/close<.0033||atr/close>.015||last[2]-last[3]>3*atr||volumeRatio<1.5)continue;
+  const line=ema(h15),lastRate=b.f.findLast(([u])=>u<=t-H);
+  assert(lastRate);const rate=lastRate[1];
+  const dist=Math.max(.008,Math.min(.02,2*atr/close));
+  const offer=(id,side)=>{
+   if(!side||rate*side>=.0001)return;
+   cands[id].push({j,s,side,close,dist,bar:t,limits:[e.pd,e.four].map(q=>q[side>0?1:0]),score:2*side*e.longer+Math.sign((e.ret-ctx.BTCUSDT.ret)*side)+Math.min(1,volumeRatio/10)});
+  };
+  if(p.side){
+   const d=p.side;
+   offer('FXG',d);offer('RANK',d);
+   // Distance from the prior-day / last complete 4h boundary to the entry, known at signal time.
+   const room=[e.pd,e.four].map(r=>d*(r[d>0?1:0]/close-1));
+   if(!room.some(v=>v>0&&v<Math.max(.029,2*dist+.0006)))offer('LEVEL',d);
+  }
+  const d=e.hr;
+  const pull=d&&e.longer===d&&d*((d>0?prior[3]:prior[2])-line.at(-2))<=0&&
+   d*(close-(d>0?prior[2]:prior[3]))>0&&d*(close-last[1])>0&&d*(close-line.at(-1))>0&&d*(close-line.at(-1))<=1.5*atr?d:0;
+  const up=[e.pd,e.day].some(z=>last[3]<z[0]&&close>z[0]),dn=[e.pd,e.day].some(z=>last[2]>z[1]&&close<z[1]);
+  const sweep=up===dn?0:up&&close>last[1]&&close>(last[2]+last[3])/2?1:dn&&close<last[1]&&close<(last[2]+last[3])/2?-1:0;
+  offer('PULL',pull);offer('SWEEP',sweep);offer('MIX',e.strength>=25?pull:sweep);
+ }
+ cands.RANK.sort((a,b)=>b.score-a.score||a.j-b.j);
+ sigs.set(t,{cands,trends});
+}
+const mon=t=>new Date(t+8*H).toISOString().slice(0,7);
+function run(lo,hi,id,config,record=false){
+ const {delay=1,cost=1,cap=5,lever=30,wick=true,trade=true,worst=false}=config;
+ const fee=.0005*cost,sl=.0006*cost,N=5*lever;
+ let denied=0,zeroHit=0;const rejected={};let shock=100,shockAt=null,shockDetail=null,minHead=100,maxDirectional=0;
+ let cash=100,eq=100,bottom=100,peak=100,dd=0,lowAt=lo,maxN=0,maxNAt=lo,minFree=100,blocked=0,openN=0,closed=0,w=0,liqGap=1;
+ let on=0,used=0,stopN=0,pt=0,least=Infinity,pnl=0,feeTotal=0,funding=0,worstGapEq=100,failedAt=0,week={},entryMonths={},trades=[],curve=[];
+ const pos=new Map(),usedSide=new Map(),taken={};
+ const mark=(r,adverse=false)=>cash+[...pos.values()].reduce((n,p)=>n+p.q*(r[p.j][adverse?(p.d>0?3:2):1]-p.entry),0);
+ function measure(v,t){
+  peak=Math.max(peak,v);dd=Math.max(dd,1-v/peak);if(v<bottom){bottom=v;lowAt=t}
+  if(v<5+N*(fee+sl)&&!pos.size&&!failedAt)failedAt=t;
+ }
+ function calc(p,raw){
+  const fill=raw*(1-p.d*sl),f=Math.abs(p.q)*fill*fee,gross=p.q*(fill-p.entry);
+  return {fill,f,gross,net:gross-p.fee-f+p.fund};
+ }
+ function close(p,raw,t,why){
+  if(price[Math.floor((t-from-(t===hi?1:0))/M)].deals[p.j][5]===0)zeroHit++;const z=calc(p,raw);cash+=z.gross-z.f;feeTotal+=z.f;
+  if(why.startsWith('SL'))stopN++;
+  if(why==='TP'){assert(z.net>=4);pt++;least=Math.min(least,z.net)}
+  pnl+=z.net;closed++;w+=Number(z.net>0);pos.delete(p.j);
+  if(record)trades.push({s:p.s,side:p.d,start:p.time,end:t,slip:Math.abs(p.q)*sl*(p.entry/(1+p.d*sl)+raw),bar:p.bar,entry:p.entry,needed:p.reach/p.entry,exit:z.fill,notional:p.N,margin:p.N/lever,contracts:p.contracts,net:z.net,fund:p.fund,fees:p.fee+z.f,why});
+ }
+ for(let t=lo;t<hi;t+=M){
+  const i=(t-from)/M,bar=t-t%SPAN,{rows:r,deals}=price[i],sig=sigs.get(bar);
+  const exec=trade?deals:r;
+  if(record&&t%H===0)curve.push([t,mark(r)]);
+  if(!record&&!pos.size&&(t-bar>=5*M||!sig.cands[id].length)){t=bar+SPAN-M;continue}
+  if(!pos.size&&(t===lo||t-bar<delay*M||t-bar>=5*M||!sig.cands[id].length))continue;
+  if(pos.size){
+   for(const [s,rate,ref] of stateTimes.get(t)||[]){
+    const p=pos.get(pairs.indexOf(s));
+    if(!p||p.time>=t)continue;
+    const delta=-p.q*rate*ref;p.fund+=delta;cash+=delta;funding+=delta;
+   }
+   measure(mark(r),t);
+   for(const p of pos.values()){
+    const {d,j}=p,px=r[j][1],at=exec[j][1],ind=sig.trends[j],tick=lots[p.s].tick;
+    const trigger=d>0?px:bar>p.time?ind.close:null;
+    if(!p.moved&&trigger!=null&&d*(trigger/p.entry-1)>=p.dist){
+     const breakeven=(p.q*p.entry+p.fee-p.fund)/((p.q-Math.abs(p.q)*fee)*(1-d*sl));
+     const extra=(breakeven/p.entry-1)*d+.0011;
+     p.stop=(d>0?Math.ceil:Math.floor)(p.entry*(1+d*Math.max(.0025,extra))/tick)*tick;p.moved=true;
+    }
+    if(d*(px-p.stop)<=0)close(p,at,t,p.moved?'MOVE':'SL');
+    else if(d*(px-p.take)>=0&&calc(p,at).net>=4)close(p,at,t,'TP');
+    else if(bar>p.time&&ind.trend*d<0)close(p,at,t,'TURN');
+    else if(t-p.time>=12*H)close(p,at,t,'TIME');
+   }
+   measure(mark(r),t);
+  }
+  if(bar>lo&&t-bar>=delay*M&&t-bar<5*M)for(const v of sig.cands[id]){
+   const {j,side:d,s,dist}=v;
+   if(rejected[j]===bar||pos.has(j)||taken[j]===bar||usedSide.get(d)===bar||pos.size>=cap||Math.abs(r[j][1]/v.close-1)>.005)continue;
+   if(config.side1&&[...pos.values()].some(u=>u.d===d))continue;
+   let budget=N;const loss=dist+2*(config.surprise?.0011:(fee+sl));
+   if(config.risk){
+    const E=mark(r),active=[...pos.values()];
+    const A=active.reduce((n,u)=>n+u.N*u.loss,0),gross=active.reduce((n,u)=>n+Math.abs(u.q)*r[u.j][1],0);
+    const R=config.risk*E;budget=Math.max(0,Math.min(N,.01*R/loss,(.02*R-A)/loss,2*R-gross));
+   }
+   const lot=lots[s],entry=exec[j][1]*(1+d*sl),q=d*Math.floor(budget/entry/lot.step+1e-12)*lot.step,amt=Math.abs(q)*entry;
+   if(Math.abs(q)<lot.min-1e-12||Math.abs(q)>lot.max)continue;
+   const free=mark(r)-[...pos.values()].reduce((n,p)=>n+Math.abs(p.q)*r[p.j][1]/lever,0);
+   if(free<amt/lever+amt*fee+Math.max(0,(entry-r[j][1])*q)){blocked++;continue}
+   const stop=(d>0?Math.ceil:Math.floor)(entry*(1-d*dist)/lot.tick)*lot.tick;
+   const take=(d>0?Math.floor:Math.ceil)(entry*(1+2*d*dist)/lot.tick)*lot.tick;
+   assert(amt<=N+1e-6&&d*(entry-stop)>0);
+   const B=(d*entry+fee*entry+4/Math.abs(q))/((d-fee)*(1-d*sl)),reach=Math.max(d*(B-entry),d*(take-entry));
+   if(config.room&&v.limits.some(x=>d*(x-entry)>0&&d*(x-entry)<reach)){denied++;rejected[j]=bar;continue}
+   if(exec[j][5]===0)zeroHit++;
+   cash-=amt*fee;feeTotal+=amt*fee;
+   pos.set(j,{j,d,s,entry,q,loss,reach,N:amt,contracts:Math.round(Math.abs(q)/lot.step)*lot.contractStep,dist,stop,take,moved:false,time:t,fee:amt*fee,fund:0,bar});
+   taken[j]=bar;usedSide.set(d,bar);openN++;
+   const mo=mon(t);entryMonths[mo]=(entryMonths[mo]||0)+1;measure(mark(r),t);
+  }
+  if(pos.size){
+   const expo=[...pos.values()].reduce((n,p)=>n+Math.abs(p.q)*r[p.j][1],0);
+   const live=mark(r);if(expo>maxN){maxN=expo;maxNAt=t}
+   minFree=Math.min(minFree,live-expo/lever);on++;used=Math.max(used,pos.size);
+   // Simultaneous adverse shocks, before stops. No exact liquidation price is claimed.
+   worstGapEq=Math.min(worstGapEq,live-expo*(.10+fee+sl));
+   let netExpo=0,mm=0;
+   for(const p of pos.values()){
+    const n=p.q*r[p.j][1],tier=tiers[p.s];
+    assert(p.contracts<=+tier.maxSz);
+    netExpo+=n;mm+=Math.abs(n)*(+tier.mmr+fee);
+   }
+   const head=live-mm;
+   minHead=Math.min(minHead,head);
+   const direct=live-Math.abs(netExpo)*.1-expo*(fee+sl);
+   if(direct<shock){shock=direct;shockAt=t;shockDetail=[live,expo,netExpo,pos.size,[...pos.values()].map(p=>p.s+(p.d>0?'+':'-'))]}
+   maxDirectional=Math.max(maxDirectional,Math.abs(netExpo));
+   liqGap=Math.min(liqGap,live/expo);
+   if(wick)for(const p of pos.values()){
+    const {j,d}=p;
+    if(d*(r[j][d>0?3:2]-p.stop)<=0){
+     const basis=exec[j][1]/r[j][1];
+     close(p,worst?(d>0?Math.min(p.stop*basis,exec[j][3]):Math.max(p.stop*basis,exec[j][2])):p.stop*basis,t+M-1,p.moved?'MOVE_TOUCH':'SL_TOUCH');
+    }
+   }
+   measure(cash+[...pos.values()].reduce((n,p)=>n+p.q*(r[p.j][4]-p.entry),0),t+M-1);
+  }
+ }
+ for(const p of pos.values())close(p,(trade?price[(hi-from)/M-1].deals:price[(hi-from)/M-1].rows)[p.j][4],hi,'END');
+ measure(cash,hi);assert(Math.abs(pnl+100-cash)<1e-6&&openN===closed);
+ return {lo,hi,id,config,denied,zeroHit,shock,shockAt,shockDetail,minHead,maxDirectional,cash,bottom,lowAt,dd,peak,pnl,openN,entryMonths,w,stopN,pt,least:Number.isFinite(least)?least:null,maxN,minFree,used,on,blocked,worstGapEq,liqGap,failedAt,feeTotal,funding,...(record?{trades,curve}:{})};
+}
+
+const cases={base:{},level:{level:true},budget:{risk:1},levelBudget:{level:true,risk:1},roomBudget:{room:true,risk:1},half:{risk:.5},roomHalf:{risk:.5,room:true}};
+const scenarios={normal:{},double:{cost:2},surprise:{cost:2,surprise:true},bad:{worst:true,cost:2}};
+const periods={Aug:[from,sep],Sep:[sep,cut],Oct:[cut,iso('11-01')],Nov:[iso('11-01'),iso('12-01')],old:[sep,to],full:[from,to],last:[to-30*DAY,to]};
+const output={from,to,records:[],roll:[]};
+for(const [strategy,b] of Object.entries(cases))for(const [cfg,u] of Object.entries(scenarios)){
+ if(!b.risk&&cfg==='surprise')continue;
+ const c={...b,...u},id=b.level?'LEVEL':'FXG';
+ for(const [term,[lo,hi]] of Object.entries(periods))output.records.push({...run(lo,hi,id,c,true),strategy,cfg,term});
+ let worst,low;
+ for(let start=from;start+30*DAY<=to;start+=DAY){
+  const z=run(start,start+30*DAY,id,c);
+  output.roll.push({...z,strategy,cfg});
+  if(!worst||z.cash<worst.cash)worst=z;
+  if(!low||z.bottom<low.bottom)low=z;
+ }
+ for(const [term,t] of Object.entries({worst,low})){
+  const w=run(t.lo,t.hi,id,c,true);assert(Math.abs(w.cash-t.cash)<1e-7&&Math.abs(w.bottom-t.bottom)<1e-7);
+  output.records.push({...w,strategy,cfg,term});
+ }
+}
+fs.writeFileSync(base+'tests.json',JSON.stringify(output));
+console.log(output.roll.length,output.records.length);

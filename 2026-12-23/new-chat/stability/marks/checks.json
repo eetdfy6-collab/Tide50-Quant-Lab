@@ -1,0 +1,27 @@
+{
+  "BTC": {
+    "sha256": "880efdc860b0e162ef6b5a72e65e52db3bb42a5c7974ab63dae5771ba0a95a9c",
+    "matchAug1m": 480,
+    "matchAug1h": 100
+  },
+  "ETH": {
+    "sha256": "3e76277e1a8e97470dea54138cca61925dc65f1c43b00aa7e05a331595068ab9",
+    "matchAug1m": 480,
+    "matchAug1h": 100
+  },
+  "SOL": {
+    "sha256": "ff45ec689cc52bc7224d25ec7caf9ec745757db153fce0a7b47794303696b7d0",
+    "matchAug1m": 480,
+    "matchAug1h": 100
+  },
+  "XRP": {
+    "sha256": "fc9aa5d1ff0bf0d13fe0eaa26f740019bdb059a608aa14b8bb9f954f41c3cc67",
+    "matchAug1m": 480,
+    "matchAug1h": 100
+  },
+  "BNB": {
+    "sha256": "7b567d1c77b8f71fc4f6409f0bea255a0f4714113e3096ed96d8022849559afe",
+    "matchAug1m": 480,
+    "matchAug1h": 100
+  }
+}

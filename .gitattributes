@@ -1,0 +1,5 @@
+# Preserve exact hashes across Windows / macOS / Linux and GitHub archives.
+* -text
+*.gz binary
+*.pdf binary
+*.json -diff

@@ -1,0 +1,1 @@
+C. In training, similar or lower worst drawdown and improved net vs A in each direction. D has worse long net than C, no case for replacing the 2R exit. Total P&L remains negative in training. No tuning on last three blocks.

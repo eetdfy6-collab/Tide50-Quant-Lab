@@ -1,0 +1,12 @@
+{
+  "paper_balance": 1000,
+  "notional_fraction": 0.15,
+  "max_order_usdt": 150,
+  "max_positions": 3,
+  "stop_fraction": 0.015,
+  "take_fraction": 0.03,
+  "daily_loss_fraction": 0.02,
+  "fee_fraction": 0.0005,
+  "slippage_fraction": 0.0003,
+  "poll_seconds": 30
+}

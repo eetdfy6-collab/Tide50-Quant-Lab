@@ -1,0 +1,1 @@
+fast-pull vs reclaim. Freeze entry/exit before checking earlier 45 days, fixed notional 150 U, 2h exit, 2R take, 1.8 ATR stop, trend reversal exit. Compare net after costs, max drawdown, trade count and net per trade.

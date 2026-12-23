@@ -1,0 +1,49 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>潮汐 · P0 · 波段入场研究</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.65 system-ui,'Microsoft YaHei',sans-serif;color:#183244;background:#f1f5f6;font-variant-numeric:tabular-nums}main{max-width:1100px;margin:auto;padding:26px 20px}header{background:#103046;color:#fcffff;padding:26px;border-radius:18px}header small{color:#9ee0d6;letter-spacing:1px}h1,h2,h3,p{margin:5px 0 10px}h1{font-size:clamp(23px,4vw,34px)}h2{font-size:20px}header p{color:#def0f4}article{padding:20px;margin:16px 0;background:white;border:1px solid #dfe8ec;border-radius:16px}select,button{font:inherit;border:1px solid #bfd1d6;border-radius:8px;background:white;color:inherit;padding:7px 12px;cursor:pointer}label{display:grid;gap:3px;font-size:14px;color:#46606e}.filters{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.filters label{flex:auto}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.cards div{background:#f2f6f8;border-radius:10px;padding:12px;color:#546b7a;font-size:13px}.cards b{display:block;font-size:22px;color:#17394d}.scroll{overflow-x:auto}table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:14px}td,th{padding:9px 11px;border-bottom:1px solid #e5eef1;text-align:right}th{color:#566976;font-size:13px;background:#f3f7fa}td:first-child,th:first-child{text-align:left}td button{padding:3px 6px;border:none;background:none;text-align:left}tr.active,tr.active td:first-child{background:#dff5f0;color:#006b5c}td:first-child,th:first-child{position:sticky;left:0;background:white;z-index:1}tr:hover{background:#f3f8f9}.win,.cards b.win{color:#007968}.loss,.cards b.loss{color:#b44232}small,.muted{color:#566e7a;font-size:13px}a{color:#006b60}summary{cursor:pointer;font-weight:650}.note{background:#fff5e2;color:#7e5010;padding:13px;border-radius:9px;margin:12px 0}.bar{height:9px;width:110px;position:relative;background:#edf2f5;border-radius:6px}.bar:after{position:absolute;height:13px;border-left:2px solid #9c711a;left:75%;top:-2px;content:""}.bar i{display:block;background:#1d8291;border-radius:6px;height:100%}li{margin:8px 0}@media(max-width:640px){main{padding:12px}article,header{padding:14px}.cards{grid-template-columns:1fr 1fr}td,th{padding:7px 5px}.cards b{font-size:19px}td button{font-size:13px}.filters label{width:45%}select{width:100%}}
+</style>
+<main><header><small>潮汐 · OKX 永续合约研究　/　2026.12.23</small>
+<h1>P0 · 46 笔止损与波段入场</h1><p>在 100 U 主样本中，突破后统一等回踩的方案亏 16.88 U。只让追得太远的信号等待时，最大回撤由 19.77% 降至 12.35%，但 11 月只开了 39 单，且近期 6 笔仅赢 1 笔。没有方案达到上线条件。</p></header>
+<article><h2>止损是真正的问题吗</h2>
+<p>原组合 114 笔中，46 笔普通止损净亏 90.92 U。逐笔核对发现，19 笔在一小时内止损，只有 5 笔曾顺向走出半个初始止损距离，13 笔在止损前的分钟采样中一次也没有越过含滑点的入场价。</p>
+<div class="cards"><div>普通止损<b>46 笔</b></div><div>止损后 1 小时双达标<b>0 笔</b></div><div>至原 12 小时双达标<b>7 笔</b></div><div>延长后曾净亏 ≥4 U<b>17 笔</b></div></div>
+<p class="muted">双达标要求同时越过原 2R 价位、净赚至少 4 U。延长是假设忽略原止损和其他退出条件的事后检查，各组可重叠。最早也要等止损后 3 小时才达到目标。不能由此推断放宽止损有利。</p></article>
+<article><h2>三项门槛</h2>每个完整自然月合计开仓至少 40 笔，净胜率至少 75%，每笔主动止盈净赚至少 4 U。多空共用一份本金，BTC 网格另计。<div class="filters">
+<label>观察区间<select id="period"><option value="history">历史 59 天</option><option value="recent">近期 130 小时</option><option value="hold">较早留出 13 天</option></select></label>
+<label>模拟本金<select id="cap"><option value="100">100 U</option><option value="50">50 U</option></select></label>
+<label>成交情景<select id="scenario"><option value="0">普通成本</option><option value="1">入场延迟 1 分钟</option><option value="2">成本翻倍</option></select></label></div>
+<p id="windowlabel" class="muted"></p><div class="scroll"><table><thead><tr><th>点击方案看详情</th><th>净胜/平仓</th><th>净胜率</th><th>金线为 75%</th><th>11 月开仓</th><th>净额 U</th><th>最大回撤</th><th>最低止盈 U</th></tr></thead><tbody id="rows"></tbody></table></div><p class="muted">星号标注看过初次结果后增加的探索方案。空缺表示样本不适用。不同方案复用行情，收益不能相加。</p></article>
+<article><h2 id="title"></h2><p id="desc"></p><div class="cards" id="cards"></div><div class="note" id="leave"></div>
+<h3>盈利来自哪里</h3><div class="scroll"><table><thead><tr><th>分组</th><th>平仓</th><th>净赢</th><th>净胜率</th><th>净额 U</th><th>每单 U</th></tr></thead><tbody id="breakdown"></tbody></table></div>
+<small>方向、市场环境、离场原因和时间是同一批交易的四种分法，各组不能跨维度相加。按开仓时的信息划分市场环境。</small></article>
+<article><h2>结果如何解释</h2>
+<ul><li>低趋势强度并非稳定禁入条件。ADX14 低于 25 的 49 笔中，26 笔普通止损。前 30 天该组亏 18.17 U，后 29 天却赚 11.91 U，近期另赚 8.16 U。全部过滤会同时舍掉 20 笔盈利共 43.21 U。</li>
+<li>只按下跌趋势看，历史基线 48 笔赢 27 笔，净赚 39.12 U，近期仅 2 笔且均亏损。这里按已收盘的小时 ADX14 ≥25、4 小时收盘和 EMA12 同向定义，无法据此判断季节效应。该定义只用于分组。</li>
+<li>原通道回踩实验有 163 个等待事件，34 个确认、90 个超时、39 个失效。等待使许多直接延续的机会消失。强制等到离原突破边界 0.25 ATR 以内，11 月只开了 18 单。改成等一半也只开了 23 单。</li>
+<li>前一日高低点过滤后，历史回撤减少约 2.82 个百分点，但收益从 34.55 U 下降到 28.98 U。历史 30 笔被标为前方空间不足的基线单中，有 17 笔净盈利，总净额 +12.19 U。这个标签本身无法稳定区分输赢。完整重放允许后续替代开单，因此不能直接用删单的差值估计策略净额。</li></ul>
+<details open><summary>样本与风控口径</summary>
+<p>北京时间，所有区间左闭右开，独立重置本金。2026 年 10 月 20 日至 12 月 18 日为已使用过的 59 天。12 月 18 日至 23 日 10:00 为已看过的 130 小时。新增较早的 10 月 1 日至 14 日区间用于历史留出检查。该区间未参与首轮 P0 定规则，不代表向前实盘。带星号的 3 项已看过全部区间才设计，仅作为探索。只有 11 月覆盖整月。</p>
+<p>原策略 FXG 保留小时趋势、15 分钟确认、24 小时振幅、资金费筛选、每根信号柱同侧只新增一仓和按成本移动保护。单户 5 U × 30 倍，最多 5 币。ATR 取 14 根 15 分钟线，初始止损距离 2 ATR 约束在 0.8% 至 2%。主动止盈同时满足原 2R 与净赚 4 U。其他退出按实际净额记胜负。预测空间采用普通成本，未知未来资金费不参与信号，平仓纳入已结费率估算。</p>
+<p>突破回踩等候上限 4 根 15 分钟线。须触及指定范围、原边界外收盘且实体同向，原先已属于首次回踩的形态无需再等。失效不补开。没有用未来价格选单。正常单边手续费 0.05%、滑点 0.06%，压力情景同时翻倍，另测额外延迟 1 分钟入场。回撤按分钟标记价含浮动盈亏。未模拟强平、盘口深度、数量步长和分钟内先后路径。非节日或季节效应检验。</p>
+<p>采用 <a href="https://www.okx.com/docs-v5/en/">OKX 合约公开数据</a>。回踩检验参考 <a href="https://education.tradingriot.com/auction-market-theory">TradingRiot 的市场拍卖理论</a>。具体边界、阈值与时间均为本地实验定义。</p></details></article>
+</main><script>
+const data=__DATA__;
+const info={FXG:'上一轮研究基线。按原始突破或首次回踩信号入场，未在云端启用。',D:'确认收盘距离原边界大于 1 ATR 时跳过。',T:'突破后回测到原边界的 0.25 ATR 范围，等待顺向收盘。',H:'触及突破确认收盘与原边界的中点，等待收盘守住原边界。',P:'上一完整北京日方向端极值仍在前方且距离不足时放弃，已越界时保留。',W:'最近 8 段各 12 小时，至少两段从开盘到顺向最远价覆盖目标幅度。',K:'同时检查距离、前日极值和历史波动空间。',DH:'仅超过 1 ATR 的突破等待中点回踩，其余按基线。',SH:'仅前日极值或波动空间不足时等中点回踩。',KH:'距离过远或空间不足时等中点回踩。'};
+const $=id=>document.getElementById(id),fmt=(x,n=2)=>x==null?'—':x.toFixed(n),pct=x=>x==null?'—':fmt(x)+'%',cl=x=>x>=0?'win':'loss',money=x=>(x>0?'+':'')+fmt(x);
+let chosen='FXG';
+function render(){
+const his=$('period').value==='history',scenario=+$('scenario').value;
+const items=data.filter(r=>r.capital===+$('cap').value&&r.window===$('period').value&&r.cost===(scenario===2?2:1)&&r.delay===(scenario===1?1:0));
+$('windowlabel').textContent=his?'北京时间 2026 年 10 月 20 日至 12 月 18 日零点。只有 11 月覆盖整月。':$('period').value==='hold'?'10 月 1 日至 14 日零点，仅 13 天。没有交易的方案不记作 0% 胜率。':'北京时间 12 月 18 日零点至 23 日 10 时。单独起算，无法检验月度开单。';
+$('rows').innerHTML=items.map(r=>'<tr class="'+(r.k===chosen?'active':'')+'"><td><button data-k="'+r.k+'">'+r.k+(['DH','SH','KH'].includes(r.k)?'*':'')+' · '+r.name+'</button></td><td>'+r.w+'/'+r.n+'</td><td>'+pct(r.rate)+'</td><td><div class="bar"><i style="width:'+(r.rate||0)+'%"></i></div></td><td>'+(r.nov??'—')+'</td><td class="'+cl(r.pnl)+'">'+money(r.pnl)+'</td><td>'+pct(r.dd)+'</td><td>'+fmt(r.low,4)+'</td></tr>').join('');
+const r=items.find(r=>r.k===chosen);
+$('title').textContent=r.k+' · '+r.name;
+$('desc').textContent=info[r.k];
+$('cards').innerHTML=[['净盈亏 U',money(r.pnl),cl(r.pnl)],['平均每笔 U',r.n?money(r.pnl/r.n):'—',cl(r.pnl)],['有仓时间占比',pct(r.ex),''],['主动止盈笔数',r.tp,'']].map(([k,v,c])=>'<div>'+k+'<b class="'+c+'">'+v+'</b></div>').join('');
+$('leave').textContent=!r.n?'没有成交。':'贡献最大的开仓日为 '+r.best+'。扣除当天开仓的所有交易贡献，净额为 '+money(r.excl)+' U。这是集中度检查，未重新模拟资金占用。';
+$('breakdown').innerHTML=Object.entries(r.groups).map(([name,[n,w,h,net,avg]])=>'<tr><td>'+name+'</td><td>'+n+'</td><td>'+w+'</td><td>'+pct(h)+'</td><td class="'+cl(net)+'">'+money(net)+'</td><td>'+money(avg)+'</td></tr>').join('');
+}
+$('rows').onclick=e=>{const row=e.target.closest('tr');if(row){chosen=row.querySelector('button').dataset.k;render()}};
+for(const id of ['period','cap','scenario'])$(id).onchange=render;
+render();
+</script></html>

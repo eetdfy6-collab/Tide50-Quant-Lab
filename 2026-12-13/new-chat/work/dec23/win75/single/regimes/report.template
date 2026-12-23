@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>潮汐 · 市场环境与波段交易</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.65 system-ui,'Microsoft YaHei',sans-serif;color:#183244;background:#f1f5f6;font-variant-numeric:tabular-nums}main{max-width:1100px;margin:auto;padding:26px 20px}header{background:#103046;color:#fcffff;padding:26px;border-radius:18px}header small{color:#9ee0d6;letter-spacing:1px}h1,h2,h3,p{margin:5px 0 10px}h1{font-size:clamp(23px,4vw,34px)}h2{font-size:20px}header p{color:#def0f4}article{padding:20px;margin:16px 0;background:white;border:1px solid #dfe8ec;border-radius:16px}select,button{font:inherit;border:1px solid #bfd1d6;border-radius:8px;background:white;color:inherit;padding:7px 12px;cursor:pointer}label{display:grid;gap:3px;font-size:14px;color:#46606e}.filters{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.filters label{flex:auto}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.cards div{background:#f2f6f8;border-radius:10px;padding:12px;color:#546b7a;font-size:13px}.cards b{display:block;font-size:22px;color:#17394d}.scroll{overflow-x:auto}table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:14px}td,th{padding:9px 11px;border-bottom:1px solid #e5eef1;text-align:right}th{color:#566976;font-size:13px;background:#f3f7fa}td:first-child,th:first-child{text-align:left}td button{padding:3px 6px;border:none;background:none;text-align:left}tr.active,tr.active td:first-child{background:#dff5f0;color:#006b5c}td:first-child,th:first-child{position:sticky;left:0;background:white;z-index:1}tr:hover{background:#f3f8f9}.win,.cards b.win{color:#007968}.loss,.cards b.loss{color:#b44232}small,.muted{color:#566e7a;font-size:13px}a{color:#006b60}summary{cursor:pointer;font-weight:650}.note{background:#fff5e2;color:#7e5010;padding:13px;border-radius:9px;margin:12px 0}.bar{height:9px;width:110px;position:relative;background:#edf2f5;border-radius:6px}.bar:after{position:absolute;height:13px;border-left:2px solid #9c711a;left:75%;top:-2px;content:""}.bar i{display:block;background:#1d8291;border-radius:6px;height:100%}li{margin:8px 0}@media(max-width:640px){main{padding:12px}article,header{padding:14px}.cards{grid-template-columns:1fr 1fr}td,th{padding:7px 5px}.cards b{font-size:19px}td button{font-size:13px}.filters label{width:45%}select{width:100%}}
+</style>
+<main><header><small>潮汐 · OKX 永续合约研究　/　2026.12.23</small>
+<h1>市场环境与单账户波段交易</h1><p>本轮没有方案通过全部门槛。最有效的风险控制之一是减少同一时刻的同向开仓。历史回撤降低，但新行情中的盈利很依赖少数交易。</p></header>
+<article><h2>三项门槛</h2>每个完整自然月合计开仓至少 40 笔，净胜率至少 75%，每笔主动止盈净赚至少 4 U。多空共用一份本金，BTC 网格另计。<div class="filters">
+<label>观察区间<select id="period"><option value="history">历史 59 天</option><option value="recent">新增 130 小时</option></select></label>
+<label>模拟本金<select id="cap"><option value="100">100 U</option><option value="50">50 U</option></select></label>
+<label>成交情景<select id="scenario"><option value="0">普通成本</option><option value="1">入场延迟 1 分钟</option><option value="2">成本翻倍</option></select></label></div>
+<p id="windowlabel" class="muted"></p><div class="scroll"><table><thead><tr><th>点击方案看详情</th><th>净胜/平仓</th><th>净胜率</th><th>金线为 75%</th><th>11 月开仓</th><th>净额 U</th><th>最大回撤</th><th>最低止盈 U</th></tr></thead><tbody id="rows"></tbody></table></div><p class="muted">星号标注看过初次结果后增加的探索方案。空缺表示样本不适用。不同方案复用行情，收益不能相加。</p></article>
+<article><h2 id="title"></h2><p id="desc"></p><div class="cards" id="cards"></div><div class="note" id="leave"></div>
+<h3>盈利来自哪里</h3><div class="scroll"><table><thead><tr><th>分组</th><th>平仓</th><th>净赢</th><th>净胜率</th><th>净额 U</th><th>每单 U</th></tr></thead><tbody id="breakdown"></tbody></table></div>
+<small>方向、市场环境、离场原因和时间是同一批交易的四种分法，各组不能跨维度相加。按开仓时的信息划分市场环境。</small></article>
+<article><h2>研究结论与局限</h2>
+<ul><li>100 U 历史回放中，X 把同根 15 分钟线同向新仓限制为一笔。11 月仍开 62 笔，最大回撤由基线的 26.22% 降到 19.98%。成本翻倍后仍亏 23.09 U。</li>
+<li>持仓量增加过滤的历史胜率为 48.51%，新增时段 4 笔全亏。仅按 ADX 和 4 小时均线顺势入场，11 月只开了 37 笔。将宽幅震荡入场换成扫过高低点再收回，历史震荡部分 54 笔净亏 8.74 U。</li>
+<li>FXG 历史胜率 49.12%，但多头只贡献 3.65 U，空头贡献 30.90 U。新增时段仅 12 笔，扣掉贡献最大开仓日就从盈利变为亏损，暂不支持切换。没有根据这 130 小时追加拟合。</li></ul>
+<details><summary>查看交易公式、数据范围和风险</summary>
+<p>标的为 BTC、ETH、BNB、SOL、XRP 的 USDT 永续。按 5 U × 30 倍模拟，全仓共用资金，同币不对冲，最多五个币种。止损距离为 2 倍 15 分钟 ATR14 除以信号收盘价，限制在 0.8%～2%。触发主动止盈要同时越过原 2R 价位和 4 U 净额。1R 后按方向保护，多头每分钟检查、空头按 15 分钟收盘检查。保护止损、反向、超时与到期结算依实际净额计胜负。净额大于零算赢。</p>
+<p>基线由 24 小时振幅、小时趋势、15 分钟突破二次确认或首次回踩、合约张数量比构成。量比为最近已收 15 分钟张数除以前 20 根中位数，多至少 1.5 倍、空至少 3 倍。振幅为最近 24 根小时线高低差除以最新收盘。振幅不足 3% 时放弃入场。其余时段若 1 小时 ADX14 ≥ 25，且最近已收 4 小时价格相对 EMA12 的方向与 EMA12 斜率一致，判作对应方向的趋势，否则归入宽幅震荡。</p>
+<p>北京时间 10 月 20 日至 12 月 18 日零点为共同完整区间，较前次少 6 天，以便对齐持仓量与主动成交量。历史行情曾用过。12 月 18 日零点至 23 日 10 时的 130 小时使用新取分钟行情，起点重新给定本金。因已看过该期 4 小时走势，不能当成完全独立盲测。只有 11 月是完整自然月。</p>
+<p>以每分钟开盘标记价采样，单边手续费 0.05%、滑点 0.06%，压力情景两者翻倍。资金费按实际结算费率和上一小时标记价收盘估算。最大回撤按含浮动盈亏的分钟权益计算。未模拟真实强平、数量步长、盘口深度、取量中断、分钟内止损或实际发布延迟。上次 65 天基线正常成本下 164 笔中有 72 笔出现分钟内触及初始止损而分钟开盘仍在止损线以内，原生止损成交可能不同。</p>
+<p>持仓张数和主动买卖使用当前整点前第二个小时的起始时间戳，预留一小时发布余量。统计数据只能作为代理，不能识别逐笔吸收。行情和字段定义参见 <a href="https://www.okx.com/docs-v5/en/">OKX API 文档</a>。所有计算只在本地完成，未接入真实资金。</p></details></article>
+</main><script>
+const data=__DATA__;
+const info={V:'原研究的 24 小时振幅筛选，保留突破和首次回踩。',A:'仅放行与趋势一致的基线信号，震荡阶段等待。',B:'BTC 最近已收 4 小时方向与入场相反时放弃。',R:'趋势用 A，宽幅震荡时改为穿越此前 20 根极值后收回，实体与收盘位置同向。',O:'要求本币前一可用小时合约持仓张数环比上升。',Q:'要求主动买张减主动卖张的方向与信号一致。',QC:'在 Q 上排除主动买卖总张数与 5 分钟成交量汇总差异超过 1% 的小时。',F:'距信号至少一小时的最近已结费率，若方向不利且绝对值 ≥ 0.01%，则放弃。',S:'过去 24 小时相对 BTC 强的币做多、弱的做空，BTC 自身保留。',C:'一个方向同时最多两笔在仓，仍允许不同币种反向共存。',X:'同一根 15 分钟信号柱每个方向最多新增一笔，按 BTC、ETH、BNB、SOL、XRP 顺序处理。',G:'达到 1R 后按手续费、退出滑点及资金费计算保本价，再留出 0.11% 缓冲，保护力度不低于原 0.25%。',FX:'同时采用资金费过滤和同一根信号柱同方向限一笔。',FXG:'同时应用资金费过滤、同柱同向限一笔及按成本移动保护。'};
+const $=id=>document.getElementById(id),fmt=(x,n=2)=>x==null?'—':x.toFixed(n),pct=x=>x==null?'—':fmt(x)+'%',cl=x=>x>=0?'win':'loss',money=x=>(x>0?'+':'')+fmt(x);
+let chosen='X';
+function render(){
+const his=$('period').value==='history',scenario=+$('scenario').value;
+const items=data.filter(r=>r.capital===+$('cap').value&&r.window===$('period').value&&r.cost===(scenario===2?2:1)&&r.delay===(scenario===1?1:0));
+$('windowlabel').textContent=his?'北京时间 2026 年 10 月 20 日至 12 月 18 日零点。只有 11 月覆盖整月。':'北京时间 12 月 18 日零点至 23 日 10 时。单独起算，无法检验月度开单。';
+$('rows').innerHTML=items.map(r=>'<tr class="'+(r.k===chosen?'active':'')+'"><td><button data-k="'+r.k+'">'+r.k+(['G','FX','FXG'].includes(r.k)?'*':'')+' · '+r.name+'</button></td><td>'+r.w+'/'+r.n+'</td><td>'+pct(r.rate)+'</td><td><div class="bar"><i style="width:'+r.rate+'%"></i></div></td><td>'+(r.nov??'—')+'</td><td class="'+cl(r.pnl)+'">'+money(r.pnl)+'</td><td>'+pct(r.dd)+'</td><td>'+fmt(r.low,4)+'</td></tr>').join('');
+const r=items.find(r=>r.k===chosen);
+$('title').textContent=r.k+' · '+r.name;
+$('desc').textContent=info[r.k];
+$('cards').innerHTML=[['净盈亏 U',money(r.pnl),cl(r.pnl)],['平均每笔 U',money(r.pnl/r.n),cl(r.pnl)],['有仓时间占比',pct(r.ex),''],['主动止盈笔数',r.tp,'']].map(([k,v,c])=>'<div>'+k+'<b class="'+c+'">'+v+'</b></div>').join('');
+$('leave').textContent='贡献最大的开仓日为 '+r.best+'。扣除当天开仓的所有交易贡献，净额为 '+money(r.excl)+' U。这是集中度检查，未重新模拟资金占用。';
+$('breakdown').innerHTML=Object.entries(r.groups).map(([name,[n,w,h,net,avg]])=>'<tr><td>'+name+'</td><td>'+n+'</td><td>'+w+'</td><td>'+pct(h)+'</td><td class="'+cl(net)+'">'+money(net)+'</td><td>'+money(avg)+'</td></tr>').join('');
+}
+$('rows').onclick=e=>{const row=e.target.closest('tr');if(row){chosen=row.querySelector('button').dataset.k;render()}};
+for(const id of ['period','cap','scenario'])$(id).onchange=render;
+render();
+</script></html>

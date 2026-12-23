@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const read=f=>fs.readFileSync(f,'utf8');
+const s=JSON.parse(read('cloud-report-v3/snapshot.json'));
+const doc={},$=id=>doc[id]??={append(){},clientWidth:330,style:{},querySelectorAll(){return []},addEventListener(){},classList:{add(){},remove(){}}};
+const input={...s,scheduled:true,gaps:s.gaps.length,quotes:Object.fromEntries(Object.entries(s.quotes).map(([k,q])=>[k,q.price])),accounts:['breakout','base'].map(k=>({...s.accounts[k],positions:Object.entries(s.accounts[k].positions).map(([symbol,p])=>({symbol,...p}))}))};
+const ctx={input,document:{getElementById:$,createElement:()=>({append(){}}),createTextNode:v=>v,addEventListener(){}},window:{addEventListener(){}},setTimeout(){},setInterval(){},location:{hash:''}};
+const mobile=read('mobile.html').split('<script nonce="TIDENONCE">')[1].split('</script>')[0].split('function scan()')[0];
+vm.runInNewContext(mobile+'\nd=input;render();tab=1;list();',ctx);
+assert(doc.stats.innerHTML.includes('改版后盈亏'));
+assert(doc.run.innerHTML.includes('短线改版'));assert(doc.list.innerHTML.includes('5分钟假突破'));
+const html=read('cloud-report-v3/index.html').split('<script>')[1].split('</script>')[0];
+vm.runInNewContext(html,{...ctx});
+assert(doc.cards.innerHTML.includes('改版后盈亏'));assert(doc.trades.innerHTML.includes('5分钟假突破'));
+console.log('PASS mobile and desktop render, split PnL and legacy trade labels');

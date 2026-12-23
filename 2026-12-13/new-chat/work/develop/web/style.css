@@ -1,0 +1,47 @@
+*{box-sizing:border-box} :root{--ink:#142e32;--muted:#61747a;--line:#e4eae9;--green:#007a62;--red:#bc4051;--wash:#e3f5ed}
+body{margin:0;background:#f3f6f5;color:var(--ink);font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1280px;margin:auto;padding:0 34px}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.bar,.brand,nav,.title,.top,.tabs,.sync #health,.symbol{display:flex;align-items:center}
+.bar{height:78px;gap:12px}.brand{gap:11px;font-size:20px;font-weight:750;letter-spacing:1px;line-height:1.1}
+.brand small{font-size:9px;display:block;color:var(--green);margin-top:6px;letter-spacing:1.5px}
+button,a{font:inherit;font-weight:600;color:var(--ink);cursor:pointer;text-decoration:none}
+button{display:inline-flex;align-items:center;justify-content:center;padding:8px 15px;border-radius:8px;border:1px solid #d7e1de;background:white;white-space:nowrap}
+button:hover{background:#f0f6f4}button:disabled{opacity:.45;cursor:default}
+nav{height:100%;gap:28px;margin-left:43px}nav button,.tabs button,button.quiet{background:none;color:var(--muted);border:0;border-radius:0;padding:0}
+nav button,.tabs button{height:100%;border-bottom:3px solid transparent}
+nav button.selected,.tabs button.selected{border-color:var(--green);color:var(--green)}
+button.quiet{font-weight:500;padding:6px}button.quiet:hover{color:var(--red)}
+.grow{flex:1}.chip,.pill{background:var(--wash);color:#006450;font-size:12px;font-weight:650;display:inline-block;padding:4px 10px;border-radius:6px;white-space:nowrap}
+.chip.live,.pill.short{background:#ffebed;color:var(--red)}.chip.demo{background:#fff0cd;color:#88500a}
+.top,.title{justify-content:space-between}
+.top{padding:31px 0 20px}.sync{text-align:right;color:var(--muted);font-size:12px}.sync #health{justify-content:end;gap:7px;color:var(--ink);font-weight:600;font-size:14px;margin-bottom:4px}
+#health:before{content:"";height:8px;width:8px;border-radius:50%;background:#db973a}
+#health.ok:before{background:#079f79;box-shadow:0 0 0 4px #d8efe6}
+#health.error:before{background:var(--red)}
+#flag{color:var(--green);font-weight:700;font-size:11px;letter-spacing:2px}
+h1,h2,p{margin:0}h1{font-size:27px;letter-spacing:-.6px;margin-top:2px}h2,.tabs button{font-size:16px;letter-spacing:.2px}h2 span{font-size:13px;color:var(--muted);margin-left:5px}
+#alert,.hint{border-radius:8px;background:#fff6e6;color:#88500a;padding:11px 15px;font-size:13px;line-height:1.7}#alert{margin-bottom:16px}
+.stats,.grid{display:grid;gap:17px}.stats{grid-template-columns:1.15fr 1fr 1fr 1fr}.grid{grid-template-columns:minmax(0, 2.6fr) minmax(286px,1fr)}
+.card,.stat{min-width:0;border:1px solid var(--line);border-radius:15px;background:white;box-shadow:0 2px 5px #213a3103;margin-bottom:17px;overflow:hidden}
+.stat{padding:20px 22px}.stat:first-child{background:#103e3b;color:white;border-color:transparent}
+.stat:first-child .label,.stat:first-child small{color:#b5d5cf}
+.stat strong{display:block;font-size:29px;letter-spacing:-.8px;margin:6px 0 4px;line-height:1.3}
+.label,small,.muted,.title>span:not(.chip),th,.caption,footer{color:var(--muted);font-size:13px}
+small{font-size:12px}.title{height:60px;padding:0 22px}.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}th,td{padding:13px 14px;border-bottom:1px solid #edf1f0}
+th{font-size:12px;font-weight:500;background:#f8faf9;padding-top:9px;padding-bottom:9px}
+td{font-weight:550;font-size:14px;height:55px}td:first-child,th:first-child{text-align:left;padding-left:22px}
+td:last-child,th:last-child{padding-right:22px}tbody tr:last-child td{border-bottom:0}
+.symbol{gap:10px}.coin{width:28px;height:28px;border-radius:50%;color:white;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:16px}
+.symbol span:last-child{font-weight:700}.symbol small{font-weight:450;font-size:11px}.up{color:var(--green)}.down{color:var(--red)}
+.risk .hint{margin:11px 20px 18px;padding:10px 12px;font-size:12px}#rules{padding:0 22px}#rules div{display:flex;align-items:center;justify-content:space-between;line-height:33px;font-size:13px;color:var(--muted)}#rules b{font-weight:600;color:var(--ink)}
+td.empty,#events .empty{text-align:center;color:var(--muted);font-size:13px;padding:28px 15px;font-weight:400}
+a{color:var(--green);font-size:13px}#list{max-height:430px}.tabs{gap:26px;height:100%}
+#events{max-height:330px;overflow:auto}#events div{padding:10px 22px;border-top:1px solid var(--line);font-size:13px}#events time{color:var(--muted);margin-right:20px}
+.caption{padding:12px 22px 16px;font-size:12px}footer{font-size:12px;padding:3px 0 32px;text-align:center}
+#curve,#btcurve{padding:0 18px 14px}svg.chart{width:100%;display:block;overflow:visible;touch-action:pan-y}
+.spark{display:block;margin-left:auto}.explanation{padding:18px 22px;font-size:13px;color:var(--muted)}.explanation b{color:var(--ink);font-size:15px}.explanation p{margin:4px 0}
+@media(max-width:1060px){.wrap{padding:0 20px}.grid{grid-template-columns:100%}#rules{display:grid;grid-template-columns:1fr 1fr;column-gap:38px}.stat{padding:16px}.stat strong{font-size:24px}.bar{gap:8px}nav{margin-left:24px;gap:20px}}
+@media(max-width:760px){.wrap{padding:0 14px}.bar{flex-wrap:wrap;height:auto;padding-top:14px;gap:5px}.brand{font-size:17px;gap:6px}.brand small{letter-spacing:.3px;font-size:8px}.brand svg{width:31px}.bar button:not(nav button){font-size:12px;padding:6px}.chip{padding:3px 6px;font-size:11px}nav{order:9;width:100%;margin:3px 0 0;height:42px;gap:24px}.top{padding:20px 0 16px}h1{font-size:21px}.sync{font-size:11px}#flag{letter-spacing:1px;font-size:10px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.stat,.card{border-radius:11px}.stat{margin:0;padding:13px}.stat strong{font-size:22px;overflow-wrap:anywhere}.stat .label,.stat small{font-size:11px}.card{margin-bottom:12px}.title{padding:0 14px;height:52px}.title>span:not(.chip){font-size:11px}.grid{gap:0}#rules{display:block;padding:0 15px}.risk .hint{margin:9px 14px 15px}th,td{padding:10px;font-size:12px}.tabs button,h2{font-size:15px}}
+
