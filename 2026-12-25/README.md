@@ -1,6 +1,6 @@
 # 潮汐 · 2026 年 12 月 24–25 日研究与独立模拟
 
-这一批包括五组可离线复算的历史研究和一个新的前瞻模拟程序。研究使用 OKX 公开行情，采用 BTC、ETH 的 USDT 永续合约。表内金额为模拟 USDT。研究覆盖的交易大量重叠，不能把多次运行的笔数和损益相加。
+这一批包括原双账户补充复核、五组可离线复算的历史研究和一个新的前瞻模拟程序。研究使用 OKX 公开行情，采用 BTC、ETH 的 USDT 永续合约。表内金额为模拟 USDT。研究覆盖的交易大量重叠，不能把多次运行的笔数和损益相加。
 
 ## 最新进度
 
@@ -12,6 +12,7 @@
 
 | 目录 | 主要内容 | 离线核对入口 |
 | --- | --- | --- |
+| [00 · 原双账户复核](00-audit/复核.md) | 多、空各 50 U 的 80 个历史场景，含止盈、保护、费用与风险对照。需同时保留 01 目录中的历史行情 | 依次运行 node audit.mjs 和 node isolated.mjs |
 | [01 · 资金路径](01-paths/先读我.md) | [可交互全览](01-paths/00-波段策略研究全览.html)、回撤与连续账户、[首月 4,200 组](01-paths/首月启动-4200组.csv)、[戊辰研究](01-paths/teacher/戊辰复核.md) | `python -B -X utf8 verify.py`、`python -B -X utf8 verify_continuous.py` |
 | [02 · 入场和成本](02-volume/对照结论.md) | [动态波幅](02-volume/研究结论.md)、同信号配对、成交量与返还时点 | `python -B -X utf8 verify.py`、`python -B -X utf8 verify_extra.py` |
 | [03 · 杠杆](03-leverage/先读我.md) | [30 倍、100 倍与权益比例对照](03-leverage/杠杆对照.csv)、15 天窗口 | `python -B -X utf8 verify.py --full` |
@@ -19,7 +20,7 @@
 | [05 · 震荡回踩](05-pullback/复核周期.md) | [七版回放](05-pullback/七版回放.csv)、[策略代码](05-pullback/rules.mjs)、[月度统计](05-pullback/月度笔数.csv) | `python -B -X utf8 audit.py --full` |
 | [06 · 15 天独立模拟](06-paper15/README.md) | 信号、资金管理、云端计时、只读看板和测试 | `node test.mjs`、`node check-signals.mjs` |
 
-下载后在各自子目录运行。推荐 Python 3.11、Node.js 24，部分统计需要 NumPy。离线 HTML 请下载到本机打开，GitHub 的文件页只展示源码。各组自带当时的数据与校验文件，部分输入重复以便单独复算。01 中两份补充中文明细由仓库根清单校验。
+下载后在各自子目录运行。推荐 Python 3.11、Node.js 24，部分统计需要 NumPy。离线 HTML 请下载到本机打开，GitHub 的文件页只展示源码。00 组共享 01 的行情，其余组自带当时的数据与校验文件，部分输入重复以便单独复算。01 的[复核结论与复算](01-paths/复核结论与复算.md)及两份补充中文明细由仓库根清单校验。
 
 ## 口径和边界
 

@@ -1,0 +1,850 @@
+{
+  "notes": "北京时间，2026-07-01 或 2026-10-01 各自空仓起算，到 12-23 10:00。两户各 50 U 不互补。名义 500 U，入场在信号后第 1 至第 4 分钟检查。以分钟收盘标记价为采样近似。单边费率 0.05%、滑点 0.06%，压力组两者均翻倍，历史资金费按前一小时收盘估算。无返佣，未模拟真实强平或订单簿。资金余量按第一档维持保证金加估计平仓费在持仓分钟收盘前检查，负值之后的模拟路径不代表可执行交易。时间留出段曾用于其他研究，不是未见样本。",
+  "checks": {
+    "rules.mjs": "634cd9058de9f5ae4d08eb92434684f9e4e76a734e23adb6158c100f6bb7e13f",
+    "engine.mjs": "38dc4eb48b155bd435cb42302659d2599c452040b0d1ed27608cc66103e803fd",
+    "okx.mjs": "f39feed3019a26da0ea47c29a11feab87797328170b18e7c57a4f733bf965fe6",
+    "run.mjs": "d51aef7a09d363d1f8d36b59e66b63f343c95803cb3a5b30b0bf93ae1a92ffd9"
+  },
+  "summary": [
+    {
+      "period": "时间留出",
+      "name": "云端原规则",
+      "cost": 1,
+      "n": 79,
+      "w": 30,
+      "wr": 37.97468,
+      "net": -86.4072,
+      "average": -1.09376,
+      "dd": 89.47072,
+      "minEq": 13.5928,
+      "exposure": 11.25291,
+      "tps": 18,
+      "minTP": 7.51408,
+      "monthly": {
+        "2026-10": 18,
+        "2026-11": 40,
+        "2026-12": 21
+      },
+      "stats": [
+        {
+          "side": "long",
+          "trades": 15,
+          "wins": 3,
+          "end": -4.00893,
+          "dd": 112.73253,
+          "insufficient": 33,
+          "buffer": -9.84742,
+          "inMarket": 2.74226
+        },
+        {
+          "side": "short",
+          "trades": 64,
+          "wins": 27,
+          "end": 17.60173,
+          "dd": 81.87957,
+          "insufficient": 0,
+          "buffer": 15.88209,
+          "inMarket": 8.51066
+        }
+      ]
+    },
+    {
+      "period": "时间留出",
+      "name": "空单每分钟保护",
+      "cost": 1,
+      "n": 79,
+      "w": 29,
+      "wr": 36.70886,
+      "net": -96.67054,
+      "average": -1.22368,
+      "dd": 97.59871,
+      "minEq": 3.32946,
+      "exposure": 10.45621,
+      "tps": 16,
+      "minTP": 7.51408,
+      "monthly": {
+        "2026-10": 18,
+        "2026-11": 40,
+        "2026-12": 21
+      },
+      "stats": [
+        {
+          "side": "long",
+          "trades": 15,
+          "wins": 3,
+          "end": -4.00893,
+          "dd": 112.73253,
+          "insufficient": 33,
+          "buffer": -9.84742,
+          "inMarket": 2.74226
+        },
+        {
+          "side": "short",
+          "trades": 64,
+          "wins": 26,
+          "end": 7.33839,
+          "dd": 92.53874,
+          "insufficient": 0,
+          "buffer": 5.61875,
+          "inMarket": 7.71395
+        }
+      ]
+    },
+    {
+      "period": "时间留出",
+      "name": "净4U主动止盈",
+      "cost": 1,
+      "n": 66,
+      "w": 31,
+      "wr": 46.9697,
+      "net": -94.04722,
+      "average": -1.42496,
+      "dd": 94.83825,
+      "minEq": 5.95278,
+      "exposure": 7.16284,
+      "tps": 29,
+      "minTP": 4.00994,
+      "monthly": {
+        "2026-10": 20,
+        "2026-11": 46
+      },
+      "stats": [
+        {
+          "side": "long",
+          "trades": 15,
+          "wins": 4,
+          "end": 0.8668,
+          "dd": 103.18285,
+          "insufficient": 32,
+          "buffer": -5.20525,
+          "inMarket": 2.62321
+        },
+        {
+          "side": "short",
+          "trades": 51,
+          "wins": 27,
+          "end": 5.08597,
+          "dd": 92.29236,
+          "insufficient": 26,
+          "buffer": 3.04636,
+          "inMarket": 4.53963
+        }
+      ]
+    },
+    {
+      "period": "时间留出",
+      "name": "分钟保护＋净4U",
+      "cost": 1,
+      "n": 66,
+      "w": 31,
+      "wr": 46.9697,
+      "net": -94.04722,
+      "average": -1.42496,
+      "dd": 94.83825,
+      "minEq": 5.95278,
+      "exposure": 7.16284,
+      "tps": 29,
+      "minTP": 4.00994,
+      "monthly": {
+        "2026-10": 20,
+        "2026-11": 46
+      },
+      "stats": [
+        {
+          "side": "long",
+          "trades": 15,
+          "wins": 4,
+          "end": 0.8668,
+          "dd": 103.18285,
+          "insufficient": 32,
+          "buffer": -5.20525,
+          "inMarket": 2.62321
+        },
+        {
+          "side": "short",
+          "trades": 51,
+          "wins": 27,
+          "end": 5.08597,
+          "dd": 92.29236,
+          "insufficient": 26,
+          "buffer": 3.04636,
+          "inMarket": 4.53963
+        }
+      ]
+    },
+    {
+      "period": "时间留出",
+      "name": "只放宽区间至40%",
+      "cost": 1,
+      "n": 79,
+      "w": 30,
+      "wr": 37.97468,
+      "net": -91.86135,
+      "average": -1.1628,
+      "dd": 93.42801,
+      "minEq": 8.13865,
+      "exposure": 10.45455,
+      "tps": 18,
+      "minTP": 7.51408,
+      "monthly": {
+        "2026-10": 19,
+        "2026-11": 39,
+        "2026-12": 21
+      },
+      "stats": [
+        {
+          "side": "long",
+          "trades": 13,
+          "wins": 3,
+          "end": 4.99613,
+          "dd": 90.29237,
+          "insufficient": 36,
+          "buffer": 3.31058,
+          "inMarket": 1.78988
+        },
+        {
+          "side": "short",
+          "trades": 66,
+          "wins": 27,
+          "end": 3.14252,
+          "dd": 96.1991,
+          "insufficient": 0,
+          "buffer": 1.42288,
+          "inMarket": 8.66467
+        }
+      ]
+    },
+    {
+      "period": "时间留出",
+      "name": "云端原规则",
+      "cost": 2,
+      "n": 51,
+      "w": 14,
+      "wr": 27.45098,
+      "net": -93.27469,
+      "average": -1.82892,
+      "dd": 95.9606,
+      "minEq": 5.00757,
+      "exposure": 8.05028,
+      "tps": 11,
+      "minTP": 6.42675,
+      "monthly": {
+        "2026-10": 18,
+        "2026-11": 33
+      },
+      "stats": [
+        {
+          "side": "long",
+          "trades": 10,
+          "wins": 1,
+          "end": 1.06825,
+          "dd": 97.8849,
+          "insufficient": 37,
+          "buffer": -0.32067,
+          "inMarket": 1.84982
+        },
+        {
+          "side": "short",
+          "trades": 41,
+          "wins": 13,
+          "end": 5.65705,
+          "dd": 94.68684,
+          "insufficient": 27,
+          "buffer": 1.42197,
+          "inMarket": 6.20047
+        }
+      ]
+    },
+    {
+      "period": "时间留出",
+      "name": "空单每分钟保护",
+      "cost": 2,
+      "n": 52,
+      "w": 14,
+      "wr": 26.92308,
+      "net": -97.64322,
+      "average": -1.87775,
+      "dd": 98.2251,
+      "minEq": 2.35678,
+      "exposure": 7.64486,
+      "tps": 11,
+      "minTP": 6.42675,
+      "monthly": {
+        "2026-10": 18,
+        "2026-11": 34
+      },
+      "stats": [
+        {
+          "side": "long",
+          "trades": 10,
+          "wins": 1,
+          "end": 1.06825,
+          "dd": 97.8849,
+          "insufficient": 37,
+          "buffer": -0.32067,
+          "inMarket": 1.84982
+        },
+        {
+          "side": "short",
+          "trades": 42,
+          "wins": 13,
+          "end": 1.28852,
+          "dd": 98.44678,
+          "insufficient": 26,
+          "buffer": -0.14323,
+          "inMarket": 5.79504
+        }
+      ]
+    },
+    {
+      "period": "时间留出",
+      "name": "净4U主动止盈",
+      "cost": 2,
+      "n": 55,
+      "w": 26,
+      "wr": 47.27273,
+      "net": -92.65288,
+      "average": -1.6846,
+      "dd": 94.41194,
+      "minEq": 7.34712,
+      "exposure": 6.93307,
+      "tps": 25,
+      "minTP": 4.00197,
+      "monthly": {
+        "2026-10": 19,
+        "2026-11": 36
+      },
+      "stats": [
+        {
+          "side": "long",
+          "trades": 9,
+          "wins": 1,
+          "end": 4.12528,
+          "dd": 91.83211,
+          "insufficient": 38,
+          "buffer": 2.74613,
+          "inMarket": 1.82567
+        },
+        {
+          "side": "short",
+          "trades": 46,
+          "wins": 25,
+          "end": 3.22183,
+          "dd": 96.05455,
+          "insufficient": 30,
+          "buffer": 1.63145,
+          "inMarket": 5.10739
+        }
+      ]
+    },
+    {
+      "period": "时间留出",
+      "name": "分钟保护＋净4U",
+      "cost": 2,
+      "n": 55,
+      "w": 26,
+      "wr": 47.27273,
+      "net": -92.65288,
+      "average": -1.6846,
+      "dd": 94.41194,
+      "minEq": 7.34712,
+      "exposure": 6.93307,
+      "tps": 25,
+      "minTP": 4.00197,
+      "monthly": {
+        "2026-10": 19,
+        "2026-11": 36
+      },
+      "stats": [
+        {
+          "side": "long",
+          "trades": 9,
+          "wins": 1,
+          "end": 4.12528,
+          "dd": 91.83211,
+          "insufficient": 38,
+          "buffer": 2.74613,
+          "inMarket": 1.82567
+        },
+        {
+          "side": "short",
+          "trades": 46,
+          "wins": 25,
+          "end": 3.22183,
+          "dd": 96.05455,
+          "insufficient": 30,
+          "buffer": 1.63145,
+          "inMarket": 5.10739
+        }
+      ]
+    },
+    {
+      "period": "时间留出",
+      "name": "只放宽区间至40%",
+      "cost": 2,
+      "n": 41,
+      "w": 11,
+      "wr": 26.82927,
+      "net": -97.44676,
+      "average": -2.37675,
+      "dd": 97.82925,
+      "minEq": 2.55324,
+      "exposure": 7.19364,
+      "tps": 8,
+      "minTP": 6.42675,
+      "monthly": {
+        "2026-10": 19,
+        "2026-11": 22
+      },
+      "stats": [
+        {
+          "side": "long",
+          "trades": 8,
+          "wins": 0,
+          "end": 1.88601,
+          "dd": 96.29578,
+          "insufficient": 41,
+          "buffer": 0.49755,
+          "inMarket": 1.47686
+        },
+        {
+          "side": "short",
+          "trades": 33,
+          "wins": 11,
+          "end": 0.66722,
+          "dd": 99.10008,
+          "insufficient": 44,
+          "buffer": -2.1778,
+          "inMarket": 5.71678
+        }
+      ]
+    },
+    {
+      "period": "全段",
+      "name": "云端原规则",
+      "cost": 1,
+      "n": 85,
+      "w": 31,
+      "wr": 36.47059,
+      "net": -97.86354,
+      "average": -1.15134,
+      "dd": 98.42106,
+      "minEq": 2.13646,
+      "exposure": 8.15479,
+      "tps": 17,
+      "minTP": 7.17735,
+      "monthly": {
+        "2026-07": 23,
+        "2026-08": 24,
+        "2026-09": 21,
+        "2026-10": 5,
+        "2026-11": 12
+      },
+      "stats": [
+        {
+          "side": "long",
+          "trades": 67,
+          "wins": 27,
+          "end": 0.00353,
+          "dd": 99.99608,
+          "insufficient": 30,
+          "buffer": -1.68009,
+          "inMarket": 5.84086
+        },
+        {
+          "side": "short",
+          "trades": 18,
+          "wins": 4,
+          "end": 2.13293,
+          "dd": 96.31393,
+          "insufficient": 88,
+          "buffer": 0.41256,
+          "inMarket": 2.31394
+        }
+      ]
+    },
+    {
+      "period": "全段",
+      "name": "空单每分钟保护",
+      "cost": 1,
+      "n": 85,
+      "w": 33,
+      "wr": 38.82353,
+      "net": -95.61409,
+      "average": -1.12487,
+      "dd": 96.75718,
+      "minEq": 4.38591,
+      "exposure": 7.81591,
+      "tps": 17,
+      "minTP": 7.17735,
+      "monthly": {
+        "2026-07": 23,
+        "2026-08": 24,
+        "2026-09": 21,
+        "2026-10": 5,
+        "2026-11": 12
+      },
+      "stats": [
+        {
+          "side": "long",
+          "trades": 67,
+          "wins": 27,
+          "end": 0.00353,
+          "dd": 99.99608,
+          "insufficient": 30,
+          "buffer": -1.68009,
+          "inMarket": 5.84086
+        },
+        {
+          "side": "short",
+          "trades": 18,
+          "wins": 6,
+          "end": 4.38238,
+          "dd": 92.42649,
+          "insufficient": 88,
+          "buffer": 2.66201,
+          "inMarket": 1.97506
+        }
+      ]
+    },
+    {
+      "period": "全段",
+      "name": "净4U主动止盈",
+      "cost": 1,
+      "n": 54,
+      "w": 21,
+      "wr": 38.88889,
+      "net": -98.85492,
+      "average": -1.83065,
+      "dd": 98.91211,
+      "minEq": 1.14508,
+      "exposure": 4.90143,
+      "tps": 17,
+      "minTP": 4.0288,
+      "monthly": {
+        "2026-07": 24,
+        "2026-08": 25,
+        "2026-09": 5
+      },
+      "stats": [
+        {
+          "side": "long",
+          "trades": 36,
+          "wins": 17,
+          "end": -0.37744,
+          "dd": 100.68306,
+          "insufficient": 76,
+          "buffer": -2.05178,
+          "inMarket": 2.83967
+        },
+        {
+          "side": "short",
+          "trades": 18,
+          "wins": 4,
+          "end": 1.52253,
+          "dd": 97.37213,
+          "insufficient": 88,
+          "buffer": -0.19784,
+          "inMarket": 2.06176
+        }
+      ]
+    },
+    {
+      "period": "全段",
+      "name": "分钟保护＋净4U",
+      "cost": 1,
+      "n": 54,
+      "w": 23,
+      "wr": 42.59259,
+      "net": -96.60547,
+      "average": -1.78899,
+      "dd": 96.77502,
+      "minEq": 3.39453,
+      "exposure": 4.56255,
+      "tps": 17,
+      "minTP": 4.0288,
+      "monthly": {
+        "2026-07": 24,
+        "2026-08": 25,
+        "2026-09": 5
+      },
+      "stats": [
+        {
+          "side": "long",
+          "trades": 36,
+          "wins": 17,
+          "end": -0.37744,
+          "dd": 100.68306,
+          "insufficient": 76,
+          "buffer": -2.05178,
+          "inMarket": 2.83967
+        },
+        {
+          "side": "short",
+          "trades": 18,
+          "wins": 6,
+          "end": 3.77198,
+          "dd": 93.4896,
+          "insufficient": 88,
+          "buffer": 2.0516,
+          "inMarket": 1.72288
+        }
+      ]
+    },
+    {
+      "period": "全段",
+      "name": "只放宽区间至40%",
+      "cost": 1,
+      "n": 86,
+      "w": 32,
+      "wr": 37.2093,
+      "net": -94.99002,
+      "average": -1.10454,
+      "dd": 96.29739,
+      "minEq": 5.00998,
+      "exposure": 8.30443,
+      "tps": 17,
+      "minTP": 7.17735,
+      "monthly": {
+        "2026-07": 23,
+        "2026-08": 25,
+        "2026-09": 21,
+        "2026-10": 6,
+        "2026-11": 11
+      },
+      "stats": [
+        {
+          "side": "long",
+          "trades": 68,
+          "wins": 28,
+          "end": 2.87705,
+          "dd": 96.80247,
+          "insufficient": 32,
+          "buffer": 1.19343,
+          "inMarket": 5.9905
+        },
+        {
+          "side": "short",
+          "trades": 18,
+          "wins": 4,
+          "end": 2.13293,
+          "dd": 96.31393,
+          "insufficient": 90,
+          "buffer": 0.41256,
+          "inMarket": 2.31394
+        }
+      ]
+    },
+    {
+      "period": "全段",
+      "name": "云端原规则",
+      "cost": 2,
+      "n": 34,
+      "w": 6,
+      "wr": 17.64706,
+      "net": -93.87631,
+      "average": -2.76107,
+      "dd": 94.71687,
+      "minEq": 5.50263,
+      "exposure": 4.44537,
+      "tps": 3,
+      "minTP": 6.92562,
+      "monthly": {
+        "2026-07": 23,
+        "2026-08": 9,
+        "2026-09": 2
+      },
+      "stats": [
+        {
+          "side": "long",
+          "trades": 19,
+          "wins": 4,
+          "end": 0.15305,
+          "dd": 103.08281,
+          "insufficient": 95,
+          "buffer": -5.04785,
+          "inMarket": 2.17577
+        },
+        {
+          "side": "short",
+          "trades": 15,
+          "wins": 2,
+          "end": 5.97063,
+          "dd": 90.57656,
+          "insufficient": 91,
+          "buffer": 2.83333,
+          "inMarket": 2.2696
+        }
+      ]
+    },
+    {
+      "period": "全段",
+      "name": "空单每分钟保护",
+      "cost": 2,
+      "n": 34,
+      "w": 5,
+      "wr": 14.70588,
+      "net": -96.04698,
+      "average": -2.82491,
+      "dd": 96.80095,
+      "minEq": 3.33196,
+      "exposure": 4.44537,
+      "tps": 3,
+      "minTP": 6.92562,
+      "monthly": {
+        "2026-07": 23,
+        "2026-08": 9,
+        "2026-09": 2
+      },
+      "stats": [
+        {
+          "side": "long",
+          "trades": 19,
+          "wins": 4,
+          "end": 0.15305,
+          "dd": 103.08281,
+          "insufficient": 95,
+          "buffer": -5.04785,
+          "inMarket": 2.17577
+        },
+        {
+          "side": "short",
+          "trades": 15,
+          "wins": 1,
+          "end": 3.79996,
+          "dd": 94.40026,
+          "insufficient": 91,
+          "buffer": 0.66266,
+          "inMarket": 2.2696
+        }
+      ]
+    },
+    {
+      "period": "全段",
+      "name": "净4U主动止盈",
+      "cost": 2,
+      "n": 34,
+      "w": 7,
+      "wr": 20.58824,
+      "net": -97.90785,
+      "average": -2.87964,
+      "dd": 97.99131,
+      "minEq": 2.09215,
+      "exposure": 3.91093,
+      "tps": 6,
+      "minTP": 4.03133,
+      "monthly": {
+        "2026-07": 24,
+        "2026-08": 7,
+        "2026-09": 3
+      },
+      "stats": [
+        {
+          "side": "long",
+          "trades": 18,
+          "wins": 4,
+          "end": 1.41007,
+          "dd": 97.39622,
+          "insufficient": 98,
+          "buffer": 0.02266,
+          "inMarket": 1.86144
+        },
+        {
+          "side": "short",
+          "trades": 16,
+          "wins": 3,
+          "end": 0.68208,
+          "dd": 98.81771,
+          "insufficient": 90,
+          "buffer": -0.73056,
+          "inMarket": 2.04949
+        }
+      ]
+    },
+    {
+      "period": "全段",
+      "name": "分钟保护＋净4U",
+      "cost": 2,
+      "n": 33,
+      "w": 6,
+      "wr": 18.18182,
+      "net": -93.73638,
+      "average": -2.8405,
+      "dd": 94.58252,
+      "minEq": 5.64256,
+      "exposure": 3.89628,
+      "tps": 6,
+      "minTP": 4.03133,
+      "monthly": {
+        "2026-07": 24,
+        "2026-08": 7,
+        "2026-09": 2
+      },
+      "stats": [
+        {
+          "side": "long",
+          "trades": 18,
+          "wins": 4,
+          "end": 1.41007,
+          "dd": 97.39622,
+          "insufficient": 98,
+          "buffer": 0.02266,
+          "inMarket": 1.86144
+        },
+        {
+          "side": "short",
+          "trades": 15,
+          "wins": 2,
+          "end": 4.85355,
+          "dd": 92.66356,
+          "insufficient": 91,
+          "buffer": 1.71624,
+          "inMarket": 2.03484
+        }
+      ]
+    },
+    {
+      "period": "全段",
+      "name": "只放宽区间至40%",
+      "cost": 2,
+      "n": 34,
+      "w": 6,
+      "wr": 17.64706,
+      "net": -93.87631,
+      "average": -2.76107,
+      "dd": 94.71687,
+      "minEq": 5.50263,
+      "exposure": 4.44537,
+      "tps": 3,
+      "minTP": 6.92562,
+      "monthly": {
+        "2026-07": 23,
+        "2026-08": 9,
+        "2026-09": 2
+      },
+      "stats": [
+        {
+          "side": "long",
+          "trades": 19,
+          "wins": 4,
+          "end": 0.15305,
+          "dd": 103.08281,
+          "insufficient": 98,
+          "buffer": -5.04785,
+          "inMarket": 2.17577
+        },
+        {
+          "side": "short",
+          "trades": 15,
+          "wins": 2,
+          "end": 5.97063,
+          "dd": 90.57656,
+          "insufficient": 93,
+          "buffer": 2.83333,
+          "inMarket": 2.2696
+        }
+      ]
+    }
+  ]
+}
