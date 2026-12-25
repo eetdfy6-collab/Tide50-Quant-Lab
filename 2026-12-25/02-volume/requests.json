@@ -1,0 +1,170 @@
+{
+  "fixed": {
+    "10": {
+      "needs": 51,
+      "long": 6,
+      "short": 16
+    },
+    "11": {
+      "needs": 96,
+      "long": 14,
+      "short": 43
+    },
+    "12": {
+      "needs": 89,
+      "long": 29,
+      "short": 25
+    },
+    "06": {
+      "needs": 80,
+      "long": 16,
+      "short": 30
+    },
+    "07": {
+      "needs": 43,
+      "long": 17,
+      "short": 11
+    },
+    "08": {
+      "needs": 41,
+      "long": 29,
+      "short": 6
+    },
+    "09": {
+      "needs": 46,
+      "long": 23,
+      "short": 9
+    },
+    "test": {
+      "needs": 0,
+      "long": 0,
+      "short": 0
+    }
+  },
+  "tiered": {
+    "10": {
+      "needs": 122,
+      "long": 14,
+      "short": 31
+    },
+    "11": {
+      "needs": 109,
+      "long": 14,
+      "short": 45
+    },
+    "12": {
+      "needs": 95,
+      "long": 30,
+      "short": 27
+    },
+    "06": {
+      "needs": 117,
+      "long": 24,
+      "short": 38
+    },
+    "07": {
+      "needs": 107,
+      "long": 36,
+      "short": 21
+    },
+    "08": {
+      "needs": 70,
+      "long": 34,
+      "short": 11
+    },
+    "09": {
+      "needs": 92,
+      "long": 32,
+      "short": 15
+    },
+    "test": {
+      "needs": 4,
+      "long": 4,
+      "short": 0
+    }
+  },
+  "surge": {
+    "10": {
+      "needs": 85,
+      "long": 9,
+      "short": 29
+    },
+    "11": {
+      "needs": 103,
+      "long": 14,
+      "short": 45
+    },
+    "12": {
+      "needs": 93,
+      "long": 30,
+      "short": 27
+    },
+    "06": {
+      "needs": 99,
+      "long": 21,
+      "short": 36
+    },
+    "07": {
+      "needs": 73,
+      "long": 30,
+      "short": 19
+    },
+    "08": {
+      "needs": 58,
+      "long": 31,
+      "short": 10
+    },
+    "09": {
+      "needs": 71,
+      "long": 31,
+      "short": 14
+    },
+    "test": {
+      "needs": 4,
+      "long": 4,
+      "short": 0
+    }
+  },
+  "aligned": {
+    "10": {
+      "needs": 83,
+      "long": 12,
+      "short": 24
+    },
+    "11": {
+      "needs": 102,
+      "long": 14,
+      "short": 45
+    },
+    "12": {
+      "needs": 93,
+      "long": 30,
+      "short": 27
+    },
+    "06": {
+      "needs": 99,
+      "long": 22,
+      "short": 33
+    },
+    "07": {
+      "needs": 82,
+      "long": 33,
+      "short": 16
+    },
+    "08": {
+      "needs": 51,
+      "long": 33,
+      "short": 6
+    },
+    "09": {
+      "needs": 67,
+      "long": 28,
+      "short": 12
+    },
+    "test": {
+      "needs": 4,
+      "long": 4,
+      "short": 0
+    }
+  }
+}

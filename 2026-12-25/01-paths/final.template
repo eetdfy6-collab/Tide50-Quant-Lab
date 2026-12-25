@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>潮汐 · 100 U 波段策略研究</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#edf2f4,#0f181e);--fg:light-dark(#102e40,#e4eeee);--card:light-dark(#fff,#172730);--line:light-dark(#d6e2e6,#354953);--muted:light-dark(#465e6a,#b1c7d1);--accent:light-dark(#00655f,#7ae0ce);--red:light-dark(#a13b2a,#ffaf98);--blue:light-dark(#315ba6,#97bbff)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.74 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1060px;padding:16px 24px 60px;margin:auto}
+section,header{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:30px 34px;margin:16px auto}
+header{border-top:5px solid var(--accent)}
+h1,h2,h3{line-height:1.4;letter-spacing:-.02em;margin:0 0 12px}h1{font-size:clamp(26px,4vw,40px);margin-top:12px}h2{font-size:23px}h3{font-size:18px;margin-top:16px}p{margin:0 0 12px}p:last-child{margin-bottom:0}
+small,.sub{font-size:14px;color:var(--muted)}.id{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--accent)}
+a{color:var(--accent)}nav{display:flex;gap:8px 20px;flex-wrap:wrap;margin:16px 0 0;font-size:14px}nav a{text-decoration:none;border-bottom:1px solid var(--line)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:25px}
+.numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:23px 0}
+.numbers>div{border-left:3px solid var(--line);padding-left:14px}.numbers b{font-size:clamp(21px,3vw,32px);display:block;line-height:1.4}
+.minus{color:var(--red)}.plus{color:var(--accent)}.warn{background:color-mix(in srgb,var(--red) 6%,var(--card));border-left:3px solid var(--red);padding:14px 16px;margin:16px 0}
+.filters{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.filters label{display:flex;flex-direction:column;flex:1;font-size:13px;color:var(--muted);min-width:128px;line-height:2.15}select{font:inherit;font-size:16px;height:44px;background:var(--card);color:var(--fg);border-radius:8px;min-width:0;width:100%;border:1px solid var(--line);padding:4px}
+.scroll{max-width:100%;overflow:auto;margin:12px 0 18px}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}th{font-size:13px;color:var(--muted)}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}tbody tr:hover td,tr.active td{background:color-mix(in srgb,var(--accent) 6%,var(--card))}button{font:inherit;cursor:pointer;text-align:left;padding:3px 0;color:var(--fg);border:0;background:transparent}button span{font-weight:700;color:var(--accent);margin-right:6px}button[aria-pressed=true]{font-weight:700;text-decoration:underline;text-underline-offset:4px}
+#detail{background:var(--bg);border-top:2px solid var(--accent);padding:14px;font-size:15px;margin-bottom:12px}#plot{width:100%;min-height:216px}svg{display:block;width:100%;height:auto}#slider{accent-color:var(--accent);width:100%;height:26px;margin:3px 0}.legend{display:flex;gap:5px 9px;justify-content:space-between;font-size:13px;color:var(--muted);flex-wrap:wrap;margin-bottom:12px}summary{font-weight:650;margin-top:14px;cursor:pointer}details p{font-size:15px;margin:9px 0}
+@media(max-width:675px){main{padding:1px 8px 35px}header,section{padding:18px 14px;margin:10px auto;border-radius:10px}body{font-size:15px}h2{font-size:21px}.numbers{gap:4px}.numbers b{font-size:19px}.numbers small{font-size:12px}.numbers>div{padding-left:6px}.duo{grid-template-columns:1fr;gap:0}th,td{padding:8px 6px}td:first-child{white-space:normal;max-width:138px;min-width:115px}.filters{gap:7px}button{min-height:40px}.legend{font-size:12px}}
+@media print{body{background:none;font-size:11pt}header,section{border:none;padding:5px}nav,#slider{display:none}.scroll{overflow:visible}table,th,td{font-size:9pt;padding:5px}tr,svg,.numbers{break-inside:avoid}h2,h3{break-after:avoid}main{padding:0}}
+@media(max-width:495px){.filters label{flex-basis:100%}.id{font-size:12px;letter-spacing:.02em}h1{text-wrap:balance}.numbers b{font-size:17px}.numbers>div{padding-left:4px}.numbers small{font-size:11px}.legend{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="id">潮汐研究室　 /　 2026.12.24　 /　 BTC · ETH 永续</div>
+<h1>100 U 本金，能否撑过第一个月？</h1>
+<p>固定每笔 5 U 初始保证金、100 倍全仓，多空共用 100 U。单独拿 6 月检验，原信号 22 笔中只赢了 3 笔。6 月 12 日最后一笔平仓后只剩 2.61 U，6 月 15 日再次出信号时，余额已不够按原额度开仓。</p>
+<div class="numbers"><div><small>全部条件达标</small><b>0 / 13</b></div><div><small>6 月最长连亏</small><b class="minus">12 笔</b></div><div><small>6 月最大回撤</small><b class="minus">97.59%</b></div></div>
+<p class="sub">历史模拟 · 北京时间 · 金额均为 USDT · 主样本至 12 月 23 日 10:00，另有 35 小时新行情。云端两个独立 50 U 波段账户及 BTC 网格保持原状。此页只展示研究数据。</p>
+<nav><a href="#first">31 天启动测试</a><a href="#compare">13 套策略</a><a href="#why">收益归因</a><a href="#method">计算与限制</a></nav>
+</header>
+<section id="first">
+<p class="id">01　 /　 启动日期与本金</p>
+<h2>换一天开始，31 天后能剩多少？</h2>
+<p class="sub">6 月 1 日至 11 月 22 日，每天零点从 100 U 空仓启动一次。每个点代表从当天起算 31 天的期末权益。相邻窗口重叠 30 天，盈利次数不能解释为未来概率。6 月单独检验采用 30 个自然日，下图的 6 月 1 日窗口多覆盖 7 月 1 日全天。</p>
+<div class="filters">
+<label>开仓条件<select id="strategy"><option value="A0">原信号直接入场</option><option value="C1" selected>BTC 空等反弹</option><option value="C3">多空都等回调</option></select></label>
+<label>保证金与仓位<select id="size"><option value="fixed">5 U · 最多两仓</option><option value="equity">权益 5% · 最多两仓</option><option value="risk2">风险约 1% · 最多两仓</option><option value="risk">风险约 1% · 单仓</option></select></label>
+<label>手续费与滑点<select id="cost"><option value="1">正常成本</option><option value="2">双倍成本</option></select></label>
+<label>期末手续费返还<select id="reb"><option value="1">不返还</option><option value="2">假设返 60%</option><option value="3">假设返 65%</option></select></label>
+</div>
+<label class="sub"><input type="checkbox" id="limit"> 仅看 7 月 1 日起的 145 个启动日</label><div class="numbers" id="metrics" aria-live="polite"></div>
+<div id="plot"></div>
+<div class="legend"><span id="origin">6 月 1 日</span><span>虚线为本金 100 U</span><span>11 月 22 日</span></div>
+<label for="slider" class="sub">拖动查看各启动日</label>
+<input type="range" id="slider" min="0" max="174" step="1" value="0">
+<p id="win" aria-live="polite"></p><p class="sub" id="caption"></p>
+<h3>固定规则对照 · 同时最多持有 BTC 和 ETH 各一笔</h3>
+<p class="sub">下表固定使用 175 个启动日与正常交易成本。图上方的选择只影响图形和窗口读数。中位数、最差期末和盈利次数只看完成的窗口，触线一列单列压力测试中止的窗口。</p>
+<div class="scroll"><table><thead><tr><th>信号与仓位</th><th>期末中位 U</th><th>最差期末 U</th><th>返 65% 中位 U</th><th>盈利 / 完成</th><th>曾 ≤ 50 U</th><th>触线</th></tr></thead>
+<tbody>
+<tr><td>直入 · 每笔 5 U</td><td>82.60</td><td>2.45</td><td>89.61</td><td>53 / 174</td><td>33</td><td>1</td></tr>
+<tr><td>直入 · 权益 5%</td><td>80.84</td><td>25.89</td><td>87.56</td><td>25 / 175</td><td>13</td><td>0</td></tr>
+<tr><td>直入 · 风险约 1%</td><td>98.82</td><td>81.92</td><td>100.18</td><td>65 / 175</td><td>0</td><td>0</td></tr>
+<tr><td>BTC 空等反弹 · 5 U</td><td>91.10</td><td>4.63</td><td>97.87</td><td>55 / 174</td><td>18</td><td>1</td></tr>
+<tr><td>BTC 空等反弹 · 风险约 1%</td><td>99.45</td><td>88.05</td><td>100.74</td><td>80 / 175</td><td>0</td><td>0</td></tr>
+<tr><td>多空都等 · 5 U</td><td>99.58</td><td>66.66</td><td>101.58</td><td>74 / 175</td><td>0</td><td>0</td></tr>
+</tbody></table></div>
+<p><b>最值得继续观察的条件是仅让 BTC 空单等反弹，同时按止损距离缩仓。</b> 以每笔约 1% 风险、最多两仓估算，175 个窗口中，最差期末 88.05 U，最低采样权益 87.04 U。假设返还 60% 或 65% 手续费，期末中位数为 100.65 U 或 100.74 U。手续费与滑点都翻倍，即使返 65%，中位数仍降至 97.27 U。</p>
+<p>这个实验每个窗口最多 35 笔，笔数中位数 21，胜率中位数 43.75%。它降低了资金损耗，也改变了原定每单 5 U 的仓位。该缩仓方案是在查看 6 月结果后追加，整组都属于历史探索。</p>
+<p class="warn">6 月自然月与从任意一天起算的 31 天表现差异很大。原信号 6 月 1 日至 30 日剩 2.61 U，而从 6 月 3 日启动的窗口在 6 月 15 日 06:07 触线停算。最差期末列不能代替中断记录。</p>
+
+</section>
+<section id="compare">
+<p class="id">02　 /　 逐月与连续对照</p>
+<h2>13 套规则在同一段行情中表现如何？</h2>
+<p class="sub">每段均从 100 U 重新开跑。独立月份不能直接相加。点击策略名查看该段交易成本、最低权益和止盈记录。本节参数与上图独立，窄屏可横向滑动表格。</p>
+<div class="filters">
+<label>测试区间<select id="period"><option value="06">6 月单独检验</option><option value="train">7–9 月</option><option value="review">10–11 月</option><option value="12">12 月至 23 日 10 时</option><option value="all" selected>7 月至 12 月 23 日 10 时</option><option value="extra">追加 35 小时</option><option value="07">7 月</option><option value="08">8 月</option><option value="09">9 月</option><option value="10">10 月</option><option value="11">11 月</option></select></label>
+<label>仓位与成本<select id="scene"><option value="fixed_1_1">固定 5 U · 正常成本</option><option value="fixed_2_1">固定 5 U · 双倍成本</option><option value="fixed_1_3">固定 5 U · 延迟 3 分钟</option><option value="one_1_1">固定 5 U · 单仓</option><option value="risk_1_1">缩仓 · 净 4 U 下限</option><option value="risk_2_1">缩仓 · 净 4 U · 双倍成本</option><option value="relative_1_1">缩仓 · 保证金 80% 下限</option><option value="relative_2_1">缩仓 · 80% · 双倍成本</option></select></label>
+</div>
+<div class="scroll"><table><thead><tr><th>策略</th><th>平仓</th><th>净胜率</th><th>净损益 U</th><th>回撤</th><th>返 65% 后损益 U</th></tr></thead><tbody id="body"></tbody></table></div>
+<div id="detail" aria-live="polite"></div>
+<p class="sub">“触线”表示达到估算维持保证金与平仓费警戒线，回放终止。触线场景只显示截至当时的已结笔数及回撤，不给期末净额。缩仓对照只用于诊断。</p>
+</section>
+<section id="why">
+<p class="id">03　 /　 交易拆解</p><h2>先看方向有没有优势，再解释利润回吐</h2>
+<div class="duo"><div><h3>信号几乎都在追突破</h3>
+<p>7 月至 12 月 23 日 10 时，原始候选 228 个，其中 225 个突破、3 个回踩。单独隔离方向，信号后等 1 分钟，再按标记价观察 4 小时。扣除 22 个基点成本，7–9 月 93 个足期信号平均亏 28.88 个基点，后段 130 个平均亏 13.12 个基点。未计资金费、止盈止损及资金占用。</p>
+</div><div><h3>正收益集中在 12 月</h3>
+<p>原信号连续回放，7–11 月 131 笔共亏 76.28 U，12 月部分时段 40 笔赚 87.53 U。全段多单赚 70.64 U，空单亏 59.39 U。按分钟开盘价采样，4 笔曾估计可净赚 4 U，最终转亏。其余亏损单在采样时并未出现这样的机会。</p>
+</div></div>
+<div class="scroll"><table><thead><tr><th>7 月起连续</th><th>价差毛额</th><th>手续费</th><th>滑点</th><th>资金费</th><th>净损益</th></tr></thead>
+<tbody><tr><td>原信号 · 171 笔</td><td>+199.12</td><td>−85.28</td><td>−102.33</td><td>−0.26</td><td>+11.25</td></tr></tbody></table></div>
+<p>其中 47 笔在另一币种已有同向持仓时开出。两币同向重叠 6,925 分钟。两仓合计名义额接近 1,000 U，若同时逆向 1%，价差损失约 10 U，另有费用和滑点。直接限制为单仓，同时保留每笔约 500 U，7 月起连续损益为 −97.44 U。减少仓位数量会改变后续可以参与的信号。</p>
+<h3>只等 BTC 反弹再空，改善来自哪里？</h3>
+<p>空单确认后，等待标记价反弹至信号收盘价的 1.008 倍。信号一小时失效。触达后按下根分钟线开盘估算，标记价偏离目标超过 0.5% 或小时方向已反转时放弃。其余方向保留直接入场。下表将 7 月起连续试验按原始信号时间、币种和方向匹配。</p>
+<div class="scroll"><table><thead><tr><th>与直接入场比较</th><th>笔数</th><th>净额变化 U</th></tr></thead><tbody>
+<tr><td>共有且实际等待</td><td>12</td><td class="plus">+100.22</td></tr>
+<tr><td>共有且进出相同</td><td>134</td><td>0.00</td></tr>
+<tr><td>避开亏损</td><td>10</td><td class="plus">+49.07</td></tr>
+<tr><td>错过盈利</td><td>15</td><td class="minus">−74.35</td></tr>
+<tr><td>总计</td><td>171 → 146</td><td><b>+74.94</b></td></tr>
+</tbody></table></div>
+<p>12 笔的入场价差贡献 52.87 U，退出价格变化贡献 47.45 U，数量与成本差额约 −0.11 U。7 月 1 日至 12 月 22 日的 175 个完整日，以连续 7 天为一组，循环重采样 40,000 次。日均改善 0.43 U，95% 区间为 −0.10 至 +1.05 U，仍包含零。只比较两边都成交的单子会高估效果。</p>
+<div class="warn"><b>保留候选，暂缓切换。</b> 等待版 7–11 月亏 34.08 U，12 月至 23 日 10 时赚 120.27 U。7 月起连续回撤 67.86%，双倍成本下末值约 3.18 U。只看全段盈利会掩盖账户中间承受的损失。</div>
+<h3>戊辰点位能验证什么</h3>
+<p>独立复核 32 份 BTC 空单计划，按原区间中点模拟成交 17 笔，共亏 4.06 U。机械地把所有点位都改成等待 0.8% 反弹，共亏 36.57 U。原始录屏只有时间和计划，不能确认老师的实际成交与收益。上面的 12 笔属于自研系统信号。</p>
+<p>此前另一版使用入场前权益 5% 作保证金，假设单边手续费 0.06%，另有反弹和回吐退出规则。7–11 月的 77 笔，无返还亏 7.88 U，返 60% 赚 18.26 U，返 65% 赚 20.43 U。按 65% 静态扣除最佳平仓日 11 月 15 日的贡献，剩余亏 4.55 U。该组采用 OKX 行情，尚未核实 Bitget 的真实成交和返佣。</p>
+</section>
+<section id="method"><p class="id">04　 /　 实验口径</p><h2>哪些条件必须同时成立？</h2>
+<p>6–11 月逐月从 100 U 起算。固定 5 U、正常成本下，完整跑完且当月至少 40 单的组合中，最高净胜率为 52.38%。没有一套同时达到每月合计至少 40 单、净胜率至少 75%、每笔主动止盈净额至少 4 U。止损、移动保护、超时和期末退出另计。未满整月的 12 月不参加评定。</p>
+<details open><summary>入场与退出价格</summary>
+<p>原信号 A0 采用小时趋势与 15 分钟突破或首次回踩，量比以此前 20 根成交张数中位数为基准，多头至少 1.5 倍，空头至少 3 倍。ATR14 除以收盘价须在 0.33% 到 1.5% 之间。初始止损距离 d 为 ATR14 的两倍除以收盘价，再限制在 0.8% 到 2% 之间。研究版主动止盈要求顺向达到 2d，按模拟成交计算净额也至少 4 U。云端保留原有 2d 规则，没有新增净额检查。</p>
+<p>常规入场从信号后第 1 至第 4 分钟检查。技术触发用标记价格，执行参考成交分钟开盘，加不利滑点。止损若分钟开盘已跳过，按开盘处理。分钟内触及止损按该分钟开盘成交价与标记价之比估算成交。止盈只在分钟采样判断。最长持仓 12 小时。A0 与等待组保留多头按分钟、空头按 15 分钟收盘的浮盈保护和小时反向退出，其他组只用固定退出。前者在顺向达到 d 后将止损移至入场价顺向 0.25%。</p>
+</details>
+<details><summary>仓位、交易成本与资金费用</summary>
+<p>标准单笔名义预算为 5 × 100 = 500 U，按存档合约步长向下取整。每币单向，最多两仓。按 0.8% 到 2% 的止损距离，每笔价格风险约 4 至 10 U。全仓保证金 5 U 不能充当最大亏损。主表缩仓版只持一仓，名义预算取 500 U 与 0.01 × 权益 ÷（d + 0.0022）的较小值。目标是正常成本下单笔风险接近 1%，真实跳价仍可能超出。缩仓版同时改变仓位数与金额，单仓固定金额组可用于对照。首月图额外覆盖同样风险预算、最多两仓的测试。权益 5% 组另按当时权益乘以 5 计算名义仓位，仍用 100 倍，主动止盈净额不得低于 4 U 和实际保证金 80% 两者的较大值。等反弹与动态仓位均为研究假设。</p>
+<p>单边手续费 0.05%，滑点 0.06%，压力组同时翻倍。历史资金费按“负的有向数量 × 结算前一分钟标记收盘价 × 已结算费率”估算。返佣假设只在各回测段结束后加回实付手续费的一部分，不复投，不参与期间回撤和仓位计算。没有实际到账。缺少完整订单簿、逐笔主动买卖、持仓量与现货基差，无法确认流动性吸收和真实填单概率。</p>
+</details>
+<details><summary>时段、边界修正与强平限制</summary>
+<p>6 月为本轮单独取得的历史检验月，时间早于建模段。7–9 月用于研究，10–11 月复查，均曾在旧实验中看过。12 月部分窗口截至 23 日 10:00，追加窗口截至 24 日 21:00。追加窗口包含已看过的历史个案，不能当成完全未知的未来验证。每个时间段开始前仅用更早行情预热。</p>
+<p>初版 B2 与 B4 的小时区间在整点包含信号所在的 15 分钟柱，导致整点无法突破。现在只用信号柱开始前已经收完的小时线定边界。表中采用修正版。该修正发生在查看 6 月初测之后，所以 B2、B4 及依赖它们的 B5、B6 的 6 月结果只作回顾。A0、C1、C3 不受修正影响。初版和修正版均保存在离线包。</p>
+<p>按分钟开盘、收盘估值，另测两币同时不利波动至止损前的余量。若权益不高于第一档维持保证金加模拟平仓费，该场景停止。回撤依据常规分钟采样，不能代表分钟内最差值。真实强平时间和成交无法由本模拟判定。在 6 月试验中，原信号余额不足再开仓，尚未触及模型估算的维持保证金风险线。</p>
+<p>主表为 13 套规则 × 11 个区间 × 8 个配置，共 1,144 条路径。滚动启动另有 4,200 条路径，其中 1,740 条为原滚动实验的逐行重验。复算包含初版及重复对照，不能将结果行数当作互相独立的交易样本。</p>
+</details>
+<details><summary>公开资料与出处</summary>
+<p><a href="https://www.okx.com/docs-v5/en/">OKX 行情与资金费接口</a> · <a href="https://www.okx.com/zh-hans/help/frequently-issues-of-contracts-for-compulsory-liquidation">OKX 全仓强平说明</a></p>
+<p>研究假设分别参考 <a href="https://education.tradingriot.com/auction-market-theory">TradingRiot 的市场拍卖理论</a>、<a href="https://medium.com/@cryptocreddy/comprehensive-guide-to-position-size-and-leverage-2e27764ce9e0">CryptoCred 的头寸与风险区分</a>、<a href="https://www.bitmex.com/blog/basic-basis-trading-strategies">Arthur Hayes 的持仓成本分析</a>。参数与模拟结果由本项目设计和计算，无法代表任何研究者本人的实盘收益。</p></details>
+</section>
+<p class="sub">2026 年 12 月 24 日 · 本地报告，无下单或部署功能。除主动打开外部资料链接外均可离线使用。</p>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+'use strict';
+const el=k=>document.getElementById(k);
+const {rows,labels,roll}=JSON.parse(el('data').textContent);
+const num=(n,p=2)=>n==null?'—':n.toFixed(p);
+const signed=a=>a==null?'—':(a>0?'+':'')+num(a);
+const css=a=>a==null?'':a<0?'minus':a>0?'plus':'';
+const pct=a=>a==null?'—':num(a)+'%';
+const opt=k=>el(k).value;
+const text={
+A0:'原版突破或首次回踩。开仓后按 1R 移动止损，小时区间反转则退出。',
+A1:'保留原版信号，仅用初始止损、止盈、超时和期末结算。',
+A2:'原信号后一小时内，价格回测突破边界且收在趋势一侧才顺势跟进。',
+A3:'原信号后一小时内，若收盘重新落回原边界内侧，则反向入场。',
+B1:'刺穿前 20 根 15 分钟高点或低点后收回，实体反向，量比 ≥ 1.5。排除同根同时扫两端。',
+B2:'15 分钟收盘越过信号柱开始前 24 个完整小时的区间，小时 EMA20 同向、量比 ≥ 1.5。',
+B3:'小时与四小时 EMA20 方向相同，前根 15 分钟线触碰均线，本根收过前根极值，量比 ≥ 1。',
+B4:'前 12 小时振幅小于再前 12 小时振幅的 2/3，量比 ≥ 1.5，收盘突破前一区间。',
+B5:'24 小时净位移绝对值除以逐小时绝对位移之和。比值 ≥ 0.30 选 B3 或 B2，≤ 0.20 选 B1。其余等待。',
+B6:'在 B5 上增加过滤。按信号前最近已结算费率，若本方向应付达到 0.01%，放弃该信号。',
+C1:'仅 BTC 空单等价格反弹 0.8%。其余方向和币种沿用 A0。',
+C2:'BTC、ETH 空单均等价格反弹 0.8%，多单按原规则直接入场。',
+C3:'做多等待回落 0.8%，做空等待反弹 0.8%。一小时内没有成交便取消。'
+};
+let selected='C1';
+function compare(){
+ const key=i=>rows[[opt('period'),i,opt('scene')].join('_')];
+ el('body').innerHTML=Object.entries(labels).map(([i,name])=>{
+ const r=key(i),n=r[0],back=n==null?null:n+.65*r[1];
+ return '<tr class="'+(i===selected?'active':'')+'"><td><button type="button" data-id="'+i+'" aria-pressed="'+(i===selected)+'"><span>'+i+'</span>'+name+'</button></td><td>'+r[2]+'</td><td>'+pct(r[3])+'</td><td class="'+css(n)+'">'+(n==null?'触线':signed(n))+'</td><td>'+pct(r[4])+'</td><td class="'+css(back)+'">'+signed(back)+'</td></tr>'
+ }).join('');
+ const r=key(selected),n=r[0],desc=r[15]?'风险检查于 '+r[15]+' 中止。费用仅计已平仓订单。':'期末 '+num(100+n)+' U，最低权益 '+num(r[5])+' U。';
+ el('detail').innerHTML='<b>'+selected+' · '+labels[selected]+'</b>　'+text[selected]+'<br>'+desc+' 最长连亏 '+r[8]+' 笔，主动止盈 '+r[7]+' 笔。'+(r[7]?'最小主动止盈净额 '+num(r[6])+' U。':'')+
+ '<br>价差毛额 '+signed(r[12])+' U，手续费 '+num(r[1])+' U，滑点 '+num(r[10])+' U，资金费 '+signed(r[11])+' U。'+(r[16]?'首次因可用保证金或下单数量受限于 '+r[16]+'。':'');
+}
+el('body').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;selected=b.dataset.id;compare();el('body').querySelector('[data-id="'+selected+'"]').focus({preventScroll:true})});
+['period','scene'].forEach(k=>el(k).addEventListener('change',compare));
+const metric=(s,v)=>'<div><small>'+s+'</small><b>'+v+'</b></div>';
+function chart(){
+ const limited=el('limit').checked;
+ const a=roll[[opt('strategy'),opt('size'),opt('cost')].join('_')].slice(limited?30:0),r=Number(opt('reb'));
+ el('origin').textContent=limited?'7 月 1 日':'6 月 1 日';
+ el('slider').max=a.length-1;
+ const idx=Number(opt('slider'));
+ const ok=a.filter(x=>x[r]!=null),vs=ok.map(x=>x[r]).sort((u,v)=>u-v),n=vs.length;
+ const value=a[idx],half=(vs[Math.floor((n-1)/2)]+vs[Math.floor(n/2)])/2;
+ el('metrics').innerHTML=metric('期末中位数 U',num(half))+metric('最差期末 U',num(vs[0]))+metric('盈利 / 完成',vs.filter(x=>x>100).length+' / '+n);
+ const w=Math.max(190,el('plot').clientWidth),h=220,b=207,l=38,m=10,x=i=>l+(w-l-m)*i/(a.length-1);
+ const top=Math.ceil(Math.max(125,vs[n-1])/25)*25,bot=Math.max(0,Math.floor((Math.min(95,vs[0])-1)/25)*25);
+ const y=v=>b-(b-14)*(v-bot)/(top-bot);
+ const stroke=(x1,y1,x2,y2,color,dash='')=>'<line x1="'+x1+'" x2="'+x2+'" y1="'+y1+'" y2="'+y2+'" stroke="'+color+'" stroke-dasharray="'+dash+'"/>';
+ let svg='<svg role="img" aria-label="横轴按 '+a.length+' 个启动日排列，纵轴为期末权益，单位 USDT" viewBox="0 0 '+w+' '+h+'">';
+ for(let v=bot;v<=top;v+=25){
+ if(v!==100&&v!==top&&v!==bot&&top-bot>170&&v%50)continue;
+ svg+=stroke(l,y(v),w-m,y(v),v===100?'var(--muted)':'var(--line)',v===100?'4 4':'')+'<text text-anchor="end" x="30" y="'+(y(v)+4)+'" fill="var(--muted)" font-size="12">'+v+'</text>';
+ }
+ for(let j=0;j<a.length;j++){
+ const v=a[j][r],color=v>=100?'var(--accent)':'var(--red)';
+ if(v==null){svg+='<path d="M'+(x(j)-2)+' '+(b-7)+'l4 5m-4 0l4 -5" stroke="var(--red)" stroke-width="1.6"/>';continue}
+ if(j&&a[j-1][r]!=null)svg+=stroke(x(j-1),y(a[j-1][r]),x(j),y(v),color).replace('/>',' stroke-width="1.9"/>');
+ }
+ svg+=stroke(x(idx),8,x(idx),b,'var(--blue)','3 3')+'<circle cx="'+x(idx)+'" cy="'+(value[r]!=null?y(value[r]):b-5)+'" r="4" fill="var(--blue)"/></svg>';
+ el('plot').innerHTML=svg;
+ el('win').innerHTML='<b>'+value[0].replace('-',' 月 ')+' 日开始</b>　'+(value[r]==null?value[6]+' 触线，停止计算。':'第 31 天末剩余 <b>'+num(value[r])+' U</b>，窗口最低 '+num(value[4])+' U。')+' 共平仓 '+value[5]+' 笔。';
+ el('caption').textContent=a.length+' 个窗口中有 '+a.filter(x=>x[4]<=50).length+' 个的权益曾降至 50 U 或以下。'+(n<a.length?'图中 × 表示 '+(a.length-n)+' 个触线窗口，期末统计排除这些窗口。':'所有窗口均完成。')+'期末返还不改变窗口内的最低权益。';
+}
+el('plot').addEventListener('click',e=>{const w=el('plot').getBoundingClientRect();el('slider').value=Math.round((e.clientX-w.left-38)/(w.width-48)*Number(el("slider").max));chart()});
+['strategy','size','cost','reb','limit'].forEach(k=>el(k).addEventListener('change',chart));
+el('slider').addEventListener('input',chart);window.addEventListener('resize',chart);
+chart();compare();
+</script>
+
+</main></body></html>

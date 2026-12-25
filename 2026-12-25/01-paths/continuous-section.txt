@@ -1,0 +1,65 @@
+<section id="continuous">
+<p class="id">补充检验　 /　 2026 年 6 月 1 日至 12 月 24 日 21 时</p>
+<h2>从最困难的月份开始，只投入一次 100 U</h2>
+<p>本金在全程由多空共用。即使后续行情变好，6 月已经耗尽的本金也不会自动重置。固定 5 U、原信号直入在 6 月 12 日只剩 2.61 U。只让 BTC 空单等反弹、仍开同样大小的仓位，则在 8 月 20 日 01:19 触及估算风险线。</p>
+<p class="sub">下方表格为额外的 90 组连续试验。先选仓位与成本，再点击策略查看逐笔结算曲线。回撤含分钟盯市，曲线只连接已平仓结果。期末返还单独计算，不用于提前补仓。</p>
+<div class="filters">
+<label>保证金与同时持仓<select id="cs">
+<option value="fixed">固定 5 U · 最多两仓</option>
+<option value="equity">权益 5% · 最多两仓</option>
+<option value="risk2" selected>每笔风险约 1% · 最多两仓</option>
+<option value="risk">每笔风险约 1% · 单仓</option>
+<option value="one">固定 5 U · 单仓，BTC 优先</option>
+<option value="ethFirst">固定 5 U · 单仓，ETH 优先</option>
+</select></label>
+<label>费用和执行假设<select id="cf">
+<option value="base">正常 · 费 0.05% / 滑点 0.06%</option>
+<option value="late">正常成本 · 延迟至第 3 分钟</option>
+<option value="double">双倍 · 费 0.10% / 滑点 0.12%</option>
+<option value="fee6">费 0.06% / 滑点 0.06%</option>
+<option value="fee6sl12">费 0.06% / 滑点 0.12%</option>
+</select></label></div>
+<div class="scroll"><table><thead><tr><th>开仓方式</th><th>平仓</th><th>净胜率</th><th>期末 U</th><th>返 60% 期末</th><th>返 65% 期末</th><th>回撤</th></tr></thead><tbody id="cb"></tbody></table></div>
+<div id="chart-c" style="width:100%"></div>
+<div class="legend"><span>6 月 1 日</span><span>累计已实现权益 · U</span><span>12 月 24 日</span></div>
+<p id="ct" aria-live="polite"></p>
+<p class="sub">虚线横向表示初始 100 U。若触线，曲线止于最后一笔已平仓，未结仓位不填入。若资金不足却未触线，仍按剩余余额记录，直至区间末端。单仓时，两个币种同一分钟都满足条件才需要选优先顺序。</p>
+<div class="duo"><div><h3>第二笔同向仓放大损失</h3><p>原规则下，6 月的 7 笔同向第二仓合亏 51.10 U。6 月 6 日 12:31 BTC 和 ETH 同时做空，13:22 均止损，合计亏 15.17 U。强制只留一仓仍未解决，BTC 优先组在 9 月 11 日触线，ETH 优先组在 10 月 29 日触线。事后删掉 7 笔无法推断策略收益。</p></div>
+<div><h3>等反弹需要配合仓位</h3><p>BTC 空单等反弹、风险约 1% 的双仓组共 160 笔，75 笔盈利。保证金中位数约 0.79 U，已偏离固定 5 U 要求。全程最低权益 82.57 U。6 至 11 月按平仓日合计亏 12.41 U，12 月赚 13.68 U，去掉最大盈利日贡献后全段亏 3.49 U。</p></div></div>
+<p class="warn"><b>不能据此实盘。</b> 多空均等回调且每笔固定 5 U 的版本，在正常成本下剩 124.24 U。若去掉 11 月 15 日的 22.32 U 贡献，净利润仅余 1.92 U。该组只有 64 笔，最大回撤 49.30%，手续费与滑点翻倍后剩 37.73 U。删除最佳日只用于衡量收益集中程度，未重新计算后续仓位。</p>
+<details><summary>连续试验的可比范围</summary><p>在看过各月收益后增加的回顾性实验。信号使用与主研究一致的 A0、C1、C3，没有再挑选反弹幅度。每个时段只使用此前已经确认的 K 线和费率。常规成交延迟一分钟，费率和滑点均为单边。额外的 0.06% 费率是敏感性假设，未接入交易所账户。利息和返还分别核算，图线不含未到账的返还。风险触线依据模拟保证金压力检查，无法还原真实强平或盘口。报告中逐月重置和 7 月开始的连续账户仍分别列示。</p></details>
+</section>
+<script type="application/json" id="more-data">@@MORE@@</script>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id), data=JSON.parse($('more-data').textContent);
+ const names={C0:'原信号直接入场',C1:'BTC 空单等反弹',C3:'多空都等回调'};
+ const val=(i)=>data[[i,$('cs').value,$('cf').value].join('_')];
+ const fmt=x=>x==null?'—':Number(x).toFixed(2), sign=x=>x==null?'':x>=100?'plus':'minus';
+ let id='C1';
+ function update(){
+ $('cb').innerHTML=Object.entries(names).map(([i,name])=>{
+  let a=val(i);
+  return '<tr class="'+(id===i?'active':'')+'"><td><button type="button" data-key="'+i+'" aria-pressed="'+(i===id)+'">'+name+'</button></td><td>'+a.n+'</td><td>'+fmt(a.wr)+'%</td><td class="'+sign(a.eq)+'">'+(a.cut?'触线':fmt(a.eq))+'</td><td>'+fmt(a.r60)+'</td><td>'+fmt(a.r65)+'</td><td>'+fmt(a.dd)+'%</td></tr>';
+ }).join('');
+ const a=val(id);
+ $('ct').textContent=names[id]+' · '+(a.cut?'风险检查在 '+a.cut+' 中止。':'期末 '+fmt(a.eq)+' U。')+'最低常规采样权益 '+fmt(a.low)+' U，最长连亏 '+a.streak+' 笔。'+(a.denied?'首次因资金或数量受限于 '+a.denied+'。':'')+'收盘结算 '+a.n+' 笔，其中主动止盈 '+a.ntp+' 笔。';
+ const box=$('chart-c'),w=Math.max(200,box.clientWidth),h=215,margin=40,last=206*24*60+21*60, bottom=198;
+ const points=[[0,100],...a.p];
+ if(!a.cut)points.push([last,a.eq]);
+ const top=Math.ceil(Math.max(115,...points.map(z=>z[1]))/25)*25;
+ const low=Math.max(0,Math.floor((Math.min(90,...points.map(z=>z[1]))-2)/25)*25);
+ const x=t=>margin+t/last*(w-margin-9),y=v=>bottom-(bottom-12)*(v-low)/(top-low);
+ let html='<svg role="img" aria-label="连续模拟已实现权益变化，未计期末返还" viewBox="0 0 '+w+' '+h+'">';
+ for(let i=low;i<=top;i+=25){
+ if(top-low>170&&i!==top&&i!==low&&i%50)continue;
+ html+='<path d="M'+margin+' '+y(i)+'H'+(w-9)+'" stroke="'+(i===100?'var(--muted)':'var(--line)')+'" stroke-dasharray="'+(i===100?'4 4':'none')+'"/><text x="32" y="'+(y(i)+4)+'" text-anchor="end" font-size="12" fill="var(--muted)">'+i+'</text>';
+ }
+ const end=points.at(-1);
+ html+='<path d="M'+x(0)+' '+y(100)+points.slice(1).map(z=>'H'+x(z[0])+'V'+y(z[1])).join('')+'" fill="none" stroke="var(--blue)" stroke-width="1.8"/><circle cx="'+x(end[0])+'" cy="'+y(end[1])+'" r="4" fill="var(--blue)"/></svg>';
+ box.innerHTML=html;
+ }
+ $('cb').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){id=b.dataset.key;update();$('cb').querySelector('[data-key="'+id+'"]').focus({preventScroll:true})}});
+ $('cs').addEventListener('change',update);$('cf').addEventListener('change',update);window.addEventListener('resize',update);update();
+})();
+</script>

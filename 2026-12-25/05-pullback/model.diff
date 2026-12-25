@@ -1,0 +1,69 @@
+--- frozen/engine.mjs
++++ model.mjs
+@@ -1,12 +1,13 @@
+ import assert from 'node:assert/strict';
+-import {pairs,M,H,Q,x,lots,tiers,cn,funds} from './inputs.mjs';
+-import {offersAt} from './core/candidate.mjs';
+-import {sig} from './signals.mjs';
+-export function simulate(id,lo,hi,lev,feeBp=5,slipBp=6,delay=1){
++import {pairs,M,H,Q,x,lots,tiers,cn,funds} from './frozen/inputs.mjs';
++import {offersAt} from './frozen/core/candidate.mjs';
++import {sig} from './rules.mjs';
++export function simulate(id,lo,hi,lev,feeBp=5,slipBp=6,delay=1,config={}){
+  assert('ABCDEFGHIJ'.includes(id)&&[30,100].includes(lev));
+  const guard='BDEHJ'.includes(id), invalidate='CDE'.includes(id);
+ 
+  const fee=feeBp/10000,sl=slipBp/10000,cap=2;
++ const {ladder=false,risk=0}=config;
+  const base=true;let guards=new Set(), invalidated=0;
+  let cash=100,peak=100,low=100,dd=0,breach=null,firstDenied=null,held=0,both=0,parallel=0,maxGross=0;
+  let minHead=100,loses=0,streak=0,skipSize=0,skipCap=0,due=0,collisions=0;
+@@ -37,10 +38,10 @@
+   const r=calc(p,raw);
+   assert.equal(pos.get(p.s),p);pos.delete(p.s);
+   cash+=r.gross-r.f;
+-  if(why==='TP')assert(r.net>=p.goal);
++  if(why==='TP'||why==='LOCK')assert(r.net>=p.goal);
+   loses=r.net<0?loses+1:0;streak=Math.max(streak,loses);
+   trades.push({s:p.s,d:p.d,kind:p.kind,setup:p.setup,signal:p.signal,in:p.time,out:t,rawIn:p.raw,rawOut:raw,
+-   entry:p.entry,exit:r.exit,q:p.q,notional:p.N,margin:p.N/lev,before:p.before,edge:p.edge,stop:p.initial,take:p.take,goal:p.goal,fee:p.fee+r.f,
++   target:p.lock||0,entry:p.entry,exit:r.exit,q:p.q,notional:p.N,margin:p.N/lev,before:p.before,edge:p.edge,stop:p.initial,take:p.take,goal:p.goal,fee:p.fee+r.f,
+    slip:r.slippage,funding:p.fund,gross:r.rawPnl,net:r.net,why,er:p.er,rate:p.rate,rv:p.rv,other:p.other,deep:p.deep,best:p.best});
+  }
+  function fund(t){
+@@ -78,8 +79,11 @@
+     if(invalidate&&p.kind!=='wait'&&p.kind!=='pullback'&&t===bar&&bar-Q>=p.time){
+      p.backs=d*(i.close-p.edge)<0?p.backs+1:0;
+     }
++    // Never backfill a missed threshold. Any overshoot below the goal is labelled separately.
++    if(ladder && n>=6) p.lock=Math.max(p.lock||0,n>=20?15:n>=10?7:4);
+     if(d*(m-p.stop)<=0)close(p,raw,t,p.protected?'MOVE':'SL');
+-    else if(d*(m-p.take)>=0&&n>=p.goal)close(p,raw,t,'TP');
++    else if(p.lock&&n<=p.lock)close(p,raw,t,n>=p.goal?'LOCK':'UNDER');
++    else if(!p.lock&&d*(m-p.take)>=0&&n>=p.goal)close(p,raw,t,'TP');
+     else if(invalidate&&p.backs>=2&&t===bar&&n<=0){close(p,raw,t,'FAIL');invalidated++}
+     else if(base&&bar>p.time&&d*i.trend<0)close(p,raw,t,'TURN');
+     else if(t-p.time>=12*H)close(p,raw,t,'TIME');
+@@ -98,7 +102,12 @@
+    if(Math.abs(px/i.close-1)>.005)continue;
+    const entry=raw*(1+d*sl),[eq,,gross]=balance(t,1);
+    const dist=Math.min(.02,Math.max(.008,2*i.atr/sig.get(i.bar)[s].close));
+-   const budget=.05*eq*lev;
++   let budget=.05*eq*lev;
++   if(risk>0){
++    const occupied=[...pos.values()].filter(z=>z.d===d).reduce((n,z)=>n+z.N*(z.dist+.0022),0);
++    const freeRisk=Math.max(0,Math.min(eq*risk,eq*risk*1.5-occupied));
++    budget=Math.min(budget,freeRisk/(dist+.0022));
++   }
+    const q=d*Math.floor(budget/(entry*r.step)+1e-10)*r.step,N=Math.abs(q)*entry;
+    if(Math.abs(q)<r.min-1e-12||Math.abs(q)>r.max||eq-gross/lev<N/lev+N*fee+Math.max(0,q*(entry-px))){
+     denied.add(s+bar);firstDenied??=cn(t);continue;
+@@ -139,7 +148,7 @@
+   dayEq[cn(hi-M).slice(0,10)]=cash-prev;
+   assert(Math.abs(Object.values(dayEq).reduce((a,b)=>a+b,0)-net)<1e-6);
+  }
+- const n=trades.length,w=trades.filter(p=>p.net>0).length,targets=trades.filter(p=>p.why==='TP');
++ const n=trades.length,w=trades.filter(p=>p.net>0).length,targets=trades.filter(p=>p.why==='TP'||p.why==='LOCK');
+  const posGain=trades.reduce((a,p)=>a+Math.max(p.net,0),0),neg=net-posGain;
+  const stat={id,lev,feeBp,slipBp,delay,guards:guards.size,invalidated,lo:cn(lo),hi:cn(hi),breach,firstDenied,n,w,wr:n?w/n*100:null,raw:sum('gross'),fees,funding,slip,
+   net:breach?null:net,avg:!breach&&n?net/n:null,reb65:breach?null:net+fees*.65,dd:dd*100,low,minHead,maxGross,streak,due,collisions,

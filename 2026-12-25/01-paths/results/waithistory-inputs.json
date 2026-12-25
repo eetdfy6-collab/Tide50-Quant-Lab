@@ -1,0 +1,53 @@
+{
+  "hashes": {
+    "protocol": "80e27e956a9138877bf6b44c613dbc2b460adc9e616f99908105d7a4572160ce",
+    "signals": "634cd9058de9f5ae4d08eb92434684f9e4e76a734e23adb6158c100f6bb7e13f",
+    "liveEngine": "38dc4eb48b155bd435cb42302659d2599c452040b0d1ed27608cc66103e803fd",
+    "loader": "d51aef7a09d363d1f8d36b59e66b63f343c95803cb3a5b30b0bf93ae1a92ffd9",
+    "aug/BTC-marks.json": "1b4893db3c4ffa2722901db62066d3bbf6e15ccdb916e42eaf118e631e8eb406",
+    "aug/BTC-tape.json": "c0815ba48b90afd6eff2fdd6be3b88428fde53da8f4a434ec4150ce0dc022198",
+    "aug/ETH-marks.json": "cdb8ce7d704163bc89c917f5c6ca6dbcddde4fcdb7b43a6077810e7fa380a0b4",
+    "aug/ETH-tape.json": "af51d3cb18fd605b2d7418f32c52d650f3c829700b02f18dee62929b2a97669c",
+    "inputs/BTC-tier.json": "021e791701c101541ea5f5725868246e3452cfeb94c83e82b395dc673619364a",
+    "inputs/ETH-tier.json": "229ba3215cc6308218c286561932246548b04485f174d7cab955de5d050ac3dc",
+    "inputs/main-BTC.json": "efa85e445fef427dfa4db13b6bf4e9ee49e5eea02b0d84d06182203cdb7f095a",
+    "inputs/main-ETH.json": "e57f66dd8499411ea33b0341b5620528f2430266f8267ae5b3c5fdd20d1b08ac",
+    "inputs/sep-BTC.json": "13f3f66b3df7821fff1dbf62f0400f06c9196cd0c959065a6ec862aa56fb4e6b",
+    "inputs/sep-ETH.json": "0de599355806fdaf1b82f521e6e674d230f778d3ddecb80eeb4c8eca0ed91205",
+    "marks/BTC.json": "880efdc860b0e162ef6b5a72e65e52db3bb42a5c7974ab63dae5771ba0a95a9c",
+    "marks/ETH.json": "3e76277e1a8e97470dea54138cca61925dc65f1c43b00aa7e05a331595068ab9",
+    "tape/BTC.json": "2f0474397d6c8ebdf426805859222d9e7d68c4d37fa7ba027462d077f005573a",
+    "tape/ETH.json": "2c8d51e8267c32f5f6af38660a1492b8ed4a16052d853b0da7421b53db69df3d",
+    "prior/BTC.json": "cd4203ece5ad5bbfad8408ef256fd7928e95918c3d0109cca81eaba5be6be0bb",
+    "prior/ETH.json": "5352eb9fe6e22e9f9a15571008a37a7c3f3c11f720ed416930b3d0016361bc88",
+    "spec/okx_public.json": "8f1c06b940b5cc4eda3946da1bd6017d533d6710c4725ec791f0b54511c56782",
+    "forward/BTC.json": "21f5963c6bcda91c0fe69e7fd5586cad292e2bdc6721b3bfb4c323db44e0b99f",
+    "forward/ETH.json": "8eb0c81f12af57a949b535a78d7c7e2a27a55470d0d19d48b8b45d4df7e3f03b",
+    "wait-plan.md": "7b0cbca06c1d89263aed8f5097e42b648d701c36fe6b674ac05321e00a216057",
+    "wait.mjs": "8bdf85e92cc65334b2892bc1c24fff0929a3ba37e9cf122670a0a35741882fce",
+    "sim.mjs": "d65cf5a2d3e4ad304faa6dc41b882e940dc24367f9bbe87bd2b0c9f7c11ba8b7",
+    "run.mjs": "e989c640325f2fe4106549e615800d102868d694aeb6b3d89678510b54879f5c",
+    "data.mjs": "8f9c17ef7961a40ce39b95b8f3aec9b5a8efdaed9513123d6fe3ce026d8067cd",
+    "signals.mjs": "654fa7145992ddb765380cb263a18c31991363e5212846c4b58ecd6c29f5daf6"
+  },
+  "counts": {
+    "A0": 228,
+    "A1": 228,
+    "A2": 40,
+    "A3": 53,
+    "B1": 771,
+    "B2": 535,
+    "B3": 632,
+    "B4": 193,
+    "B5": 803,
+    "B6": 737
+  },
+  "reasons": {
+    "小时区间中部": 69,
+    "波幅不足": 63,
+    "等待二次确认": 2,
+    "等待通道突破": 69,
+    "等待小时趋势一致": 16,
+    "波动异常": 1
+  }
+}
