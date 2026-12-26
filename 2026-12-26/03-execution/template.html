@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>100 倍独立波段研究　·　12 月 26 日</title>
+<style>
+:root{--ink:#162e38;--muted:#506676;--jade:#007568;--gold:#a64214;--line:#d4e1dd}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f2f5f3;font:16px/1.7 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1040px;margin:auto;padding:24px 20px 64px}header{border-top:5px solid var(--jade);padding:25px 0 7px}small,.sub{color:var(--muted);font-size:14px}h1{font-size:clamp(26px,4vw,40px);line-height:1.35;margin:12px 0;letter-spacing:-.5px}h2{font-size:22px;margin:27px 0 9px}p{margin:8px 0 15px}strong,a{color:var(--jade)}article,.sc{background:white;border:1px solid var(--line);border-radius:14px}article{padding:18px}label{font-size:14px;flex:1;min-width:154px}select{display:block;font:inherit;width:100%;padding:8px;color:var(--ink);background:#f7f9f8;border:1px solid #aec5bf;border-radius:7px}.row{display:flex;flex-wrap:wrap;gap:12px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:17px 0 6px}.cards section{background:#ebf4f0;padding:12px;border-radius:8px}.cards b{font-size:clamp(19px,3vw,29px);line-height:1.45;display:block}.cards span{font-size:13px}.red{color:var(--gold)}.pos{color:var(--jade)}.sc{overflow:auto}table{border-collapse:collapse;white-space:nowrap;font-size:14px;width:100%}td,th{text-align:right;padding:9px 11px;border-bottom:1px solid #e1ebe8}td:first-child,th:first-child{text-align:left}th{background:#e3ede8}tr.sel{background:#fff2d9}tr:hover{background:#edf5f1}.warn{margin:16px 0;padding:13px 15px;background:#fff2df;border-left:3px solid #bb5f26}.legend{display:flex;gap:15px;flex-wrap:wrap;font-size:14px;margin-top:10px}.key{color:var(--jade)}.grey{color:#776d9c}canvas{display:block;width:100%;height:275px}input{width:100%;accent-color:#007568}output{display:block;margin:4px 0;font-size:14px}summary{cursor:pointer;font-weight:bold}details{margin-top:17px}li{margin:8px 0}#facts{font-size:14px;margin-bottom:0}button{font:inherit;border:0;background:transparent;cursor:pointer;color:var(--jade);padding:2px 0}button:hover{text-decoration:underline}
+@media(max-width:620px){main{padding:12px 12px 40px}article{padding:12px}.cards{grid-template-columns:repeat(2,1fr)}canvas{height:227px}label{min-width:135px}label:first-child{flex-basis:100%}h2{font-size:20px}}
+</style><main>
+<header><small>潮汐研究室　/　2026 年 12 月 26 日　/　BTC 与 ETH 永续 · 离线模拟</small>
+<h1>多等一次确认，能不能少亏？</h1>
+<p>100 U 从 2025 年 11 月 1 日连续跑到 2026 年 12 月 23 日 10:00。原版剩 <b>24.95 U</b>，先等回调再确认的组合剩 <b>149.07 U</b>。但这套组合到 11 月底只有 <b>64.52 U</b>，随后在不完整的 12 月赚了 84.55 U。额外检验的两个月又亏了 25.26 U。</p>
+<p class="warn">本轮保留现有云端模拟策略。全部方案在双倍成本下的长段期末都低于 100 U。15 个独立月份里，没有一个版本在同一个月同时达到 40 笔和 75% 净胜率。</p></header>
+<article><div class="row">
+<label>选择回测区间<select id="period"><option value="continuous">连续跨月 · 2025/11 至 2026/12/23</option><option value="isolated">新增检验 · 2025/09 至 10 月</option></select></label>
+<label>和原版对比<select id="model"></select></label>
+<label>交易成本<select id="cost"><option value="base">基准成本</option><option value="stress">双倍成本</option></select></label></div>
+<div class="cards" id="cards"></div>
+<div class="legend"><b class="key" id="line"></b><span class="grey">● A 原版</span><span>虚线为本金 100 U</span></div>
+<canvas id="chart" role="img" aria-label="所选组合与原版按日结算权益，单位为 USDT"></canvas>
+<input id="day" type="range" min="0" value="0" aria-label="按日查看权益"><output id="point"></output>
+<p class="sub">拖动横条查看每日权益。图中最后一天可能未满 24 小时，最大回撤按分钟标记权益计算。返佣仅在期末另算。</p><div id="facts"></div></article>
+<h2>相同本金，十二套规则</h2>
+<p class="sub">随上方区间与成本联动。点版本名称看曲线。净胜率按扣费后净赚的平仓笔数统计，余额单位为 USDT。</p>
+<div class="sc" id="matrix"></div>
+<h2>为什么没有把反手规则放上云</h2>
+<p>6 月至 12 月 23 日，原反手策略的 56 笔硬止损中，27 笔在 15 分钟内触发。743 次刺破收回里，405 次在下一根 15 分钟线又越界。多等 15 分钟后只有 219 次通过形态复核，实际还要检查盈亏空间、持仓和成本。</p>
+<p>连续跨月，原版加立即反手剩 13.90 U，加延迟反手剩 24.12 U，原版剩 24.95 U。延迟能减少部分损失，仍未超过原版。新增两月里，单做延迟反手的 10 笔净赚 6.84 U，同一规则在长段的 55 笔却净亏 53.54 U。</p>
+<h2>收益来自哪里</h2>
+<p>保留 0.8% 反弹条件，BTC 空单只按原规则触发。把这类交易全部去掉后重新计算账户，长段中 C、L、H 分别只剩 50.23、56.76、68.55 U。相同信号也会因账户权益变化而改变下单数量。</p>
+<div class="sc" id="rolling"></div>
+<p class="sub">每天零点重新投入 100 U，分别运行 15 天。相邻窗口高度重叠，不能当作相互独立的概率。连续跨月段内 A、C、L、H 分别有 0、18、32、2 个窗口没有开仓，零交易不算盈利。</p>
+<h2>每月重置为 100 U，看看能否达到你的目标</h2>
+<div class="sc" id="gates"></div><details><summary id="monthTitle">查看所选方案的 15 个月明细</summary><div class="sc" id="monthly"></div></details>
+<details open><summary>规则与局限</summary>
+<ul>
+<li>只使用已收盘行情。100 倍全仓，按开仓前权益的 5% 作保证金预算，按合约步长向下取整，BTC 和 ETH 各一仓，最多两仓。主动止盈需满足原策略价格条件、至少净赚 4 U 且不少于实际保证金的 80%。止损、方向反转、保护退出、超时和期末结算可能低于 4 U。</li>
+<li>A 是原版。S 做低方向效率下的 6 小时区间刺破收回。P 额外要求下一根 15 分钟线不再越界，收盘有利且未过中点，方向效率仍小于 0.30。AS、AP 分别叠加 S、P，同币冲突时原波段优先。所有区间只使用触发前的资料。</li>
+<li>C 让原波段再等一根 15 分钟线，收盘守住边界，顺向推进不超过半个原始 ATR。L 在信号后 1 至 4 分钟等待标记价改善至少 0.22%，仍按市价扣费。H 先试 L，未成交再试 C，同一信号最多一次。三组均保留 BTC 空单等反弹。CP、LP 另加延迟反手。U 限制两币同方向重叠。E 只把保护线从盈利 0.25% 移至 0.47%，触发时机不变。</li>
+<li>基准单边手续费 0.05%，单边滑点 0.06%，双倍情景重跑整个仓位和退出路径。资金费按历史结算时点与参考标记价模拟。没有假设挂单必成交。返佣按实付手续费的 60% 或 65% 在期末加回，不改变当时可用权益。未核实实际费率、返佣和逐笔盘口。</li>
+<li>2025 年 9、10 月是本轮新取的较早历史检验，时间在开发段之前，不能代替向前模拟。连续长段的数值与每月重置的结果不可相加。多套规则共用同批行情，结果存在选择偏差。数据按北京时区处理，持仓中分钟止损用近似成交，维持保证金使用简化测试，极端跳价可能低估损失。</li></ul>
+<p>数据取自 <a href="https://www.okx.com/docs-v5/en/">OKX 公开行情接口</a>。费用与资金费计算参考 <a href="https://www.okx.com/zh-hans/help/how-to-calculate-the-contract-transaction-fee">合约手续费说明</a>和<a href="https://www.okx.com/zh-hans/help/perps-funding-fee-mechanism">永续资金费规则</a>。数值来自随包账本，网页本身不发起交易或网络请求。</p></details></main>
+<script>
+const data=/*DATA*/null;
+const $=id=>document.getElementById(id),money=v=>Number(v).toFixed(2),rate=v=>v===null?'—':money(v)+'%';
+const fill=(id,headers,rows)=>$(id).innerHTML='<table><thead><tr>'+headers.split(' ').map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr class="'+(r[0]===$('model').value?'sel':'')+'">'+r.slice(1).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const label=id=>'<button data-m="'+id+'">'+id+' · '+data.names[id]+'</button>';
+$('model').innerHTML=data.modes.map(id=>'<option value="'+id+'">'+id+' · '+data.names[id]+'</option>').join('');$('model').value='H';
+let cur,base,xlabels;
+function plot(){
+ const c=$('chart'),D=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+ c.width=w*D;c.height=h*D;const ctx=c.getContext('2d');ctx.scale(D,D);
+ const max=Math.ceil(Math.max(100,...cur,...base)/25)*25,idx=+$('day').value,px=i=>43+(w-57)*i/(cur.length-1),py=v=>14+(h-47)*(1-v/max);
+ ctx.font='12px sans-serif';ctx.fillStyle='#61767e';ctx.textAlign='right';
+ for(let j=0;j<=4;j++){const v=max*j/4,y=py(v);ctx.fillText(v.toFixed(0),37,y+4);ctx.strokeStyle='#dbe6e6';ctx.beginPath();ctx.moveTo(43,y);ctx.lineTo(w-14,y);ctx.stroke()}
+ ctx.setLineDash([5,4]);ctx.strokeStyle='#976222';ctx.beginPath();ctx.moveTo(43,py(100));ctx.lineTo(w-14,py(100));ctx.stroke();ctx.setLineDash([]);
+ ctx.textAlign='left';ctx.fillText(xlabels[1],43,h-8);ctx.textAlign='right';ctx.fillText(xlabels.at(-1),w-13,h-8);
+ for(const [arr,color] of [[base,'#8878af'],[cur,'#007568']]){ctx.lineWidth=2;ctx.strokeStyle=color;ctx.beginPath();arr.forEach((v,i)=>i?ctx.lineTo(px(i),py(v)):ctx.moveTo(px(i),py(v)));ctx.stroke();ctx.beginPath();ctx.arc(px(idx),py(arr[idx]),4,0,2*Math.PI);ctx.fillStyle=color;ctx.fill()}
+ ctx.lineWidth=1;ctx.strokeStyle='#697884';ctx.beginPath();ctx.moveTo(px(idx),12);ctx.lineTo(px(idx),h-33);ctx.stroke();
+ $('point').textContent=xlabels[idx]+'　所选 '+money(cur[idx])+' U　原版 '+money(base[idx])+' U';
+}
+function update(){
+ const id=$('model').value,g=$('period').value,mode=$('cost').value,z=data.groups[g],v=z[mode],q=v[id];
+ cur=q.values;base=v.A.values;xlabels=z.dates;$('day').max=cur.length-1;$('day').value=cur.length-1;
+ $('cards').innerHTML=[['期末余额',money(q.end)+' U'],['最大回撤',rate(q.dd)],['净胜率',rate(q.wr)],['开仓次数',q.n+' 笔']].map(([a,b])=>'<section><span>'+a+'</span><b>'+b+'</b></section>').join('');
+ $('line').textContent='● '+id+' '+data.names[id];$('facts').textContent='最低权益 '+money(q.min)+' U，手续费 '+money(q.fees)+' U，滑点 '+money(q.slippage)+' U，资金费净额 '+money(q.fund)+' U。按期末返还手续费 60% 或 65% 估算，余额分别为 '+money(q.reb60)+' U 和 '+money(q.reb65)+' U。';
+ fill('matrix','规则 开仓 净胜率 余额 回撤 最低权益 持仓时间占比',data.modes.map(j=>[j,label(j),v[j].n,rate(v[j].wr),money(v[j].end),rate(v[j].dd),money(v[j].min),rate(v[j].exposure)]));
+ fill('rolling','基准成本 窗口数 盈利窗口 跑赢原版 净利中位 最差净利',data.roll.filter(a=>a[0]===(g==='continuous'?'连续跨月':'新增两月')).map(a=>[a[1],label(a[1]),...a.slice(3,6),money(a[6]),money(a[7])]));
+ fill('gates','基准成本 盈利月 达40单月 达75%月 同时达标月 每月单数范围',data.gate.map(a=>[a[1],label(a[1]),...a.slice(4,8),a[8]+'–'+a[9]]));
+ $('monthTitle').textContent='查看 '+id+' · '+data.names[id]+' 的 15 个月明细';
+ fill('monthly','月份 开仓 净胜率 余额 回撤 双倍成本余额',data.monthly.filter(a=>a[1]===id).map(a=>['',a[0],a[3],a[5]?rate(a[5]):'—',money(a[7]),rate(a[8]),money(a[12])]));
+ plot();
+}
+for(const name of ['model','period','cost'])$(name).addEventListener('change',update);
+$('day').addEventListener('input',plot);window.addEventListener('resize',plot);
+document.addEventListener('click',e=>{const id=e.target.dataset.m;if(id){$('model').value=id;update();$('period').scrollIntoView({block:'center'})}});
+update();
+</script></html>

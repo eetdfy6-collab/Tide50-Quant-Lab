@@ -1,0 +1,22 @@
+--- ref/inputs.mjs
++++ lab/src/inputs.mjs
+@@ -13,8 +13,8 @@
+ export const fresh=unseen||nov||process.argv.includes('--new');
+ export const may=process.argv.includes('--may'),reserve=fresh||may||process.argv.includes('--reserve');
+ export const march=process.argv.includes('--march'),test=process.argv.includes('--april')||march;
+-const outside=process.argv.includes('--outside'),external=outside||process.argv.includes('--hold');
+-export const begin=outside?Date.parse('2024-10-01T00:00:00+08:00'):external?Date.parse('2024-12-01T00:00:00+08:00'):Date.parse(group!=='dev'?'2025-01-01T00:00:00+08:00':full||oos?'2025-03-01T00:00:00+08:00':join||hold?'2025-05-01T00:00:00+08:00':extra?'2025-07-01T00:00:00+08:00':unseen?'2025-09-01T00:00:00+08:00':'2025-11-01T00:00:00+08:00'),until=outside?Date.parse('2024-12-01T00:00:00+08:00'):external?Date.parse('2025-01-01T00:00:00+08:00'):oos?Date.parse('2025-03-01T00:00:00+08:00'):hold?Date.parse('2025-07-01T00:00:00+08:00'):extra?Date.parse('2025-09-01T00:00:00+08:00'):unseen?Date.parse('2025-11-01T00:00:00+08:00'):extent();
++const sept=process.argv.includes('--sept'),outside=sept||process.argv.includes('--outside'),external=outside||process.argv.includes('--hold');
++export const begin=sept?Date.parse('2024-09-01T00:00:00+08:00'):outside?Date.parse('2024-10-01T00:00:00+08:00'):external?Date.parse('2024-12-01T00:00:00+08:00'):Date.parse(group!=='dev'?'2025-01-01T00:00:00+08:00':full||oos?'2025-03-01T00:00:00+08:00':join||hold?'2025-05-01T00:00:00+08:00':extra?'2025-07-01T00:00:00+08:00':unseen?'2025-09-01T00:00:00+08:00':'2025-11-01T00:00:00+08:00'),until=sept?Date.parse('2024-10-01T00:00:00+08:00'):outside?Date.parse('2024-12-01T00:00:00+08:00'):external?Date.parse('2025-01-01T00:00:00+08:00'):oos?Date.parse('2025-03-01T00:00:00+08:00'):hold?Date.parse('2025-07-01T00:00:00+08:00'):extra?Date.parse('2025-09-01T00:00:00+08:00'):unseen?Date.parse('2025-11-01T00:00:00+08:00'):extent();
+ function extent(){return process.argv.includes('--fresh')?JSON.parse(fs.readFileSync(new URL('../../prior/fresh/BTC.json',import.meta.url))).end:to}
+ const nov1=Date.parse('2025-11-01T00:00:00+08:00'),dec1=Date.parse('2025-12-01T00:00:00+08:00');
+ const chunks=unseen?[[begin,until,oos?'../../../../../../jan':hold?'../../../../hold':extra?'../../../fresh':'../../hold']]:[[nov1,dec1,'../nov'],[dec1,date('01-01'),'../new'],[date('01-01'),date('03-01'),'hold'],[date('03-01'),date('04-01'),'archive/frozen/march'],[date('04-01'),date('05-01'),'archive/frozen/april'],[date('05-01'),date('06-01'),'may'],[date('06-01'),from,'archive/frozen/core/holdout']];
+@@ -26,7 +26,7 @@
+ const march1=Date.parse('2025-03-01T00:00:00+08:00');
+ if(full)chunks.unshift([march1,Date.parse('2025-05-01T00:00:00+08:00'),'../../../../../march']);
+ if(group==='all')chunks.unshift([begin,march1,'../../../../../../jan']);
+-if(external)chunks.splice(0,chunks.length,[begin,until,path.relative(home,path.resolve(outside?'outside':'reserve'))]);
++if(external)chunks.splice(0,chunks.length,[begin,until,path.relative(home,path.resolve(sept?'fresh':outside?'outside':'reserve'))]);
+ let overlap=0;
+ for(const [begin,end,folder] of chunks)for(const s of pairs){
+  const b=x[s],file=path.join(home,folder,s.slice(0,3)+'.json');

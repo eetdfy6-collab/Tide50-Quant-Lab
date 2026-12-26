@@ -1,0 +1,112 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>趋势策略复核 · 挂单慢一分钟，会差多少？</title>
+<style>
+:root{--ink:#182c36;--sub:#4d6472;--teal:#036e63;--line:#d9e2e3;--red:#ae392d;--blue:#245894}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f2f5f5;font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1140px;margin:auto;padding:28px 20px}header{background:#112f39;color:#f8fcfc;padding:30px;border-radius:18px}header p{max-width:820px;color:#e8f5f4;margin-bottom:0}header small{color:#95ded1;letter-spacing:.09em}h1{font-size:clamp(24px,4vw,36px);line-height:1.35;margin:12px 0}h2{font-size:20px;line-height:1.4;margin:0 0 12px}h3{margin:12px 0 5px;font-size:16px}section,.slab{background:white;margin:14px 0;border:1px solid var(--line);border-radius:14px;padding:20px}p{margin:8px 0}.sub,small,.note{font-size:13px;color:var(--sub)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.grid .slab{margin-bottom:0}.filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}.filters label{display:grid;flex:1;min-width:min(180px,100%);color:var(--sub);font-size:13px}select,button{border:1px solid #acbec4;background:white;border-radius:7px;padding:9px;font:inherit;font-weight:550;color:var(--ink);cursor:pointer;max-width:100%;min-width:0}button:hover,button:focus{background:#d8edea;color:#003e35}.filters button{font-size:14px}strong{color:var(--teal)}.stat{font-size:clamp(21px,2.9vw,29px);font-weight:720;letter-spacing:-.025em;display:block}.pos{color:var(--teal)}.neg{color:var(--red)}.scroll{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;white-space:nowrap;font-size:14px;text-align:right;width:100%}th,td{padding:9px 12px;border-bottom:1px solid #e1e9eb}th{color:var(--sub);font-size:12px;background:#f5f8f9}td:first-child,th:first-child{text-align:left;padding-left:8px}td:first-child{font-weight:600}tr.chosen{background:#d9f2ed}#summary tr[data-n]{cursor:pointer}#summary tbody tr:hover{background:#eaf7f5}.notice{padding:12px 15px;border-left:4px solid #d89928;background:#fff6e4;margin:12px 0}.legend{display:inline-flex;gap:14px;margin-bottom:8px;flex-wrap:wrap;font-size:13px}.legend span{border-left:9px solid var(--teal);padding-left:7px}.legend span+span{border-color:#778baf}canvas{width:100%;height:236px;display:block}.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}.pair>div,.grid>div{min-width:0}#nav{display:flex;align-items:center;gap:12px;justify-content:flex-end}button:disabled{opacity:.4;cursor:default}a{color:var(--blue)}summary{font-weight:650;cursor:pointer}footer{color:var(--sub);font-size:13px;margin:14px 5px 24px}
+@media(max-width:720px){main{padding:12px}header,section,.slab{padding:15px}.grid,.pair{grid-template-columns:1fr;gap:8px}.grid .slab{margin-top:0}.grid{margin-top:12px}td,th{padding:7px}.stat{font-size:24px}button{font-size:13px}.filters label{flex:1 0 100%}canvas{height:184px}.scroll{max-width:100%}}
+@media print{body{background:#fff}header{color:#152b33;background:#fff}header small,header p{color:var(--ink)}section{break-inside:avoid}.scroll{overflow:visible}table{font-size:9px}td,th{padding:4px}#list,#nav{display:none}}
+</style></head><body><main>
+<header><small>潮汐研究室　 /　 BTC + ETH　 /　 2026.12.27</small><h1>挂单慢一分钟，会差多少？</h1>
+<p>2026 年 1–11 月，延迟一整分钟后新增的 14 笔全是挂单，合计亏 45.40 U。挂单到期失效、方向反了就不发，有助于减少这段损失。综合压力下仍然亏损，暂不替换云端策略。</p></header>
+<div class="grid">
+<div class="slab"><small>原趋势 · 23 个完整月</small><b class="stat">每月 1–13 笔</b>多空合计，每月均未达到 40 笔。最近未结束的 12 月另算。</div>
+<div class="slab"><small>原趋势 · 2025 年起连续账户</small><b class="stat">54 笔净亏损</b>47 笔触发硬止损，5 笔持满 12 小时，2 笔因方向反转退出。</div>
+<div class="slab"><small>费用调高时 · 连续账户</small><b class="stat">胜率上升，利润减少</b>按费滑收紧保护，双倍成本净胜率从 37.50% 升至 58.82%，净利少 33.17 U。</div>
+</div>
+<section><h2>一个有用的方向，还没达到切换条件</h2>
+<p>模拟发单额外等一分钟时，挂单只在信号后第 1 至 4 分钟有效。发单前最后一根完整分钟线必须仍顺势，多单要求收涨，空单要求收跌。这一版记作 X，市价单和止盈止损不变。</p>
+<div class="scroll"><table><thead><tr><th>100 U 各段独立重启</th><th>直接执行 C</th><th>延后 1 分钟 L</th><th>延后并复查 X</th><th>X 赢 / 单</th><th>X 综合压力</th></tr></thead><tbody>
+<tr><td>新增历史 · 2024 年 10–11 月</td><td>+8.47</td><td>+21.16</td><td>+22.03</td><td>8 / 11</td><td>+17.72</td></tr>
+<tr><td>2024 年 12 月</td><td>−23.54</td><td>−20.07</td><td class="neg">−20.07</td><td>0 / 3</td><td>−23.72</td></tr>
+<tr><td>2025 全年</td><td>+38.06</td><td>+38.45</td><td>+40.17</td><td>20 / 37</td><td>−21.14</td></tr>
+<tr><td>2026 年 1–11 月</td><td>+205.91</td><td>+10.33</td><td>+86.56</td><td>25 / 42</td><td>−4.73</td></tr>
+<tr><td>2026 年 12 月至 26 日</td><td>+79.48</td><td>+70.01</td><td>+46.69</td><td>6 / 8</td><td>+45.51</td></tr>
+</tbody></table></div>
+<p class="sub">金额为模拟净利，单位 U。2024 年 10–11 月为本轮新增的旧行情，12 月为上一轮已用的对照月。2026 年 12 月只到 26 日 19:45。直接执行仍需等到决策分钟收完。</p>
+<div class="notice">2025 年起，按相隔 7 天取 100 个起点，各用 100 U 跑 30 天。X 有 62 次盈利、33 次亏损、5 次持平，最差剩 81.72 U。标准成本净利中位数为 2.61 U，双倍成本中位数接近零。每个完整自然月只开 0–8 单。按要求不切换。</div>
+<p>在 2026 年 1–11 月，C 比 L 多赚 195.57 U。其中错过的 19 笔少赚 51.07 U，新增 14 笔亏 45.40 U。其余 48 笔两边都做了，收入差 99.11 U，其中 79.29 U 可按数量差异归因。连续按权益的 5% 开仓会让早期变化影响后续仓位。逐笔用同样的名义额折算后，差异依然存在。各项四舍五入后可能相差 0.01 U。</p></section>
+<section>
+<h2>用同一段行情比较</h2>
+<p class="sub">每种设置从 100 U 重新起算。100 倍全仓模拟，单笔使用开仓前权益的 5% 作保证金预算。每段只选一组查看，不把各组收益相加。</p>
+<div class="filters"><label>历史区间<select id="g"></select></label><label>费用与执行<select id="m"></select></label><label>查看明细<select id="n"></select></label><button id="reset">看延迟实验</button><button id="extra">看新增样本</button></div>
+<p id="range" class="sub"></p>
+<div id="summary" class="scroll"></div><p class="sub">点击表格中的策略行切换明细。收益已扣模拟手续费、滑点并计入资金收支。回撤取分钟权益开收盘及交易时点，可能漏掉盘中极端波动。</p>
+<div class="notice" id="comment"></div>
+<h2 id="title"></h2><div id="metrics" class="grid"></div>
+<div id="graph"><div class="legend"><span id="current"></span><span id="comparison"></span></div><canvas id="chart"></canvas><div class="sub">北京时间日末权益，最后一点按阶段截止计价。曲线从 100 U 开始，日内回撤可能更大。</div></div>
+<p id="cost"></p></section>
+<section><h2>慢一分钟，哪些单变了？</h2>
+<p id="explain"></p><div id="match" class="scroll"></div>
+<p class="sub">同币种、同信号时刻配对。原来有、延后没有的算错过。新增和原有的贡献按各自实际模拟仓位计算，动态仓位会放大差异。最后两列用每笔 500 U 名义额等比例折算，剔除仓位大小变化，只作逐笔比较。</p></section>
+<section>
+<h2>逐笔复核</h2><div class="filters"><label>退出类型<select id="filter"><option value="any">全部</option><option value="loss">仅净亏损</option><option value="TP">主动止盈</option><option value="SL">硬止损</option><option value="MOVE">移动保护</option><option value="slim">盈利但未达主动止盈线</option></select></label><button id="prev">上一页</button><button id="next">下一页</button></div><p id="index" class="sub"></p>
+<div class="scroll" id="list"></div>
+<p class="sub">主动止盈需要价格到位且净赚至少 4 U、同时至少达到实际保证金的 80%。移动保护、小赚退出等单独统计。表中净额使用未四舍五入的原数计算。＊ 表示盘中按比例推算的止损价在该分钟交易高低范围之外，可在明细中查 off 字段。</p>
+</section>
+<section><h2>每月单量与头 30 天</h2>
+<p class="note">本节固定取 2025 年 1 月开始的长样本，按所选版本及费用显示。连续账户按开仓月份统计最终净额。另每隔 7 天重置 100 U 跑 30 天，窗口互有重叠，正收益占比不能当成未来盈利概率。</p>
+<div id="months"></div></section>
+<section><h2>哪些改法经不起换期复核？</h2>
+<div class="pair"><div><h3>守线过严，会挡掉盈利单</h3><p>要求下单前标记价、成交价和挂单价完整守住突破线。2025 年少了两笔原本主动止盈的交易，净利从 38.06 降到 13.80 U。2026 年 1–11 月也少赚 11.42 U。</p>
+<h3>过早退出，换一年就变样</h3><p>连续两根完整 15 分钟线收回且亏损时认错出场，2026 年 1–11 月净利增加 85.41 U。2025 年却从盈利 38.06 U 变成亏损 9.37 U。</p></div>
+<div><h3>保护价变紧，可能丢掉大赢家</h3><p>2026 年 11 月 15 日 05:46 的 BTC 空单，原规则最后净赚 28.27 U。按费用收紧保护后提前退出，只赚 1.22 U。这是当年 1–11 月独立重启的两笔对照，仓位略有差异。</p>
+<h3>更接近实际成交的证据仍缺</h3><p>逐分钟开收盘、穿价和滑点都是成交近似。延迟一分钟是压力假设，未测得云端真实延迟。若交易在途不能撤销，发单前的方向复查也可能做不到。下一步应记录信号、发单、到达和成交时间，并保留全部未成交报价。</p></div></div>
+</section>
+<section><details><summary>展开规则、数据范围和局限</summary>
+<p>EB 复现上轮研究趋势策略。C 用前一分钟已经收完的标记价与成交价检查入场，下一分钟按开盘估算。数量按当时权益和模拟成交价计算。C 在 2025 年及 2026 年 1–11 月复现原净额。有一笔 ETH 空单的开仓从 2026 年 2 月 4 日 02:32 变为 02:33，价格、平仓时刻与净额不变。C 仅改变入场资格的观察时点，平仓逻辑、原有保护和止损估价方式沿用。挂单要求至少穿过一跳且有成交量。</p>
+<p>P 触发保护时，按已付入场费、已结资金费及假定出场成本，求净留名义额 0.10% 的保护价，与原保护取较紧的一档。K 下单前要求非等待单守住结构位。PK 合用。S 在两根完整 15 分钟线连续失效且仍亏损时平掉特定突破与回踩仓位。</p>
+<p>L 在 C 上多等 1 分钟。I 只限制 L 中的市价入场，超过事前参考价与滑点容许范围就取消。W 让 L 中的挂单不晚于信号后第 4 分钟发出。X 在 W 基础上要求发单前最后完整一分钟收盘方向仍与挂单相同。它们是看过原历史样本之后提出的探索规则。</p>
+<p>此前已研究的 2025–2026 年数据不能作为全新验证。2024 年 10–11 月为本轮新增更早的历史检验，有 100 小时预热与下一段重叠。11 月为完整月份，终点不含 12 月 1 日。区间末仍持仓的按最后收盘价计价。没有新增的真实前向成交记录。</p>
+<p>标准单边市价费 5 基点、挂单费 2 基点，市价滑点 6 基点。1 基点等于 0.01%。双倍组费率与滑点均翻倍。综合压力另要求挂单穿价至少 5 基点，止损类出场滑点合计 24 基点。65% 手续费返还只作期末假设。维持保证金用旧规格近似，没有交易所真实清算模拟。详见复算包及冻结方案。</p>
+<p><a href="https://www.okx.com/docs-v5/en/">OKX V5 公开行情接口</a>　<a href="https://www.okx.com/zh-hans/help/how-to-calculate-the-contract-transaction-fee">合约费用计算说明</a></p>
+</details></section>
+<footer>研究用历史回放　·　未读取真实账户　·　未修改模拟盘　·　数据截至北京时间 2026-12-26 19:45</footer></main>
+<script>
+const D=/*DATA*/;
+const $=k=>document.getElementById(k),fmt=(v,j=2)=>v==null?'—':v.toFixed(j),pct=v=>v==null?'—':fmt(v)+'%',pm=v=>v==null?'—':(v>0?'+':'')+fmt(v),col=v=>'<span class="'+(v<0?'neg':v>0?'pos':'')+'">'+pm(v)+'</span>';
+const opt=(el,obj)=>el.innerHTML=Object.entries(obj).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join(''),put=(k,v)=>$(k).innerHTML=v;
+const make=(h,rows)=>'<table><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((x,i)=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const card=(title,value,t)=>'<div class="slab"><small>'+title+'</small><b class="stat">'+value+'</b>'+t+'</div>';
+let current,vers,idx=0,found=[];
+function state(g='check',m='base',n='X'){
+ $('g').value=g;
+ const rows=Object.values(D.book).filter(z=>z.g===g);
+ opt($('m'),Object.fromEntries(Object.entries(D.cases).filter(([k])=>rows.some(z=>z.m===k))));
+ if(!rows.some(z=>z.m===m))m='base';$('m').value=m;
+ vers=rows.filter(z=>z.m===m);
+ const available=Object.fromEntries(Object.entries(D.rules).filter(([k])=>vers.some(z=>z.n===k)).map(([k,v])=>[k,k+' · '+v]));
+ opt($('n'),available);
+ if(!available[n])n=available.C?'C':Object.keys(available)[0];$('n').value=n;
+ const a=current=vers.find(z=>z.n===n);
+ put('range',a.start+' 至 '+a.end+'　·　北京时间，右端不含');
+ put('summary',make(['版本','期末 U','净利 U','笔数','净赢','净胜率','最大回撤','主动止盈','持仓时间占比','每笔净额'],vers.map(z=>[available[z.n],fmt(z.balance),col(z.net),z.count,z.w,pct(z.wr),pct(z.dd),z.tp,pct(z.held),fmt(z.avg)])));
+ $('summary').querySelectorAll('tbody tr').forEach((r,i)=>{const k=vers[i].n;r.dataset.n=k;if(k===n)r.className='chosen';r.onclick=()=>state(g,m,k)});
+ const b=vers.find(z=>z.n===(['W','X','I'].includes(n)?'L':n==='C'?'EB':'C'))||vers[0];
+ put('comment',a.count===0?'这段没有成交，不能计算胜率。':a.n===b.n?'本组仅显示按标准成本设置保护价、按双倍成本成交的对照。':'与 '+b.n+' 相比，'+n+' 的净利差为 '+col(a.net-b.net)+' U，最大回撤变化 '+pm(a.dd-b.dd)+' 个百分点。'+(a.off?' 有 '+a.off+' 笔止损估价落在该分钟成交区间外。':''));
+ put('title',available[n]+' · 退出与成本');
+ put('metrics',card('每笔净额 / U',fmt(a.avg),a.tp+' 笔主动止盈，'+a.met+' 笔净额达到止盈底线')+card('硬止损合计 / U',col(a.slNet),a.sl+' 笔硬止损，最长连续亏损 '+a.streak+' 笔')+card('保护退出合计 / U',col(a.moveNet),a.move+' 笔移动保护，其中 '+a.mw+' 笔净盈利'));
+ $('graph').hidden=!D.days[a.id];$('current').textContent=n+' · '+D.rules[n];$('comparison').textContent=b.n+' · '+D.rules[b.n];
+ if(D.days[a.id])draw(b);
+ put('cost','毛额 '+fmt(a.gross)+' U，手续费 '+fmt(a.fee)+' U，滑点 '+fmt(a.slip)+' U，资金收支 '+pm(a.fund)+' U。若期末返还手续费的 65%，余额为 '+fmt(a.rebate)+' U。');
+ const ma=D.attr.filter(t=>t.g===g&&t.m===m);
+ put('explain',ma.length?'此表固定比较 C 与 L。两组都先读已完成的分钟线，L 再等一分钟。':'此费用场景未单独对比 C 和 L，请切换至标准、双倍或综合压力。');
+ put('match',ma.length?make(['信号','笔数','挂单','原净利','延迟净利','净利变化','原折算','延迟折算'],ma.map(z=>[({gone:'错过',both:'两版都有',new:'新增'})[z.group],z.count,z.maker,col(z.netL),col(z.netR),col(z.delta),col(z.fixedL),col(z.fixedR)])):'');
+ const mo=D.monthly.filter(z=>z.id==='all_'+n+'_'+m),w=D.windows.find(r=>r.section==='primary'&&r.m===m&&r.n===n);
+ put('months',!mo.length||!w?'<p>月度与滚动窗口只统计标准、双倍成本的单独版本。组合 PK 未单独做滚动测试。</p>':'<p>共 '+w.cases+' 个起点，'+w.positive+' 个盈利，'+w.negative+' 个亏损，'+w.flat+' 个持平。净利中位数 '+fmt(w.median)+' U，最差 '+fmt(w.worst)+' U。最多 '+w.maxN+' 单。</p><details><summary>展开 '+n+' 的逐月表现</summary><div class="scroll">'+make(['开仓月','单量','净胜率','净利 U','主动止盈','双指标达标'],mo.map(z=>[z.month+(z.full?'':'（部分）'),z.count,pct(z.wr),col(z.net),z.tp,z.full?(z.passBoth?'是':'否'):'—']))+'</div></details>');
+ idx=0;ledger();
+}
+function draw(b){
+ const a=current,vs=D.days[a.id],other=D.days[b.id]||vs;const el=$('chart');el.width=el.clientWidth*2;el.height=el.clientHeight*2;const c=el.getContext('2d');c.scale(2,2);let width=el.clientWidth,height=el.clientHeight;const lo=Math.min(...vs,...other)-2,hi=Math.max(...vs,...other)+2,x=i=>45+(width-57)*i/(vs.length-1),y=v=>14+(height-38)*(hi-v)/(hi-lo);
+ c.font='12px system-ui';c.fillStyle='#566b78';for(let j=0;j<5;j++){const v=lo+(hi-lo)*j/4;c.fillText(v.toFixed(1),0,y(v)+4);c.strokeStyle='#dbe5e6';c.beginPath();c.moveTo(45,y(v));c.lineTo(width-8,y(v));c.stroke()}
+ c.fillText(a.start.slice(0,10),45,height-3);c.fillText(a.end.slice(0,10),width-80,height-3);
+ for(const [v,color] of [[other,'#778baf'],[vs,'#036e63']]){c.lineWidth=2;c.strokeStyle=color;c.beginPath();v.forEach((p,i)=>i?c.lineTo(x(i),y(p)):c.moveTo(x(i),y(p)));c.stroke()}
+}
+function ledger(){
+ const mode=$('filter').value;found=D.orders[current.id].filter(r=>mode==='any'||mode==='loss'&&r[6]<0||mode==='slim'&&r[6]>0&&r[6]<r[8]||mode===r[5]).sort((a,b)=>a[0].localeCompare(b[0]));
+ put('index',found.length+' 笔，合计 '+col(found.reduce((s,v)=>s+v[6],0))+' U　·　第 '+(idx+1)+' / '+Math.max(1,Math.ceil(found.length/8))+' 页');
+ $('prev').disabled=!idx;$('next').disabled=(idx+1)*8>=found.length;
+ put('list',make(['开仓时间','标的','成交','退出','净额 U','保证金','止盈底线','毛额','费用','滑点','资金','平仓时间'],found.slice(idx*8,idx*8+8).map(r=>[r[0],r[1].slice(0,3)+(r[2]>0?' 多':' 空'),r[3]?'挂单':'市价',D.exits[r[5]]+(r[15]?'＊':''),col(r[6]),fmt(r[7]),fmt(r[8]),fmt(r[14]),fmt(r[11]),fmt(r[12]),fmt(r[13],3),r[9]])));
+}
+opt($('g'),D.periods);for(const k of ['g','m','n'])$(k).onchange=()=>state($('g').value,$('m').value,$('n').value);
+$('filter').onchange=()=>{idx=0;ledger()};$('prev').onclick=()=>{idx--;ledger()};$('next').onclick=()=>{idx++;ledger()};$('reset').onclick=()=>{$('filter').value='any';state()};$('extra').onclick=()=>state('outside','base','X');window.onresize=()=>{if(current&&D.days[current.id]){const b=vers.find(z=>z.n===$('comparison').textContent.split(' ')[0]);draw(b||current)}};
+state();
+</script></body></html>

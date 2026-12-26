@@ -1,0 +1,812 @@
+[
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-25 21:15",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-25 21:15",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-25 21:30",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-25 21:30",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-25 21:45",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-25 21:45",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-25 22:00",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-25 22:00",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-25 22:15",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-25 22:15",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-25 22:30",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-25 22:30",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-25 22:45",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-25 22:45",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-25 23:00",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待小时趋势一致",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-25 23:00",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待小时趋势一致",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-25 23:15",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待小时趋势一致",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-25 23:15",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待小时趋势一致",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-25 23:30",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待小时趋势一致",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-25 23:30",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待小时趋势一致",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-25 23:45",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待小时趋势一致",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-25 23:45",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待小时趋势一致",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 00:00",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 00:00",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待小时趋势一致",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 00:15",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 00:15",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待小时趋势一致",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 00:30",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 00:30",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待小时趋势一致",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 00:45",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 00:45",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待小时趋势一致",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 01:00",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 01:00",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 01:15",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 01:15",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 01:30",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 01:30",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 01:45",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 01:45",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 02:00",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 02:00",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 02:15",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 02:15",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 02:30",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 02:30",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 02:45",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 02:45",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 03:00",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 03:00",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 03:15",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 03:15",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 03:30",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 03:30",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 03:45",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 03:45",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 04:00",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 04:00",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 04:15",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 04:15",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 04:30",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "波幅不足",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 04:30",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "波幅不足",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 04:45",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 04:45",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "波幅不足",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 05:00",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "波幅不足",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 05:00",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "波幅不足",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 05:15",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "波幅不足",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 05:15",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "波幅不足",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 05:30",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 05:30",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "波动异常",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 05:45",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 05:45",
+  "trend": -1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 06:00",
+  "trend": 1,
+  "needed": true,
+  "volume": 2.2644761822110877,
+  "reason": "放量不足以降低波幅要求",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 06:00",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待二次确认",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 06:15",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 06:15",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "波动异常",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 06:30",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待二次确认",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 06:30",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待二次确认",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 06:45",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 06:45",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 07:00",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 07:00",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 07:15",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 07:15",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 07:30",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 07:30",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 07:45",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 07:45",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 08:00",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 08:00",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "BTCUSDT",
+  "time": "2026-12-26 08:15",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ },
+ {
+  "s": "ETHUSDT",
+  "time": "2026-12-26 08:15",
+  "trend": 1,
+  "needed": false,
+  "volume": null,
+  "reason": "等待通道突破",
+  "signal": 0
+ }
+]

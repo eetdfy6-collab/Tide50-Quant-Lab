@@ -1,0 +1,44 @@
+--- original/dashboard.html
++++ updated/dashboard.html
+@@ -17,6 +17,8 @@
+ <svg viewBox="0 0 600 108" preserveAspectRatio="none" role="img" aria-label="累计权益曲线，虚线为初始资金"><line id="flat" x1="0" x2="600" stroke="#8ca4a7" stroke-dasharray="5,6"/><path id="curve" stroke="#7de8c2" fill="none" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+ <div class="grid" id="stats"></div></section>
+ <section><div class="line"><h2>持仓与信号</h2><small id="exposure"></small></div><div id="pairs"></div></section>
++<section aria-label="行情健康"><div class="line"><h2>行情健康</h2><small id="feedSince"></small></div><div id="feed"></div>
++<small>只在持仓、等待反弹或出现信号时查询成交价。合约标记价用于估值。下方成交量计数沿用开户以来的记录。</small></section>
+ <section><h2>模拟记录</h2><div id="ledger"></div></section>
+ <section><h2>观察周期</h2><div id="period"></div></section>
+ <footer class="dim">独立本金 100 U · 100 倍全仓 · 最多两仓。每单以开仓前权益的 5% 为初始保证金预算，按数量步长向下取整。主动止盈净额至少 4 U 且不低于实际保证金的 80%。估算成交与维持保证金压力，不能还原真实强平。金额不含返佣。<br>北京时间 · 页面每分钟自动刷新。</footer>
+@@ -29,7 +31,32 @@
+ function line(box,k,v,c=''){let b=tag('div','','line');b.append(tag('span',k,'dim'),tag('span',v,c));box.append(b)}
+ function metric(k,v,c=''){const b=tag('div','');b.append(tag('small',k),tag('strong',v,c));$('stats').append(b)}
+ const names={wait:'BTC 等反弹',breakout:'通道突破',fast:'双币同向突破',pullback:'首次回踩',retest:'震荡回踩'};
++const sources={ticker:'行情快照',trades:'近期逐笔',history:'历史逐笔',mark1m:'分钟标记价',old1m:'历史分钟标记价'};
++const reasons={http429:'限流 429',okx50011:'限流 50011',timeout:'请求超时',network:'网络失败',stale:'报价过期',future:'时间超前',price:'价格无效',time:'时间无效',symbol:'合约不符',spread:'价格偏离',trade:'成交字段无效',format:'响应格式异常',empty:'没有数据',candle:'分钟线不完整'};
++function showFeed(d){
++ const feed=d.feed,box=$('feed');box.replaceChildren();
++ $('feedSince').textContent=feed?'自 '+time(feed.since):'';
++ for(const [s,q] of Object.entries(d.quotes)){
++  const v=feed?.symbols?.[s],b=tag('div','','item');
++  const active=v?.last?.at===d.last,stale=d.now-d.last>155000||d.failures>0;
++  const text=d.complete?'已结束':stale?'等待刷新':!feed?'等待采样':!active?'本轮无需查询':
++    q.trade?(sources[q.source]||'有效成交价')+' · '+num(q.trade,2):'成交价缺失';
++  line(b,s.slice(0,3)+' · 成交价',text,d.complete?'dim':stale?'warn':active?(q.trade?'pos':'neg'):'dim');
++  if(v?.needed){
++   line(b,'可用 / 需要',v.valid+' / '+v.needed+' 次 · '+num(100*v.valid/v.needed,1)+'%');
++   line(b,'备用成功 / 缺失',v.recovered+' / '+v.missed+' 次',v.missed?'warn':'');
++   if(!stale&&active&&q.trade)line(b,'采样时的报价时延',num(v.last.age/1000,1)+' 秒');
++   if(v.lastError){const e=v.lastError;line(b,'上次接口异常',time(e.at)+' · '+(sources[e.source]||'行情')+' · '+(reasons[e.why]||e.why),'dim')}
++   if(v.candleRecovered||v.candleMissed)line(b,'分钟线备用成功 / 缺失',v.candleRecovered+' / '+v.candleMissed+' 次');
++  }
++  box.append(b);
++ }
++ line(box,'成交量请求 / 限流',d.volume.requests+' / '+d.volume.limited+' 次');
++ line(box,'成交量过期未确认',d.volume.expired+' 次');
++}
++
+ function show(d){
++ showFeed(d);
+  $('sign').hidden=true;$('view').hidden=false;
+  const bad=!d.complete&&(!d.next||d.now-d.last>155000||!!d.message);
+  $('status').textContent=d.complete?'已结算':bad?'请查看采样状态':'云端运行中';

@@ -1,0 +1,16 @@
+--- engine.mjs
++++ step2/engine.mjs
+@@ -1,10 +1,10 @@
+ import assert from 'node:assert/strict';
+ import {pairs,M,H,Q,x,lots,tiers,cn,funds} from './inputs.mjs';
+-import {offersAt} from './archive/frozen/core/candidate.mjs';
++import {offersAt} from '../archive/frozen/core/candidate.mjs';
+ import {sig as normal, shortFrames} from './variants.mjs';
+ export function simulate(id,lo,hi,lev,feeBp=5,slipBp=6,delay=1,config={}){
+- assert('BJKLP'.includes(id)&&[30,100].includes(lev));
+- const fast='KLP'.includes(id), step=fast?5*M:Q;
++ assert('BJKLPRN'.includes(id)&&[30,100].includes(lev));
++ const fast='KLPRN'.includes(id), step=fast?5*M:Q;
+  const sig=fast?shortFrames:normal;
+  const guard=true, invalidate=false;
+ 

@@ -1,0 +1,68 @@
+--- test100.mjs
++++ wick/test100.mjs
+@@ -1,22 +1,31 @@
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import assert from 'node:assert/strict';
+-import {simulate} from './sim/engine.mjs';
+-import {pairs,begin,until,date,cn,fresh,may,march,reserve,test,home,lots,DAY,H,M} from './sim/inputs.mjs';
+-const group=fresh?'new':may?'may':reserve?'fresh':march?'march':test?'april':'hist',lev=100;
+-const dir=path.resolve(home,'..','out'),save=process.argv.includes('--save');
++import {simulate} from './engine.mjs';
++import {pairs,begin,until,date,cn,fresh,may,march,reserve,test,home,lots,DAY,H,M} from './inputs.mjs';
++import {nov} from './inputs.mjs';
++const group=nov?'nov':fresh?'new':may?'may':reserve?'fresh':march?'march':test?'april':'hist',lev=100;
++const dir=path.resolve(home,'..','out2'),save=process.argv.includes('--save');
+ if(!fs.existsSync(dir)&&save)fs.mkdirSync(dir,{recursive:true});
+ const archive=fresh?[]:fs.readFileSync(path.join(home,'step2',group+'100-orders.csv'),'utf8').trim().split(/\r?\n/).slice(1).map(a=>a.split(','));
+ const segments=group==='hist'?[['full',begin,until],['six',begin,date('12-01')]]:[[group==='fresh'?'joint':'holdout',begin,until]];
+-const models=['A','T','S','AT','AS','X','Y'];
++const models=['A','T','S','AT','AS','W','AW'];
++if(group==='hist'||group==='fresh'){
++ for(let m=(group==='hist'?6:1);m<=(group==='hist'?11:2);m++){
++  const t=i=>date(String(i).padStart(2,'0')+'-01');
++  segments.push(['m'+String(m).padStart(2,'0'),t(m),t(m+1)]);
++ }
++}
+ const stats=[],book=[],days={},win=[];let checked=0;
+ const sum=(l,k)=>l.reduce((a,p)=>a+p[k],0);
+-const run=(id,l,h,fee,slip,delay)=>simulate(id==='A'?'B':id,l,h,100,fee,slip,delay);
+-for(const [period,lo,hi] of segments)for(const [fee,slip,delay] of [[5,6,1],[10,12,1],[5,6,3],[6,6,1],[6,12,1]])for(const id of models){
++const run=(id,l,h,fee,slip,delay)=>simulate(id==='A'?'B':id.replace('W','S'),l,h,100,fee,slip,delay,{wick:id.endsWith('W')});
++for(const [period,lo,hi] of segments)for(const [fee,slip,delay] of [[5,6,1],[10,12,1],[5,6,3],[6,6,1],[6,12,1]])for(const id of (period.startsWith('m')||nov?models:['A','S','AS','W','AW'])){
++ if(period.startsWith('m')&&!(fee===5&&delay===1))continue;
+  const {stat:r,trades:t,dayEq,counts:u}=run(id,lo,hi,fee,slip,delay);
+  const key=[group,period,lev,id,fee,slip,delay].join('_');
+  assert.equal(r.lev,100);
+- if(!fresh&&id==='A'){
++ if(period.startsWith('m')&&!(fee===5&&delay===1))continue;
++ if(!fresh&&id==='A'&&!period.startsWith('m')){
+   const prev=archive.filter(a=>a[0]===key);assert.equal(t.length,prev.length,key);
+   for(const [j,p] of t.entries()){
+    const q=prev[j];
+@@ -33,14 +42,14 @@
+   if(p.why==='TP')assert(p.net>=p.goal&&p.d*(p.take-p.entry)+1e-7>=2*Math.abs(p.initial??p.stop-p.entry)-lots[p.s].tick-1e-5);
+   if(p.box){
+    assert(p.er<.30&&p.in-p.signal>=delay*M&&p.in-p.signal<5*M&&p.expected>=p.goal);
+-   if(['S','AS','Y'].includes(id))assert(p.box.crossed);
++   if(['S','AS','W','AW','Y'].includes(id))assert(p.box.crossed);
+    if(last[p.s]?.box&&p.in-last[p.s].out<=6*H){
+     repeat.push(p);if(p.d!==last[p.s].d)reversals.push(p);
+    }
+   }
+   if(last[p.s])assert(p.in>=last[p.s].out);
+   last[p.s]=p;
+-  book.push({key,asset:p.s,side:p.d,kind:p.kind,setup:cn(p.setup),signal:cn(p.signal),entryTime:cn(p.in),exitTime:cn(p.out),entryMs:p.in,exitMs:p.out,why:p.why,before:p.before,margin:p.margin,N:p.notional,q:p.q,entry:p.entry,exit:p.exit,stop:p.stop,take:p.take,goal:p.goal,estimated:p.expected,gross:p.gross,fee:p.fee,slip:p.slip,funding:p.funding,net:p.net,er:p.er,low:p.box?.bottom,high:p.box?.top,swept:p.box?+p.box.crossed:null,other:p.other,reversal:+reversals.includes(p)});
++  book.push({key,asset:p.s,side:p.d,kind:p.kind,setup:cn(p.setup),signal:cn(p.signal),entryTime:cn(p.in),exitTime:cn(p.out),entryMs:p.in,exitMs:p.out,why:p.why,before:p.before,margin:p.margin,N:p.notional,q:p.q,entry:p.entry,exit:p.exit,stop:p.stop,take:p.take,goal:p.goal,estimated:p.expected,gross:p.gross,fee:p.fee,slip:p.slip,funding:p.funding,net:p.net,er:p.er,low:p.box?.bottom,high:p.box?.top,swept:p.box?+p.box.crossed:null,extreme:p.box?.extreme,other:p.other,reversal:+reversals.includes(p)});
+  }
+  days[key]=dayEq;
+  const eq=v=>r.breach?null:100+r.net+v*r.fees;
+@@ -59,7 +68,7 @@
+ }
+ csv('stats.csv',stats);csv('orders.csv',book);put('daily.json',JSON.stringify(days)+'\n');
+ console.log('PASS scenarios',group,stats.length,book.length,checked);
+-for(let lo=begin;lo+15*DAY<=until;lo+=DAY)for(const id of ['A','T','S','AT','AS']){
++for(let lo=begin;lo+15*DAY<=until;lo+=DAY)for(const id of ['A','W','AW']){
+  const {stat:r}=run(id,lo,lo+15*DAY,5,6,1);
+  win.push({group,lev,id,start:cn(lo),n:r.n,w:r.w,net:r.net,dd:r.dd,low:r.low,breach:r.breach?.at});
+ }

@@ -1,0 +1,40 @@
+--- test.mjs
++++ step2/test.mjs
+@@ -4,17 +4,25 @@
+ import assert from 'node:assert/strict';
+ import {simulate} from './engine.mjs';
+ import {plans,shortFrames,sig} from './variants.mjs';
+-import {x,home,cn,begin,until,date,DAY,Q,H,M,from,test,march,reserve,lots} from './inputs.mjs';
++import {x,home,cn,begin,until,date,DAY,Q,H,M,from,test,march,reserve,may,lots} from './inputs.mjs';
+ const lev=+process.argv.find(s=>['30','100'].includes(s));assert(lev);
+-const section=reserve?'fresh':test?(march?'march':'april'):'hist';
++const section=may?'may':reserve?'fresh':test?(march?'march':'april'):'hist';
+ const load=n=>fs.readFileSync(path.join(home,n),'utf8').trim().split(/\r?\n/).slice(1).map(z=>z.split(','));
+ const previous=reserve?[]:load('archive/checked-'+section+'-stats.csv');
+ const oldLedger=reserve?[]:load('archive/checked-'+section+'-orders.csv');
+-const cases=reserve?[['joint',begin,until],['jan',begin,date('02-01')],['feb',date('02-01'),until]]:test?[['holdout',begin,until]]:[['full',begin,until],['six',begin,date('12-01')],['early',begin,date('10-01')],['late',date('10-01'),until]];
++const cases=may?[[ 'holdout',begin,until ]]:reserve?[['joint',begin,until],['jan',begin,date('02-01')],['feb',date('02-01'),until]]:test?[['holdout',begin,until]]:[['full',begin,until],['six',begin,date('12-01')],['early',begin,date('10-01')],['late',date('10-01'),until]];
+ const rows=[],book=[],daily={};let ctr=0,matched=0;
+ for(const [period,lo,hi] of cases)for(const [fee,slip,delay] of [[5,6,1],[10,12,1],[5,6,3],[6,6,1],[6,12,1]])for(const [model,id] of Object.entries(plans)){
+  const {stat:r,trades,dayEq}=simulate(id,lo,hi,lev,fee,slip,delay,{ladder:model==='F'});
+  const k=[section,period,lev,model,fee,slip,delay].join('_');
++ if(model==='A'){
++  const copy=simulate('N',lo,hi,lev,fee,slip,delay);
++  assert.deepEqual(trades,copy.trades);assert.deepEqual(dayEq,copy.dayEq);
++  assert.equal(r.dd,copy.stat.dd);assert.equal(r.n,copy.stat.n);
++ }else{
++  const seen=new Set();
++  for(const z of trades){const key=z.s+z.setup;assert(!seen.has(key));seen.add(key)}
++ }
+  if(!reserve&&['A','B'].includes(model)&&!['early','late'].includes(period)){
+   const pid=[section,period,lev,model==='A'?'pull':'base',fee,slip,delay].join('_');
+   const p=previous.find(z=>z[0]===pid),orders=oldLedger.filter(z=>z[0]===pid);
+@@ -45,7 +53,7 @@
+  rows.push(z);
+  if(fee===5&&delay===1&&period===cases[0][0])console.log(section,lev,model,r.n,r.w,eq(0)?.toFixed(2)??'STOP',r.dd.toFixed(2),cts,retests,under)
+ }
+-const prefix=section+lev;
++const prefix='step2/'+section+lev;
+ function store(n,s){
+  const f=path.join(home,prefix+n);
+  if(process.argv.includes('--save')&&!fs.existsSync(f))fs.writeFileSync(f,s,{flag:'wx'});

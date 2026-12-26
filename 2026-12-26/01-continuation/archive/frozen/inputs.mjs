@@ -1,0 +1,43 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+export const home=path.dirname(fileURLToPath(import.meta.url));
+process.env.TIDE_BARS=path.join(home,'core/inputs/wave100');
+process.env.TIDE_CODE=path.join(home,'core/inputs/code');
+export const {M,H,DAY,from,Q,to,cn,pairs,map,x,funds,date,aggregate,collect,FIVE,lots,tiers,bars}=await import('./core/data.mjs');
+export const march=process.argv.includes('--march'),test=process.argv.includes('--april')||march;
+export const begin=march?date('03-01'):test?date('04-01'):date('06-01'),until=march?date('04-01'):test?date('05-01'):to;
+assert(!process.argv.includes('--june'));
+for(const s of pairs){
+ const b=x[s],file=path.join(home,march?'march':test?'april':'core/holdout',s.slice(0,3)+'.json');
+ const z=JSON.parse(fs.readFileSync(file,'utf8'));
+ const end=test?until:from;
+ assert(z.end===end&&z.start===begin-8*H&&z.m.length===(end-z.start)/M&&z.deals.length===z.m.length&&z.warm.length===100);
+ const add=(name,t,row)=>{
+  if(b[name].has(t))assert(row.every((v,i)=>Math.abs(v-b[name].get(t)[i])<1e-7));
+  else b[name].set(t,row);
+ };
+ z.warm.forEach((r,i)=>{const t=begin+(i-100)*H;add('hour',t,[t,...r])});
+ for(let t=z.start;t<end;t+=M){
+  const i=(t-z.start)/M;
+  add('m',t,[t,...z.m[i]]);add('tick',t,[t,...z.deals[i]]);
+ }
+ for(let t=z.start;t<end;t+=FIVE){
+  add('five',t,aggregate(collect(b.m,t,M,5),t));
+  add('v',t,[t,0,0,0,0,collect(b.tick,t,M,5).reduce((n,a)=>n+a[5],0)]);
+  if(t%H===0)add('hour',t,aggregate(collect(b.m,t,M,60),t));
+ }
+ const all=new Map(b.f);
+ for(const [t,rate] of z.f){
+  if(all.has(t))assert(Math.abs(rate-all.get(t))<1e-12);
+  all.set(t,rate);
+  if(t>=begin&&(t<end||test&&t===end)){
+   if(!funds.has(t))funds.set(t,[]);
+   funds.get(t).push({s,rate,price:b.m.get(t-M)[4]});
+  }
+ }
+ assert.equal(z.f.length,(end-z.start)/(8*H)+1);
+ b.f=[...all].sort((a,b)=>a[0]-b[0]);
+}
+console.log('INPUT',cn(begin),cn(until),(until-begin)/M,'minutes per symbol');

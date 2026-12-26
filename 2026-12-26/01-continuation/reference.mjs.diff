@@ -1,0 +1,10 @@
+--- archive/rules.mjs
++++ reference.mjs
+@@ -1,5 +1,5 @@
+-import {sig} from './frozen/signals.mjs';
+-import {x,pairs,begin,until,Q,H} from './frozen/inputs.mjs';
++import {sig} from './source-signals.mjs';
++import {x,pairs,begin,until,Q,H} from './inputs.mjs';
+ import assert from 'node:assert/strict';
+ export {sig};
+ export const models={

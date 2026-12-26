@@ -1,0 +1,190 @@
+--- original/market.mjs
++++ updated/market.mjs
+@@ -2,7 +2,7 @@
+ import {derive} from './candidate.mjs';
+ import {early} from './fast.mjs';
+ const W=100,M=60000;
+-const paths=['public/instruments','market/mark-price-candles','public/mark-price','public/funding-rate-history','market/candles','market/history-candles','market/ticker'];
++const paths=['public/instruments','market/mark-price-candles','public/mark-price','public/funding-rate-history','market/candles','market/history-candles','market/ticker','market/trades','market/history-trades','market/history-mark-price-candles'];
+ const id=s=>s.slice(0,-4)+'-USDT-SWAP';
+ const num=v=>{ok(v!=null&&v!==''&&Number.isFinite(+v),'OKX 数据格式异常');return +v};
+ const pos=v=>{ok(num(v)>0,'OKX 价格或数量异常');return +v};
+@@ -17,12 +17,14 @@
+   const err=Error('OKX '+path+' HTTP '+res.status);
+   const value=res.headers.get('Retry-After');
+   if(value)err.retryAt=/^\d+$/.test(value)?Date.now()+1000*Number(value):Date.parse(value);
+-  err.limited=res.status===429;
++  err.status=res.status;err.limited=res.status===429;
+   await res.body?.cancel().catch(()=>{});
+   throw err;
+  }
+  const a=await res.json();
+- if(String(a.code)==='50011')throw Object.assign(Error('OKX '+path+' 50011'),{limited:true});
++ if(String(a.code)==='50011')throw Object.assign(Error('OKX '+path+' 50011'),{limited:true,status:50011});
++ if(a.code!=='0')throw Object.assign(Error('OKX '+path+' 拒绝请求'),{status:/^\d{1,6}$/.test(a.code)?+a.code:0});
++ if(!Array.isArray(a.data)||!a.data.length)throw Object.assign(Error('OKX '+path+' 无数据'),{reason:'empty'});
+  ok(a.code==='0'&&Array.isArray(a.data)&&a.data.length,'OKX '+path+' 未返回有效数据 '+s);
+  if(!path.startsWith('market/'))ok(a.data.every(v=>v.instId===id(s)&&v.instType==='SWAP'),'合约标识异常');
+  return a.data;
+@@ -127,14 +129,15 @@
+  const pending=()=>needed.some(s=>!batch[s].vol);
+  const deadline=t+5*M;
+  for(const s of needed){
+-  for(const k of ['history','recent']){
++  // Continue with the most recently successful volume route. Both require the same 21 sealed bars.
++  for(const k of c.volumeRoute==='recent'?['recent','history']:['history','recent']){
+    if(Date.now()>=deadline||Date.now()<c.lanes.pauseUntil)break;
+    if(c.lanes[k].until>Date.now())continue;
+    try{
+     d.volume.requests++;
+     const v=await quarter(s,t,true,k,3400);
+     ok(derive(batch[s].rows,c.hours[s],v).volumeRatio!=null,'量比无效');
+-    success(c.lanes[k],t);
++    success(c.lanes[k],t);c.volumeRoute=k;
+     if(Date.now()<deadline){batch[s].vol=v;d.volume.valid++}
+     break;
+    }catch(err){
+@@ -157,19 +160,106 @@
+  return pending()?'未及时获得完整量能，已跳过该信号':'';
+ }
+ const safe=e=>String(e.message||'行情不可用').replace(/https?:\/\/\S+/g,'').slice(0,92);
+-async function previous(s,t){
+- const rows=await read(paths[1],s,{bar:'1m',after:String(t),limit:'1'},3800);
+- const r=rows[0];ok(+r[0]===t-M&&r[5]==='1','1 分钟收盘缺失');
+- return r.slice(0,5).map(pos);
++// Never reuse a trade from a prior sampling cycle. No book midpoint, mark or candle fills a missing trade.
++const routes=['ticker','trades','history'],maxAge=30000;
++const feedVersion='okx-trade-1';
++const reject=reason=>{throw Object.assign(Error('行情校验失败'),{reason})};
++const finitePrice=v=>(typeof v==='string'||typeof v==='number')&&Number.isFinite(+v)&&+v>0;
++function checkTime(ts,now){
++ if(!Number.isSafeInteger(ts)||ts<=0)reject('time');
++ if(ts>now)reject('future');
++ if(now-ts>=maxAge)reject('stale');
++}
++function fault(e){
++ if(e?.limited)return e.status===50011?'okx50011':'http429';
++ if(e?.status)return 'code'+e.status;
++ if(['AbortError','TimeoutError'].includes(e?.name))return 'timeout';
++ if(e?.reason)return e.reason;
++ return e instanceof SyntaxError?'format':'network';
++}
++function stats(d,s){
++ const feed=d.feed;
++ return feed.symbols[s]??={needed:0,valid:0,missed:0,recovered:0,ticker:0,trades:0,history:0,
++   attempts:0,skipped:0,errors:{},candles:0,candleRecovered:0,candleMissed:0};
++}
++function failed(d,st,source,e){
++ const why=fault(e),at=Date.now();
++ st.errors[why]=(st.errors[why]||0)+1;
++ st.lastError={source,why,at};
++ const lane=d.feed.lanes[source]??={until:0,streak:0};
++ lane.streak=Math.min(5,lane.streak+1);
++ const cooldown=e.limited?Math.min(600000,90000*2**(lane.streak-1)):
++   lane.streak>=2?Math.min(300000,75000*2**(lane.streak-2)):0;
++ lane.until=Math.max(lane.until,Number.isFinite(e.retryAt)?e.retryAt:0,at+cooldown);
++ return why;
++}
++function accept(d,source,started){
++ const lane=d.feed.lanes[source];
++ if(lane&&lane.until<=started){lane.streak=0;lane.until=0}
++}
++async function previous(d,s,t){
++ const st=stats(d,s);st.candles++;
++ for(const source of ['mark1m','old1m']){
++  const started=Date.now();
++  if(d.feed.lanes[source]?.until>started)continue;
++  try{
++   const [r]=await read(paths[source==='mark1m'?1:9],s,{bar:'1m',after:String(t),limit:'1'},3200);
++   if(!Array.isArray(r)||r.length!==6||+r[0]!==t-M||r[5]!=='1'||!r.slice(1,5).every(finitePrice))reject('candle');
++   const [ts,o,h,l,c]=r.slice(0,5).map(Number);
++   if(l>Math.min(o,c)||h<Math.max(o,c))reject('candle');
++   if(source==='old1m')st.candleRecovered++;
++   accept(d,source,started);return [ts,o,h,l,c];
++  }catch(e){failed(d,st,source,e)}
++ }
++ st.candleMissed++;return null;
+ }
+ async function quotes(s){
+  const [p]=await read(paths[2],s,{instType:'SWAP'});
++ ok(Number.isSafeInteger(+p.ts)&&finitePrice(p.markPx),'标记价无效');
+  return {ts:pos(p.ts),price:pos(p.markPx),trade:null};
+ }
+-async function trade(s){
+- const [p]=await read(paths[6],s,{},3800);
+- ok(p.instId===id(s)&&Math.abs(Date.now()-pos(p.ts))<30000,'成交价过期');
+- return pos(p.last);
++function decode(s,source,r){
++ if(!r||r.instId!==id(s)||source==='ticker'&&r.instType!=='SWAP')reject('symbol');
++ const ts=+r.ts,price=source==='ticker'?r.last:r.px;
++ checkTime(ts,Date.now());
++ if(!finitePrice(price))reject('price');
++ if(source!=='ticker'&&(!finitePrice(r.sz)||!['buy','sell'].includes(r.side)))reject('trade');
++ return {price:+price,ts,source};
++}
++function checkQuote(v,mark,now){
++ checkTime(v.ts,now);
++ if(Math.abs(v.price-mark.price)>=.01*mark.price)reject('spread');
++}
++async function trade(d,s,mark){
++ const st=stats(d,s);st.needed++;
++ const tried=[];
++ for(const [i,source] of routes.entries()){
++  const started=Date.now();
++  if(d.feed.lanes[source]?.until>started){st.skipped++;tried.push(source+'-pause');continue}
++  st.attempts++;
++  try{
++   const [r]=await read(paths[6+i],s,i?{limit:'1'}:{},i===0?3000:2700);
++   const v=decode(s,source,r);
++   checkQuote(v,mark,Date.now());
++   accept(d,source,started);
++   return {...v,tried};
++  }catch(e){tried.push(source+'-'+failed(d,st,source,e))}
++ }
++ return {tried};
++}
++function settleQuote(d,s,mark,v,t){
++ const st=stats(d,s);
++ if(v.source){
++  try{
++   checkQuote(v,mark,t);
++   mark.trade=v.price;mark.tradeTs=v.ts;mark.source=v.source;
++   st.valid++;st[v.source]++;if(v.source!=='ticker')st.recovered++;
++   st.lastGood=t;
++   st.last={at:t,source:v.source,age:t-v.ts,tried:v.tried};
++   return true;
++  }catch(e){v.tried.push(v.source+'-'+failed(d,st,v.source,e))}
++ }
++ st.missed++;st.last={at:t,source:null,tried:v.tried};return false;
+ }
+ export async function observe(d,c={}){
+  const now=Date.now(),hour=Math.floor(now/H)*H,bar=Math.floor(now/SPAN)*SPAN,minute=Math.floor(now/M)*M;
+@@ -202,18 +292,19 @@
+  }
+  const inds=c.readyBar===bar?c.inds:null;
+  if(starts)ok(!warnings.length&&inds&&c.rules,'初次加载未完成 '+warnings.join(' '));
++ if(d.feed?.version!==feedVersion)d.feed={version:feedVersion,since:now,symbols:{},lanes:{}};
+  const candles={},book={},active=pairs.filter(s=>d.positions[s]||d.queue[s]||inds?.[s]?.code.B&&now-bar<5*M);
+- await Promise.all(active.map(async s=>{
+-  const needs=!!(d.positions[s]||d.queue[s]);
+-  const [prev,px]=await Promise.allSettled([needs?previous(s,minute):null,trade(s)]);
+-  if(prev.status==='fulfilled'&&prev.value)candles[s]=prev.value;
+-  if(prev.status==='rejected')warnings.push('分钟行情待更新');
+-  if(px.status==='fulfilled')book[s]=px.value;else warnings.push('最新成交价暂不可用');
+- }));
+- const marks=await all(quotes),t=Date.now();
++ const [marks]=await Promise.all([all(quotes),Promise.all(active.map(async s=>{
++  if(d.positions[s]||d.queue[s]){
++   const prev=await previous(d,s,minute);
++   if(prev)candles[s]=prev;else warnings.push(s.slice(0,3)+' 上一分钟行情缺失');
++  }
++ }))]);
++ await Promise.all(active.map(async s=>{book[s]=await trade(d,s,marks[s])}));
++ const t=Date.now();
+  for(const s of pairs){
+   ok(Math.abs(marks[s].ts-t)<30000&&marks[s].ts>=bar,'标记价过期');
+-  if(book[s])marks[s].trade=book[s];
++  if(book[s]&&!settleQuote(d,s,marks[s],book[s],t))warnings.push(s.slice(0,3)+' 无可用成交价，暂停本轮开仓及该币主动止盈');
+  }
+  if(Math.floor(t/M)*M!==minute)warnings.push('采样跨分钟');
+  const warning=warnings.join(' · ').slice(0,148);

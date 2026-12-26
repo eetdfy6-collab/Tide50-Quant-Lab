@@ -1,0 +1,102 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>最近七笔能提前识别吗 · 潮汐研究室</title>
+@CSS@
+<style>header{background:linear-gradient(116deg,#10283b,#124748)}header small{letter-spacing:.04em}header h1{max-width:none}.sec{letter-spacing:.05em}.cards div{min-width:0;overflow-wrap:anywhere}#matrix td:first-child{white-space:normal;min-width:98px;max-width:150px;text-align:left}#matrix button{text-align:left}.kit{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:15px}.kit button{padding:5px 11px;border:1px solid #bdcfcb;border-radius:8px;text-decoration:none}button:disabled{color:#89979b}select{min-width:0}.compare{display:grid;gap:9px;grid-template-columns:1fr 1fr}.compare>div{padding:14px;border-radius:12px;background:#eff6f5}.compare b{font-size:22px;display:block}.micro{margin:13px 0}.bar{display:grid;grid-template-columns:72px 1fr 75px;align-items:center;gap:8px;font-size:13px}.bar>i{background:#aa3b2a;border-radius:4px;height:10px}.bar>b{text-align:right}section{scroll-margin:10px}@media(max-width:710px){.compare{grid-template-columns:1fr}#matrix td:first-child{max-width:103px}.cards b{font-size:20px}header h1{font-size:25px} .kit{gap:9px}}</style>
+</head><body><main>
+<header><span class="pill">未通过 · 不切换云端</span><small>潮汐研究室　/　行情识别　/　2026.12.26</small>
+<h1>最近赚到的 22.82 U，能提前识别吗？</h1>
+<p>一条简单规则恰好选中了贡献全部净利的两笔交易。换到其他月份，这条规则和另外四条规则都亏钱了。评分模型也没有稳定区分出能覆盖交易成本的机会。</p>
+<div class="split"><div>最近 7 笔 · 第一组两币多单<b>+22.89 U</b>按原仓位扣掉它们，其余合亏 0.07 U</div><div>评分模型 · 2026 年 1 至 11 月<b>−14.52 U</b>32 笔，10 胜，最大回撤 27.63%</div><div>给原趋势策略加上模型<b>少赚 61.50 U</b>验证期多开 33 笔，胜率降至 51%</div></div>
+</header>
+<nav><a href="#seven">七笔复盘</a><a href="#compare">切换回测</a><a href="#score">评分检验</a><a href="#control">随机对照</a><a href="#months">月度门槛</a><a href="#orders">逐笔账本</a><a href="#rules">规则与局限</a></nav>
+<section id="seven"><span class="sec">01　先拆开最近的盈利</span>
+<h2>7 笔交易，只有 4 组不重叠的同向持仓</h2>
+<p>12 月 25 日开仓的三笔合赚 36.46 U，26 日开仓的四笔合亏 13.63 U。末笔 ETH 按截止时间结算，计入 3.76 U。舍去这笔后其余合计赚 19.06 U。所有数值按未四舍五入的账本计算。</p>
+<div id="groups" class="wrap"></div><p class="hint">按同方向持仓时间相交合并，组与组之间仍可能有关联。剔除组别只扣除原单净利，不重新计算后续仓位。每一行的时间均为北京时间。</p>
+<h3>开仓前能看出什么</h3>
+<p>第一组两笔量比均超过 2，收回幅度都超过当根 5 分钟波幅的三分之二。最后一组量比更高，收回幅度却不足三分之二。用这两个条件组合成 B 规则，最近只成交第一组。它在 2026 年 1 至 11 月交易 62 笔，只赢 15 笔，亏 60.92 U。</p>
+<div id="sevenList" class="wrap"></div><p class="hint">评分为预计每单位名义仓位的净收益基点，1 基点等于 0.01%。大于 0 才放行。上表只检查已经发生的七笔。实际过滤会释放仓位，可能多出其他交易。</p>
+<p class="call">模型只放行这七笔中的 BTC 第一单。单独重跑后还在 26 日 11:01 新开了一笔 BTC 多单，亏 3.84 U。两笔合计赚 6.78 U。被过滤掉的交易会改变后面能否开仓和仓位大小。</p>
+</section>
+<section id="compare"><span class="sec">02　同本金比较</span><h2>把规则放到其他行情里</h2>
+<p>每个区间独立投入 100 U，BTC 和 ETH 多空共用权益，100 倍全仓模拟，每次按开仓前权益的 5% 预算向下取整，最多两仓。标准结果已扣手续费和滑点并计入历史资金费，不含返佣。</p>
+<div class="form"><label>选择策略<select id="n"></select></label><label>选择时间段<select id="g"></select></label><label>成交假设<select id="m"><option value="base">标准成本</option><option value="double">手续费和滑点翻倍</option><option value="late">最早 3 分钟后入场</option></select></label></div>
+<div id="cards" class="cards"></div><p id="span" class="hint"></p><p id="cost" class="call"></p>
+<div id="matrix" class="wrap"></div><p class="hint">点击左列名称切换。曲线固定为所选时段的标准成本。期末余额已结算未平仓交易，胜率分母为全部平仓，无单时不显示胜率。</p>
+<div class="key"><span id="series"></span><span>EB 原趋势</span><span>本金</span></div><canvas id="curve" aria-label="原趋势与所选策略在标准成本下的日末权益"></canvas>
+<input id="day" type="range" min="0" aria-label="查询每日余额"><output id="point"></output>
+<p class="hint">期初与日末权益曲线，最后一天按截止时间结算。最大回撤另按分钟检查点统计。后续章节固定使用文中注明的口径。</p>
+</section>
+<section id="score"><span class="sec">03　模型检验</span><h2>判断好坏的能力没有跨期复现</h2>
+<div class="compare"><div>2025 年 · 训练<b class="pos">+114.13 U</b>模型实际成交 36 笔，18 胜。训练期已用于拟合。</div><div>2026 年 1 至 11 月 · 验证<b class="neg">−14.52 U</b>模型成交 32 笔，10 胜。毛利 21.17 U，手续费和滑点合计 35.68 U。</div></div>
+<p class="call warn">只看含有训练数据的全期会得出相反印象。2025 年初至 2026 年 12 月 23 日，趋势加评分震荡的期末有 1,318.54 U。只看 2026 年 1 至 11 月独立验证，原趋势有 305.91 U，加模型后降至 244.41 U。模型新增震荡部分亏 38.34 U，其余差异包括趋势成交变化及仓位复利。</p>
+<h3>高分应该比低分更好</h3>
+<p>将所有可成交信号各自用 100 U 单独回放，用 2025 年训练分数的五分位作固定分界。下表单位为基点，每笔等权。五组内最高分一组的平均净收益在验证段为 −22.02 基点，低于最低分组的 −19.66 基点。最高分那一组还包含一部分负分，单独列出大于零的交易。</p>
+<div id="ranks" class="wrap"></div>
+<p>预测为正的 34 个验证候选平均预测 +4.83 基点，实际平均 −9.00 基点。考虑同币持仓、交易时间重叠和权益变化，模拟账户实际成交 32 笔。独立候选之间可能重叠，其损益不能相加作为账户利润。</p>
+<h3>再拿一段更早的行情复核</h3>
+<p>新取 2024 年 12 月的历史数据，评分版成交 6 笔全部亏损，100 U 剩 81.36 U。剔除与 2025 年初小时预热重叠的最后 100 小时，6 笔结果不变。该月早于训练期，无法代替未来行情检验。</p>
+</section>
+<section id="control"><span class="sec">04　排除少交易的影响</span><h2>随机选同样多的信号，会不会也差不多</h2>
+<p>按月份、币种、方向匹配数量，从可成交的候选中随机抽样 5,000 次。比较每笔净收益基点。各次抽样允许在不同试验之间重复使用某个信号，结果是对照分布，不能当作未来概率。</p>
+<div id="random" class="wrap"></div>
+<p>在 2026 年前 11 个月，5,000 次里有 2,148 次结果不低于模型。在 2024 年 12 月，有 4,493 次不低于模型。另一条 D 规则在验证期仅被 14 次随机结果追平或超越，实际仍平均亏 9.22 基点。在早期留出月，D 的平均亏损扩大到 63.14 基点。</p>
+<details><summary>展开第二种对照与全部规则</summary><p>把每月、每币和每个方向的通过标记随机打乱 500 次，保持放行的候选总数，再跑账户。实际成交会受持仓和报价约束，因此成交数可以不同。2026 年有 228 次结果不差于模型，2024 年 12 月有 463 次。按实际成交数比较宜看上面的等量信号抽样。</p><div class="wrap" id="allMatch"></div></details>
+</section>
+<section id="months"><span class="sec">05　连续账户 / 2026 年前 11 个月</span><h2>多空合并，仍有多少距离</h2><p>每月按开仓日归属整笔最终净利。原趋势加评分版的最高月开单数为 16 笔。10 个版本共 110 个策略月份，无一同时达到开单 40 笔和净胜率 75%。</p>
+<label>查看逐月数据<select id="monthN"></select></label><div id="monthsTab" class="wrap"></div>
+<p class="hint">包含跨月平仓的最终结果，与月末浮动权益不同。另做 11 个独立自然月、11 个不重叠的 30 天窗口，每个起点重置 100 U，详见复算包。</p></section>
+<section id="orders"><span class="sec">06　标准成本逐笔记录</span><h2>查看实际进出场依据</h2>
+<div class="form"><label>版本<select id="bookN"></select></label><label>时段<select id="bookG"></select></label><label>筛选<select id="pick"><option value="all">全部</option><option value="loss">净亏损</option><option value="win">净盈利</option><option value="range">仅震荡</option></select></label></div>
+<div class="kit"><button id="prev">上一页</button><span id="num"></span><button id="next">下一页</button></div><div class="wrap" id="book"></div>
+<p class="hint">趋势单没有震荡评分。时间显示到分钟，压缩包中有毫秒级时间戳。净利已按模拟成交价扣费，计入资金收支。</p></section>
+<section><span class="sec">07　冻结规则与证据边界</span><h2>规则怎样识别震荡</h2>
+<p>V 使用信号前已完成的 72 根五分钟标记线定出 6 小时区间。24 小时方向效率低于 0.30 时，信号线触及单侧外缘 15% 区域又收回，在中点之前收出反转方向，成交量至少达到之前 20 根的均值。再等完整一分钟确认，按当时公开成交价模拟入场。</p>
+<ul>
+<li><b>A 宽幅空间</b>　区间宽度占中点至少 4%，信号收盘到目标还有至少 2%。</li>
+<li><b>B 放量收回</b>　成交量至少为前 20 根均量的 2 倍，收回本根波幅的三分之二或更多。多头从最低价起算，空头从最高价起算。</li>
+<li><b>C 区间往返</b>　六小时首尾差不超过区间宽度的三分之一，期间五分钟收盘至少两次穿过中点。</li>
+<li><b>D 双币反弹</b>　此前一小时反向移动至少 2 倍 ATR，信号自不利极值反弹至少 0.5 倍 ATR，另一币的五分钟线同步转向。</li>
+<li><b>E 少碰边界</b>　此前一小时在同侧边缘收盘不足两次，另一币过去 15 分钟逆向移动不超过自身 1 倍 ATR。</li>
+<li><b>R 评分模型</b>　对 18 个入场前特征使用加权岭回归。2025 年的 1,522 个完整标签按币种和小时分成 1,355 组，各组总权重相等，训练数据在 12 月 31 日 23:32 前结算完毕。拟合后得分大于 0 才放行。没有用后续的盈亏来改阈值。</li>
+<li><b>EB、EV、ER</b>　EB 保留上一轮的趋势信号和两道空单确认。EV 加入 V，ER 只加入 R 筛选的震荡单。原趋势信号及其排队优先。同一币种同一时刻只持一仓。</li></ul>
+<h3>为什么没有切换</h3>
+<p>震荡策略需在验证期和留出月各自单独盈利，双倍交易成本后仍盈利，并改善相对 V 的回撤。组合应给 EB 增加净利且不扩大回撤。未满足条件。后续若继续研究，优先核对真实买卖价差、盘口深度与主动成交方向，用独立数据检验成交质量。分钟线只能描述价格形态，无法验证盘口吸收。</p>
+<p class="hint">震荡止损放在区间与信号极值外侧 0.25 倍 ATR，目标在对侧向内 15%，预期目标距离至少为初始风险的 2 倍。ATR 取最近 14 根完整十五分钟线的真实波幅均值。主动止盈须同时过目标价及净利门槛，门槛为 4 U 和初始保证金 80% 中的较大值。止损、失效、反向、超时及期末结算另计。全仓保证金预算不等于最大亏损。单边市价费 5 基点，滑点 6 基点，限价费 2 基点。返佣只在期末假设加回 65% 的手续费。最大回撤按分钟检查点估计。载入历史资金费，未建模真实订单队列、分钟内先后、实际账户限额和完整强平流程。止损估价有少数超出实际成交分钟区间，表中单列次数。</p>
+<p class="hint">已用过的历史样本存在选择偏差。12 月 24 日 21:00 到 26 日 19:45 的七笔是起因，不作为独立检验。历史回放与实时账户分开。方法参考 <a href="https://www.okx.com/docs-v5/en/">OKX 行情文档</a>、<a href="https://www.okx.com/zh-hans/help/how-to-calculate-the-contract-transaction-fee">合约手续费</a>和<a href="https://www.okx.com/zh-hans/help/perps-funding-fee-mechanism">资金费</a>。</p></section>
+<footer>潮汐研究室　·　离线历史复核　·　页面包含本地数据，无下单功能</footer></main>
+<script>const d=@DATA@;
+const $=i=>document.getElementById(i),fmt=x=>x==null||x===''?'—':(+x).toFixed(2),pc=x=>fmt(x)==='—'?'—':fmt(x)+'%',sg=x=>(+x>0?'+':'')+fmt(x),color=x=>'<span class="'+(+x>0?'pos':+x<0?'neg':'')+'">'+sg(x)+'</span>';
+function table(id,h,rows,sel=-1){$(id).innerHTML='<table><thead><tr>'+h.split(' ').map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map((row,i)=>'<tr class="'+(i===sel?'sel':'')+'">'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+const ns=Object.keys(d.names),gs=Object.keys(d.labels),get=(g,n,m='base')=>d.stats[[g,n,m].join('_')],opt=(obj,p)=>Object.entries(obj).map(([k,v])=>'<option value="'+k+'">'+(p?k+' · ':'')+v+'</option>').join('');
+for(const id of ['n','bookN','monthN']){$(id).innerHTML=opt(d.names,true);$(id).value=id==='n'?'R':'ER'}
+for(const id of ['g','bookG'])$(id).innerHTML=opt(d.labels,false);
+let a,b;
+@DRAW@
+function show(){
+ const g=$('g').value,n=$('n').value,m=$('m').value,x=get(g,n,m);
+ $('cards').innerHTML='<div>期末余额<b class="'+(+x.net<0?'neg':'pos')+'">'+fmt(x.balance)+' U</b>净利 '+sg(x.net)+' U</div><div>净胜率<b>'+pc(x.wr)+'</b>'+x.w+' 胜 / '+x.count+' 笔</div><div>最大回撤<b class="neg">'+pc(x.dd)+'</b>最低 '+fmt(x.low)+' U</div><div>震荡单净利<b>'+sg(x.rangeNet)+' U</b>'+x.range+' 笔震荡 / '+x.old+' 笔趋势</div>';
+ $('span').textContent=x.start+' 至 '+x.end+'　持仓时间 '+pc(x.held)+'　主动止盈 '+x.tp+' 笔　止损估价越界 '+x.offTape+' 次';
+ $('cost').textContent='价格毛利 '+fmt(x.gross)+' U，手续费 '+fmt(x.fee)+' U，滑点 '+fmt(x.slip)+' U，资金费收支 '+sg(x.fund)+' U。假设期末返还 65% 手续费，余额 '+fmt(x.reb65)+' U。';
+ table('matrix','版本 余额 净利 笔数 净胜率 回撤 单均净利 震荡净利 趋势净利 连亏',ns.map(k=>{const v=get(g,k,m);return ['<button data-n="'+k+'">'+k+' · '+d.names[k]+'</button>',fmt(v.balance),color(v.net),v.count,pc(v.wr),pc(v.dd),fmt(v.avg),color(v.rangeNet),color(v.oldNet),v.streak]}),ns.indexOf(n));
+ const line=i=>({id:i,curve:d.curve[g+'_'+i],start:x.start,stop:x.end});
+ a=line(n);b=line('EB');$('day').max=a.curve.length-1;$('day').value=$('day').max;$('series').textContent=n+' 标准成本';draw()
+}
+for(const k of ['g','n','m'])$(k).onchange=show;
+$('matrix').onclick=e=>{if(e.target.dataset.n){$('n').value=e.target.dataset.n;show()}};
+window.addEventListener('resize',draw);$('day').oninput=draw;
+table('groups','首单时间 方向 笔数 量比中位 组合净利 去掉这组后',d.groups.map(v=>[v.first.slice(5),v.side>0?'多':'空',v.n,fmt(v.median_volume_ratio),color(v.net),color(v.net_excluding)]));
+table('sevenList','开仓 币种 量比 收回比例 六小时振幅 预测基点 入选规则 净利',d.seven.map(v=>[v[1].slice(5),v[0]+v[2],fmt(v[5]),pc(100*v[6]),pc(v[7]),fmt(v[12]),v[13],color(v[4])]));
+table('ranks','分组 训练净基点 验证候选数 验证净基点 留出候选数 留出净基点',['1','2','3','4','5','R'].map(k=>{const [t,x,y]=['dev','check','hold'].map(g=>d.score.find(q=>q[0]===d.labels[g]&&q[1]===k));return [k==='R'?'仅正分':k+(k==='1'?' 最低':k==='5'?' 最高':''),color(t[6]),x[2],color(x[6]),y[2],color(y[6])]}));
+function comparison(id,rows){table(id,'样本 规则 候选数 净基点 随机中位 随机不低于本规则',rows.map(r=>[r[0].slice(0,4),r[1],r[2],color(r[3]),color(r[4]),r[7]+' / 5000']))}
+comparison('random',d.match.filter(v=>['R','B','D'].includes(v[1])));comparison('allMatch',d.match);
+function month(){table('monthsTab','月份 笔数 净胜 胜率 整笔净利 达标',d.gates.filter(r=>r[0]===$('monthN').value).map(r=>[r[1],r[2],r[3],pc(r[4]),color(r[5]),r[6]?'是':'否']))}
+$('monthN').onchange=month;month();
+const rs={TP:'止盈',SL:'止损',MOVE:'保护',TURN:'反向',TIME:'超时',END:'结算',OUT:'失效'};let page=0;
+function books(){const list=d.history.filter(v=>v[0]===d.labels[$('bookG').value]&&v[1]===$('bookN').value&&({all:true,win:v[22]>0,loss:v[22]<0,range:v[7]==='range'})[$('pick').value]).sort((x,y)=>x[4].localeCompare(y[4]));
+ const count=Math.max(1,Math.ceil(list.length/12));page=Math.min(count-1,Math.max(0,page));$('prev').disabled=!page;$('next').disabled=page+1===count;
+ $('num').textContent='共 '+list.length+' 笔 · '+(page+1)+' / '+count;
+ table('book','方向 开仓 净利 类型 得分 量比 离场 原因 保证金 名义价值 手续费 滑点',list.slice(page*12,page*12+12).map(v=>[v[2]+v[3],v[4],color(v[22]),v[7]==='range'?'震荡':'趋势',fmt(v[8]),fmt(v[9]),v[5],rs[v[6]]||v[6],fmt(v[11]),fmt(v[12]),fmt(v[19]),fmt(v[20])]))}
+for(const k of ['bookG','bookN','pick'])$(k).onchange=()=>{page=0;books()};
+$('prev').onclick=()=>{page--;books()};$('next').onclick=()=>{page++;books()};
+books();show();
+</script></body></html>

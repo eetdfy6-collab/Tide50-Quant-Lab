@@ -1,0 +1,40 @@
+--- variants.mjs
++++ step2/variants.mjs
+@@ -2,7 +2,7 @@
+ import {sig} from './reference.mjs';
+ import {x,begin,until,Q,FIVE,H,pairs} from './inputs.mjs';
+ export {sig};
+-export const plans={A:'B',B:'J',C:'K',D:'L',E:'P',F:'B'};
++export const plans={A:'B',G:'R'};
+ export const shortFrames=new Map();
+ const pending={K:{},L:{},P:{}};
+ for(let t=begin;t<until;t+=FIVE){
+@@ -43,3 +43,28 @@
+  }
+  shortFrames.set(t,row);
+ }
++// Fold one early confirmation into the original 15-minute schedule. N is a mechanical negative control.
++for(const s of pairs){
++ const used=new Set();
++ for(let t=begin;t<until;t+=FIVE){
++  const f=shortFrames.get(t)[s],a=sig.get(f.qbar)[s];
++  const cp=(k,v,original)=>{
++   f.code[k]=v.code[original];f.start[k]=v.start[original];f.type[k]=v.type[original];f.edges[k]=v.edges[original];
++  };
++  if(t===f.qbar&&a.code.B){
++   cp('N',a,'B');
++   if(!used.has(a.start.B))cp('R',a,'B');
++  }
++  if(f.type.L==='continue'){
++   const setup=f.start.L,d=f.code.L,src=sig.get(setup)[s];
++   assert.equal(t-setup,2*FIVE);assert(!f.code.R&&!used.has(setup));
++   assert(src.code.J===d&&src.er<.30&&src.type.J!=='pullback');
++   assert.equal(f.anchorATR,src.atr);assert.equal(f.originPrice,src.close);
++   for(const time of [setup,setup+FIVE]){
++    const bar=x[s].five.get(time);
++    assert(d*(bar[d>0?3:2]-f.edges.L)>.25*src.atr&&d*(bar[4]-f.edges.L)>0);
++   }
++   used.add(setup);cp('R',f,'L');
++  }
++ }
++}

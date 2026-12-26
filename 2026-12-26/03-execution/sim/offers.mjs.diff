@@ -1,0 +1,11 @@
+--- frozen/wick/offers.mjs
++++ sim/offers.mjs
+@@ -1,7 +1,7 @@
+ // Offline paper experiment only. No deployment or exchange API access.
+ // Input: 32 fully closed 15m mark candles, 100 hourly candles, and either
+ // null (price screening) or 21 matched arrays of [timestamp, volume].
+-import {derive as screen} from '../base/archive/frozen/core/adaptive.mjs';
++import {derive as screen} from '../frozen/base/archive/frozen/core/adaptive.mjs';
+ export const derive=(rows,hours,volumes)=>screen(rows,hours,volumes,'surge');
+ const M=60_000;
+ const allowed=new Set(['BTCUSDT','ETHUSDT']);

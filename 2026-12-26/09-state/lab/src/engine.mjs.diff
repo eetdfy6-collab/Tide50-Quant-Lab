@@ -1,0 +1,27 @@
+--- prior/src/engine.mjs
++++ lab/src/engine.mjs
+@@ -62,11 +62,13 @@
+   }
+  }
+  let ind,bar,want,prev=100,hasRange=false;
++ const selected=config.pick||signals;
+  for(let t=lo;t<hi;t+=M){
++  if(config.only&&!pos.size&&t>=config.only.bar+5*M)break;
+   if(t%step===0){
+    bar=t;ind=sig.get(t);
+    // Skip idle quarters only if no signal could be due. Entry below always uses fully closed bars.
+-   hasRange=wave&&signals.has(t)||overlay&&rangeTimes.has(t);
++   hasRange=wave&&selected.has(t)||overlay&&rangeTimes.has(t);
+    want=pairs.filter(s=>{
+     if(config.solo||config.switch&&regimes.get(t)[s])return false;
+     const a=ind[s];if(!a.code[id]||a.start[id]<lo)return false;
+@@ -131,7 +133,8 @@
+   if(hasRange){
+    const rt=Math.floor(t/(5*M))*5*M;
+    if(t>=rt+delay*M&&t<rt+5*M){
+-    for(const c of signals.get(bar)||[]){
++    for(const c of selected.get(bar)||[]){
++     if(config.only&&c!==config.only)continue;
+      if(c.bar!==rt||rt<lo||config.sweep&&!c.box.crossed||config.volume&&c.ratio<1||config.flat&&!c.flat)continue;
+      const key=c.s+'/'+rt;
+      setups.add(key);

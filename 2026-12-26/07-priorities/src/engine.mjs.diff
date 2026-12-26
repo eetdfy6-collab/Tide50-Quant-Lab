@@ -1,0 +1,101 @@
+--- archive/src/engine.mjs
++++ src/engine.mjs
+@@ -12,7 +12,8 @@
+  const filled=new Set();const step=Q,small=['X','Y'].includes(id);
+  const filters=new Map(),setups=new Set();
+  const mark=(i,s,reason)=>{filters.set(s+'/'+i.bar,reason)};
+- const guard=true, invalidate=false;
++ const guard=true, invalidate=!!config.S;
++ const completePair=(s,t,d)=>pairs.every(sym=>sig.get(t)[sym].er>=.30&&sig.get(t)[sym].dir24===d);
+ 
+  const fee=feeBp/10000,sl=slipBp/10000,cap=2;
+  const {ladder=false,risk=0}=config;assert(risk===0);
+@@ -49,7 +50,7 @@
+   if(why==='TP'||why==='LOCK')assert(r.net>=p.goal);
+   loses=r.net<0?loses+1:0;streak=Math.max(streak,loses);
+   trades.push({s:p.s,d:p.d,kind:p.kind,setup:p.setup,signal:p.signal,in:p.time,out:t,rawIn:p.raw,rawOut:raw,
+-   state:p.state,passive:p.passive,quote:p.quote,entryFee:p.fee,second:p.second,quiet:p.quiet,volratio:p.volratio,firstBounce:p.firstBounce,expected:p.expected,box:p.box,origin:p.origin,ref:p.ref,m0:p.m0,target:p.lock||0,entry:p.entry,exit:r.exit,q:p.q,notional:p.N,margin:p.N/lev,before:p.before,edge:p.edge,stop:p.initial,take:p.take,goal:p.goal,fee:p.fee+r.f,
++   hitAt:p.hitAt,armed:p.armed,armNet:p.armNet,lockPeak:p.lockPeak,trailRaised:p.trailRaised,originStop:p.initial,backs:p.backs,state:p.state,passive:p.passive,quote:p.quote,entryFee:p.fee,second:p.second,quiet:p.quiet,volratio:p.volratio,firstBounce:p.firstBounce,expected:p.expected,box:p.box,origin:p.origin,ref:p.ref,m0:p.m0,target:p.lock||0,entry:p.entry,exit:r.exit,q:p.q,notional:p.N,margin:p.N/lev,before:p.before,edge:p.edge,stop:p.initial,take:p.take,goal:p.goal,fee:p.fee+r.f,
+    slip:r.slippage,funding:p.fund,gross:r.rawPnl,net:r.net,why,er:p.er,rate:p.rate,rv:p.rv,other:p.other,deep:p.deep,best:p.best});
+  }
+  function fund(t){
+@@ -65,7 +66,15 @@
+    bar=t;ind=sig.get(t);
+    // Skip idle quarters only if no signal could be due. Entry below always uses fully closed bars.
+    hasRange=overlay&&rangeTimes.has(t);
+-   want=pairs.filter(s=>ind[s].code[id]&&ind[s].start[id]>=lo&&!(config.withoutShort&&s==='BTCUSDT'&&ind[s].code[id]<0));
++   want=pairs.filter(s=>{
++    const a=ind[s];if(!a.code[id]||a.start[id]<lo)return false;
++    if(a.code[id]<0){
++     const b=ind.BTCUSDT;
++     if(s==='BTCUSDT'&&(config.withoutShort||config.BX&&!(b.dir24<0&&ind.ETHUSDT.dir24<0)))return false;
++     if(s==='ETHUSDT'&&(config.EX||config.E&&!(b.er>=.30&&b.dir24<0)))return false;
++    }
++    return true;
++   });
+    due+=want.length;for(const s of want)if(ind[s].type[id]==='range')setups.add(s+'/'+bar);
+    if(t>lo&&(t+8*H)%(24*H)===0){const v=balance(t-M,4)[0];dayEq[cn(t-M).slice(0,10)]=v-prev;prev=v}
+   }
+@@ -77,6 +86,7 @@
+    if(!test(t,'open'))break;
+    for(const p of pos.values()){
+     const m=x[p.s].m.get(t)[1],raw=x[p.s].tick.get(t)[1],i=ind[p.s],d=p.d;
++    if(config.V&&d*(m/p.entry-1)>=p.dist)p.vReady=true;
+     if(!p.range&&base&&!p.protected){
+      const trigger=d>0?m:(i.qbar??bar)>p.time?(i.qclose??i.close):null;
+      if(trigger!=null&&d*(trigger/p.entry-1)>=p.dist){
+@@ -84,24 +94,38 @@
+       p.protected=true;
+      }
+     }
++    if(config.V&&p.vReady&&t===bar&&bar-2*Q>p.time){
++     let support=d>0?Infinity:-Infinity;
++     for(let j=1;j<=30;j++){
++      const b=x[p.s].m.get(t-j*M);support=d>0?Math.min(support,b[3]):Math.max(support,b[2]);
++     }
++     const next=(d>0?Math.floor:Math.ceil)((support-d*.25*p.atr)/p.tick)*p.tick;
++     if(d*(next-p.stop)>0){p.stop=next;p.protected=true;p.trailRaised=t}
++    }
+     const n=calc(p,raw).net;p.best=Math.max(p.best,n);p.deep=Math.min(p.deep,n);
+     // Only newly closed quarter-hours whose entire duration follows the fill.
+-    if(invalidate&&p.kind!=='wait'&&p.kind!=='pullback'&&t===bar&&bar-Q>=p.time){
++    if(invalidate&&['fast','breakout','retest'].includes(p.kind)&&t===bar&&bar-Q>=p.time){
+      p.backs=d*(i.close-p.edge)<0?p.backs+1:0;
+     }
+     // Never backfill a missed threshold. Any overshoot below the goal is labelled separately.
+-    if(ladder&&n>=1.5*p.goal&&(p.lock||d*(m-p.take)>=0))p.lock=Math.max(p.lock||0,p.goal,.75*n);
+-    if(d*(m-p.stop)<=0)close(p,raw,t,p.protected?'MOVE':'SL');
+-    else if(p.lock&&n<=p.lock)close(p,raw,t,n>=p.goal?'LOCK':'UNDER');
+-    else if(!p.lock&&d*(m-p.take)>=0&&n>=p.goal)close(p,raw,t,'TP');
+-    else if(invalidate&&p.backs>=2&&t===bar&&n<=0){close(p,raw,t,'FAIL');invalidated++}
++    const target=d*(m-p.take)>=0&&n>=p.goal;
++    const follow=config.R||config.RP&&completePair(p.s,bar,d);
++    if(d*(m-p.stop)<=0){close(p,raw,t,p.protected?'MOVE':'SL');continue}
++    if(!p.armed&&target&&follow){p.armed=t;p.armNet=n;p.lockPeak=n}
++    if(p.armed){
++     p.lockPeak=Math.max(p.lockPeak,n);
++     p.lock=Math.max(p.goal,.75*p.lockPeak);
++    }
++    if(p.armed&&t>p.armed&&n<=p.lock)close(p,raw,t,n>=p.goal?'LOCK':'UNDER');
++    else if(!p.armed&&target)close(p,raw,t,'TP');
++    else if(invalidate&&p.backs>=2&&t===bar&&d*(m-p.edge)<0&&n<=0){close(p,raw,t,'FAIL');invalidated++}
+     else if(p.range&&bar===t&&bar>p.time&&d*(i.close-p.edge)<0)close(p,raw,t,'OUT');
+     else if(!p.range&&base&&(i.qbar??bar)>p.time&&d*i.trend<0)close(p,raw,t,'TURN');
+     else if(t-p.time>=12*H)close(p,raw,t,'TIME');
+    }
+    if(!test(t,'after-exit'))break;
+   }
+-  const offers=offersAt({t,queue,marks:x,indicators:ind,held:pos,used,candidates:allow?want:[],delay,mode:id});
++  const offers=offersAt({t,queue,marks:x,indicators:ind,held:pos,used,candidates:allow?want:[],delay,mode:id,rejectBounce:config.B});
+   if(hasRange){
+    const rt=Math.floor(t/(5*M))*5*M;
+    if(t>=rt+delay*M&&t<rt+5*M){
+@@ -187,7 +211,7 @@
+     if(!rest)mark(i,s,'opened');
+    }
+    assert(N<=budget+1e-6&&N>0&&d*(entry-stop)>0&&d*(take-entry)>0);
+-   const p={s,d,q,N,state,backs:0,edge,before:eq,time:t,entry,raw:rest?entry:raw,quote:raw,passive:rest,stop,initial:stop,take,dist,second:!!i.retest,quiet:i.quiet,volratio:i.ratio,firstBounce:i.firstBounce,origin:ext?.origin??i.bar,ref:ext?.reference??i.close,m0:px,fee:N*openFee,fund:0,goal,range,expected,box:range?i.box:null,
++   const p={s,d,q,N,state,atr:i.atr,hitAt:i.hitAt,backs:0,edge,before:eq,time:t,entry,raw:rest?entry:raw,quote:raw,passive:rest,stop,initial:stop,take,dist,second:!!i.retest,quiet:i.quiet,volratio:i.ratio,firstBounce:i.firstBounce,origin:ext?.origin??i.bar,ref:ext?.reference??i.close,m0:px,fee:N*openFee,fund:0,goal,range,expected,box:range?i.box:null,
+     tick:r.tick,setup:i.start[id],signal:i.bar,kind:i.type[id],er:i.er,rate:i.rate,rv:i.v,other:pos.size,deep:0,best:0};
+    if(rest)submitted.push([p,i,r]);else commit(p);
+   }

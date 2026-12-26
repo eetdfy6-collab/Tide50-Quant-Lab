@@ -1,0 +1,155 @@
+// A single, independently funded paper portfolio. Never submits an exchange order.
+import {offersAt} from './candidate.mjs';
+export const H=3600000,M=60000,SPAN=15*M,DAY=24*H,LIFE=15*DAY;
+export const RUN='tide100-pull-v1',LEVERAGE=30,F=.0005,SL=.0006;
+export const pairs=Object.freeze(['BTCUSDT','ETHUSDT']);
+export const policy=Object.freeze({initial:100,leverage:LEVERAGE,share:.05,margin:'cross',maxPositions:2,mode:'one-way',strategy:'pull',fee:F,slippage:SL,hold:12*H,life:LIFE});
+export function ok(c,message='Invalid paper ledger'){if(!c)throw Error(message)}
+const closeTo=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x-y)<1e-6;
+export function create(t){
+ return {version:RUN,mode:'paper',venue:'OKX',policy:{...policy},start:t,end:t+LIFE,last:t,count:0,complete:false,
+  cash:100,eq:100,peak:100,low:100,dd:0,fees:0,funding:0,realized:0,closed:0,wins:0,entries:0,positions:{},ledger:[],settlements:[],
+  quotes:{},used:{},queue:{},waiting:{},status:{},events:[],curve:[],issues:0,failures:0,message:'',gaps:0,missed:0,signalClose:null,
+  volume:{requests:0,candidates:0,valid:0,expired:0,limited:0,blocked:0},fundLast:{},reasons:{},fallback:0};
+}
+export function note(d,t,what){d.events.unshift([t,what]);d.events.length=Math.min(d.events.length,45)}
+export function mark(d,t){
+ let eq=d.cash,need=0;
+ for(const [s,p] of Object.entries(d.positions)){
+  const v=d.quotes[s].price;
+  eq+=p.q*(v-p.entry);
+  need+=Math.abs(p.q)*v*(.004+F);
+ }
+ ok(Number.isFinite(eq));d.eq=eq;d.peak=Math.max(d.peak,eq);d.low=Math.min(d.low,eq);
+ d.dd=Math.max(d.dd,1-eq/d.peak);
+ return {eq,need};
+}
+function fillExit(p,px){
+ const fill=px*(1-p.d*SL),fee=Math.abs(p.q)*fill*F;
+ const pnl=p.q*(fill-p.entry)-fee;
+ return {fill,fee,pnl,net:pnl-p.fee+p.fund};
+}
+function exit(d,s,t,reason){
+ const p=d.positions[s],q=d.quotes[s],v=fillExit(p,q.trade||q.price);
+ if(reason==='主动止盈')ok(v.net>=p.goal);
+ if(!q.trade)d.fallback++;
+ d.cash+=v.pnl;d.fees+=v.fee;d.realized+=v.net;d.closed++;d.wins+=+(v.net>0);
+ d.ledger.push({n:p.n,t,s,action:p.d>0?'平多':'平空',q:p.q,fill:v.fill,fee:v.fee,fund:p.fund,net:v.net,reason,proxy:!q.trade});
+ delete d.positions[s];note(d,t,s+' · '+reason);
+}
+export function settle(d,{s,t,rate,price}){
+ ok(pairs.includes(s)&&Number.isFinite(rate)&&price>0&&t<=Date.now()+1000);
+ if(t<=d.start||t>d.end||t<=(d.fundLast[s]||0))return;
+ d.fundLast[s]=t;
+ const p=d.positions[s];
+ let entry=p?.since<t?p:null,closed=null;
+ if(!entry){
+  closed=d.ledger.findLast(z=>z.s===s&&z.net!==null&&z.t>=t&&d.ledger.some(o=>o.n===z.n&&o.net===null&&o.t<t));
+  if(!closed)return;
+  entry=closed;
+ }
+ const delta=-entry.q*rate*price;
+ if(closed){
+  d.wins+=+(closed.net+delta>0)-+(closed.net>0);closed.net+=delta;closed.fund+=delta;d.realized+=delta;
+ }else p.fund+=delta;
+ d.cash+=delta;d.eq+=delta;d.funding+=delta;d.settlements.push({s,t,rate,price,delta,n:entry.n});
+}
+const rounded=(v,tick,up)=>Number(((up?Math.ceil:Math.floor)(v/tick)*tick).toPrecision(13));
+function enter(d,s,t,i,r){
+ const quote=d.quotes[s],px=quote.price,dir=i.code.B,kind=i.type.B,edge=i.edges.B;
+ ok(pairs.includes(s)&&!d.positions[s]&&Math.abs(dir)===1&&i.bar>d.start&&i.start.B>d.start&&r.tick>0);
+ if(Object.keys(d.positions).length>=2)return '已有两仓';
+ if(!quote.trade)return '等待成交行情';
+ if(r.maxLever<LEVERAGE)return '合约杠杆不足';
+ if((kind==='breakout'||kind==='fast')&&(dir*(px-edge)<=0||dir*(px-i.close)>.5*i.atr))return '复核未通过';
+ if(Math.abs(px/i.close-1)>.005)return '价格偏离';
+ const entry=quote.trade*(1+dir*SL);
+ const {eq}=mark(d,t),budget=.05*eq*LEVERAGE;
+ const q=dir*Math.floor(budget/(entry*r.step)+1e-10)*r.step,N=Math.abs(q)*entry;
+ const occupied=Object.entries(d.positions).reduce((n,[k,p])=>n+Math.abs(p.q)*d.quotes[k].price/LEVERAGE,0);
+ if(!q||q*dir<=0||Math.abs(q)<r.minqty-1e-12||Math.abs(q)>r.maxqty||eq-occupied<N/LEVERAGE+N*F+Math.max(0,q*(entry-px)))return '可用余额或数量受限';
+ const dist=Math.min(.02,Math.max(.008,2*i.atr/(i.reference||i.close)));
+ const stop=rounded(entry*(1-dir*dist),r.tick,dir>0),take=rounded(entry*(1+dir*dist*2),r.tick,dir<0);
+ const margin=N/LEVERAGE,fee=N*F,goal=Math.max(4,.8*margin);
+ ok(margin<=.05*eq+1e-7&&dir*(entry-stop)>0&&dir*(take-entry)>0&&q*dir>0&&Math.abs(px/entry-1)<.01);
+ const n=++d.entries;
+ d.positions[s]={n,s,q,d:dir,entry,stop,initialStop:stop,take,dist,margin,notional:N,fee,fund:0,since:t,kind,goal,protected:false,tick:r.tick,signal:i.bar,setup:i.start.B};
+ d.ledger.push({n,t,s,action:dir>0?'开多':'开空',q,fill:entry,net:null,fee,eqBefore:eq,margin,notional:N,reason:kind,signal:i.bar,setup:i.start.B,edge,ratio:i.v,er:i.er,goal,stop,take});
+ d.used[s]=i.bar;d.cash-=fee;d.fees+=fee;mark(d,t);note(d,t,s+(dir>0?' 开多':' 开空'));
+ return '管理持仓';
+}
+export function finish(d,t,why='15 天到期'){
+ if(d.complete)return;
+ const u=Math.min(t,d.end);
+ for(const s of Object.keys(d.positions))exit(d,s,u,why);
+ mark(d,u);d.queue={};d.waiting={};d.complete=true;d.finished=u;d.reason=why;
+ d.curve.push([u,d.eq]);note(d,u,why);
+}
+export function tick(d,{t,quotes,inds,rules,candles={},rates=[],allow=true,warning=''}) {
+ ok(!d.complete&&t>=d.last&&(t>d.last||!d.count)&&t<d.end);
+ if(t-d.last>150000){d.gaps++;d.missed+=t-d.last-M;note(d,t,'采样中断，未回填交易')}
+ d.last=t;d.count++;d.failures=0;d.message=warning;if(warning)d.issues++;
+ for(const s of pairs)ok(quotes[s]?.price>0&&Math.abs(t-quotes[s].ts)<30000);
+ d.quotes=quotes;
+ for(const r of rates)if(r.t<=t)settle(d,r);
+ const risk=mark(d,t);
+ if(risk.eq<=risk.need){finish(d,t,'模拟维持保证金压力线');return}
+ const minute=Math.floor(t/M)*M;
+ for(const [s,p] of Object.entries(d.positions)){
+  const i=inds?.[s],dir=p.d,px=quotes[s].price,last=candles[s];
+  // A closed minute from before entry or from before the last stop update may not trigger a fill.
+  const pierced=last&&last[0]>=Math.max(p.since,p.changed||0)&&dir*(last[dir>0?3:2]-p.stop)<=0;
+  const trigger=dir>0?px:i&&i.bar>p.since?i.close:null;
+  if(!pierced&&!p.protected&&trigger!=null&&dir*(trigger/p.entry-1)>=p.dist){
+   p.stop=rounded(p.entry*(1+dir*.0025),p.tick,dir>0);p.protected=true;p.changed=t;
+  }
+  if(pierced||dir*(px-p.stop)<=0)exit(d,s,t,p.protected?'移动保护':'止损');
+  else if(dir*(px-p.take)>=0&&quotes[s].trade&&fillExit(p,quotes[s].trade).net>=p.goal)exit(d,s,t,'主动止盈');
+  else if(i&&i.bar>p.since&&dir*i.trend<0)exit(d,s,t,'小时区间反向');
+  else if(t-p.since>=12*H)exit(d,s,t,'持仓超时');
+ }
+ mark(d,t);
+ const queue=new Map(Object.entries(d.queue)),held=new Map(Object.entries(d.positions));
+ for(const [s,p] of queue)if(t-p.bar>=H)queue.delete(s);
+ const bar=Math.floor(t/SPAN)*SPAN;
+ const ready=allow&&inds&&pairs.every(s=>inds[s]?.bar===bar);
+ const list=ready&&bar>d.start&&t-bar>=M&&t-bar<5*M?pairs.filter(s=>inds[s].code.B&&inds[s].start.B>d.start):[];
+ let offers=new Map();
+ if(ready&&(!queue.size||(candles.BTCUSDT&&candles.BTCUSDT[0]===minute-M))){
+  const marks={BTCUSDT:{m:new Map([[minute-M,candles.BTCUSDT]])}};
+  offers=offersAt({t:minute,queue,marks,indicators:inds,held,used:d.used,candidates:list,delay:1,mode:'B'});
+ }
+ d.queue=Object.fromEntries(queue);
+ for(const s of pairs){
+  const i=inds?.[s];
+  d.status[s]=d.positions[s]?'管理持仓':d.queue[s]?'等待 BTC 反弹':!ready?'等待完整行情':bar<=d.start?'等待新收盘':d.waiting[s]?'等待回踩':i.code.B?(d.used[s]===bar?'信号已用':t-bar<M?'等待确认时间':t-bar>=5*M?'信号已过期':'等待执行'):i.reason||'等待信号';
+  if(offers.has(s)&&!d.positions[s])d.status[s]=enter(d,s,t,offers.get(s),rules[s]);
+ }
+ mark(d,t);
+ if(!d.curve.length||Math.floor(d.curve.at(-1)[0]/SPAN)!==bar)d.curve.push([t,+d.eq.toFixed(8)]);
+}
+export function check(d){
+ ok(d.mode==='paper'&&d.venue==='OKX'&&d.version===RUN&&d.end-d.start===LIFE&&d.last>=d.start&&d.last<=d.end);
+ ok(Object.entries(policy).every(([k,v])=>d.policy[k]===v));
+ let net=0,fees=0,win=0,closed=0,n=0,last=d.start;
+ const pending={};
+ for(const r of d.ledger){
+  ok(pairs.includes(r.s)&&r.t>=last&&r.t<=d.end&&r.fee>0&&r.fill>0&&r.q*(r.action.endsWith('多')?1:-1)>0);
+  last=r.t;fees+=r.fee;
+  if(r.net===null){
+   ok(!pending[r.s]&&r.n===++n&&r.signal>d.start&&r.setup>d.start&&r.signal<=r.t);
+   ok(r.margin<=.05*r.eqBefore+1e-7&&closeTo(r.notional,r.margin*LEVERAGE)&&closeTo(r.notional,Math.abs(r.q)*r.fill)&&r.goal>=4);
+   pending[r.s]=r;
+  }else{
+   const o=pending[r.s];ok(o&&o.n===r.n&&r.q===o.q&&closeTo(r.net,r.q*(r.fill-o.fill)-r.fee-o.fee+r.fund));
+   delete pending[r.s];closed++;win+=+(r.net>0);net+=r.net;
+  }
+ }
+ let cash=100+net,float=0;
+ for(const [s,p] of Object.entries(d.positions)){
+  const o=pending[s];ok(o&&o.n===p.n&&o.q===p.q&&o.fill===p.entry&&p.d*(p.take-p.stop)>0);
+  cash+=p.fund-p.fee;float+=p.q*(d.quotes[s].price-p.entry);delete pending[s];
+ }
+ ok(!Object.keys(pending).length&&Object.keys(d.positions).length<=2&&(!d.complete||!Object.keys(d.positions).length));
+ ok(n===d.entries&&win===d.wins&&closed===d.closed&&closeTo(d.realized,net)&&closeTo(fees,d.fees)&&closeTo(d.cash,cash)&&closeTo(d.eq,cash+float)&&closeTo(d.funding,d.settlements.reduce((v,q)=>v+q.delta,0)));
+}

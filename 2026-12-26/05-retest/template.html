@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>潮汐 100 · 限价入场交叉检验</title>
+<style>
+:root{--ink:#182e40;--muted:#51697b;--accent:#036858;--bad:#aa3b2a;--line:#dce6e8;--paper:#fff;--blue:#395bba}
+*{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:var(--ink);font:15px/1.72 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:auto;padding:28px 30px 68px}
+h1,h2,h3,b{line-height:1.35}h1,h2,h3,p,figure{margin:0 0 13px}h1{font-size:clamp(26px,3.1vw,36px);max-width:800px;margin:17px 0 13px}h2{font-size:23px}h3{font-size:17px;margin:22px 0 8px}p:last-child{margin:0}header,section{border:1px solid var(--line);border-radius:17px;background:white;padding:26px 29px;margin-bottom:18px}header{background:#122e40;color:#fff;padding:29px 31px}header p{max-width:870px;color:#dce5e7}header small{color:#85dfcc;letter-spacing:.1em}small,.hint,figcaption,footer,label{color:var(--muted);font-size:13px}.pill{display:inline-block;border-radius:20px;background:#f7cb85;color:#593913;font-size:12px;font-weight:bold;padding:4px 11px;float:right}
+nav{display:flex;gap:15px;flex-wrap:wrap;margin:18px 5px 21px;font-size:14px}a,button,summary{color:var(--accent);text-underline-offset:4px}button{border:0;background:none;font:inherit;cursor:pointer;padding:0;text-decoration:underline}summary{cursor:pointer;font-weight:bold}details{margin:16px 0 6px}.sec{font-size:12px;letter-spacing:.08em;display:block;color:var(--accent);font-weight:700;margin-bottom:5px}
+.split,.form,.cards{display:grid;gap:12px}.split{grid-template-columns:repeat(3,1fr);margin:23px 0 0}.split div{background:#1c4051;border-radius:11px;padding:15px 17px;color:#d8e8ef;font-size:13px}.split b,.cards b{font-size:clamp(22px,2.4vw,27px);display:block;margin:4px 0}.split b{color:#fff}.split div:nth-child(2) b{color:#ffcf95}
+.form{grid-template-columns:1fr 1fr 1fr}.form label{min-width:0}select{width:100%;font:inherit;font-size:14px;display:block;padding:10px;margin-top:5px;background:#fff;border:1px solid #b8cdd0;border-radius:8px;color:var(--ink)}
+.cards{grid-template-columns:repeat(4,1fr);margin:18px 0}.cards div{padding:12px;background:#f1f6f6;border-radius:9px;font-size:12px;color:var(--muted)}.cards b{color:var(--ink)}.pos,.cards .pos{color:var(--accent)}.neg,.cards .neg{color:var(--bad)}.call{padding:13px 15px;border-radius:8px;background:#ecf6f3;margin:15px 0;font-size:14px}.warn{background:#fff4df;color:#74471d}
+canvas{display:block;width:100%;height:263px}.key{display:flex;flex-wrap:wrap;gap:15px;font-size:13px}.key span:before{content:"";display:inline-block;width:15px;border-bottom:3px solid var(--accent);margin:0 6px 4px 0}.key span:nth-child(2):before{border-color:var(--blue)}.key span:last-child:before{border-bottom:2px dashed #738898}
+input[type=range]{display:block;width:100%;accent-color:var(--accent)}output{text-align:center;font-size:14px;font-weight:bold;display:block;padding:3px 0}
+.wrap{overflow-x:auto;max-width:100%;margin:12px 0;border:1px solid var(--line);border-radius:10px}table{white-space:nowrap;width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px 12px;text-align:right;border-bottom:1px solid #e5ebec}tr:last-child td{border:0}th{background:#eef3f5;color:var(--muted)}td:first-child,th:first-child{position:sticky;left:0;text-align:left;background:#f8fbfb}th:first-child{background:#eef3f5}tr.sel td{background:#def3ed;font-weight:700;color:#095748}li{margin:8px 0}ol,ul{padding-left:21px}
+@media(max-width:730px){body{font-size:14px}main{padding:11px 9px 42px}header,section{padding:16px 14px;margin-bottom:12px}h2{font-size:20px}.form,.split{grid-template-columns:1fr}.split{gap:7px}.split div{padding:10px 13px}.split b{font-size:21px}.cards{grid-template-columns:1fr 1fr;gap:9px}.cards div{padding:10px}.cards b{font-size:21px}.pill{float:none;margin:0 0 6px}header small{display:block;font-size:11px}.key{gap:9px}canvas{height:205px}td,th{padding:8px 9px}nav{gap:9px 15px}}
+@media print{body{background:white}main{padding:0}header{background:white;color:black}header p{color:black}.split div{color:#111;background:#eee}.split div b{color:black!important}nav{display:none}th,td{font-size:8px;padding:4px}.wrap{overflow:visible}tr{break-inside:avoid}}
+</style></head>
+<body><main>
+<header><span class="pill">历史模拟 · 不切换云端</span><small>潮汐研究室　/　BTC + ETH　/　2026.12.26</small>
+<h1>回调后多等一分钟，能留下更多利润吗？</h1>
+<p>只从市价改成限价，连续账户从 66.62 U 降至 37.34 U。挂单前再看上一根完整分钟线是否已向预期方向推进，期末升到 279.52 U。最先要看的是这项改善在哪些行情下会消失。</p>
+<div class="split"><div>连续账户 · 100 U 起步<b>279.52 U</b>130 笔，75 笔净赚，胜率 57.69%</div><div>新增历史检验 · 2025 年 5–6 月<b>63.23 U</b>10 笔，7 次硬止损，主动止盈 0 次</div><div>全期交易成本翻倍<b>97.67 U</b>最大回撤 72.82%，最低权益 27.40 U</div></div></header>
+<nav><a href="#compare">策略对比</a><a href="#hold">新行情逐笔</a><a href="#source">利润来源</a><a href="#stress">成交检验</a><a href="#gate">月度目标</a><a href="#guide">研究口径</a></nav>
+<section id="monthrisk"><span class="sec">本金风险　/　追加检验</span><h2>如果第一天投 100 U，30 天后还剩多少？</h2>
+<p>每个交易日零点重新模拟一个空仓账户，每个账户运行 30 天。不改变信号和杠杆。每组共 572 个开始日期。市价等待加方向确认 W 的最差期末余额为 79.89 U。限价加方向确认 PW 的最差期末余额为 67.98 U，期末中位数为 101.19 U。</p>
+<div class="wrap" id="risk"></div>
+<p class="hint">A 是原版，L 是等待价格改善，W 是 L 加一分钟方向确认，P 是只挂限价单，PW 是限价加一分钟方向确认。中途跌破统计按各窗口最低采样权益计算，最差期末与中途最低可能来自不同窗口。相邻窗口共享 29 天行情，不能把频率当作未来亏损概率。</p>
+<div class="call warn">PW 在基准成本下有 315 个窗口盈利，242 个亏损，15 个没开单。11 个窗口曾低于 70 U，双倍成本时增至 29 个。W 两种成本下均未观测到低于 70 U，代价是基准下盈利窗口减少到 277 个。历史最低值不能保证未来的损失上限。</div></section>
+<section id="compare"><span class="sec">01　连续账户</span><h2>从同样的 100 U 出发</h2>
+<div class="form"><label>历史区间<select id="g"><option value="joined">全期 · 2025.05 至 2026.12.23</option><option value="hold">新增 · 2025.05 至 06</option><option value="fresh">已知 · 2025.07 至 08</option><option value="isolated">已知 · 2025.09 至 10</option><option value="continuous">原长段 · 2025.11 至 2026.12.23</option></select></label><label>交易规则<select id="n"></select></label><label>复算条件<select id="c"></select></label></div>
+<div id="cards" class="cards"></div><figure><div class="key"><span id="series"></span><span>同条件 L</span><span>初始 100 U</span></div><canvas id="curve" aria-label="按日权益曲线"></canvas><output id="point"></output><input aria-label="选择日期" type="range" id="day" min="0" step="1"><figcaption>拖动滑块或点曲线查看每天的权益。期末统一结算。最大回撤按分钟内多个采样点及浮盈亏计算，可能大于日末曲线上看到的跌幅。</figcaption></figure>
+<div class="call" id="cost"></div><div id="special" class="hint"></div>
+<h3>同一时段的全部 16 种规则</h3><p class="hint">点方案名切换上方曲线。金额单位为 U。仅限价单适用的压力设置不会改变纯市价组，表中仍用其基准成绩作比较。返佣只在期末加回。</p>
+<div id="matrix" class="wrap"></div>
+<details><summary>读懂各个策略编号</summary><ul>
+<li>A 为原波段模拟版本，L 在普通信号结束后第 1 至 4 分钟等标记价改善 0.22%，LV 再加缩量二次试探。G 在 L 上增加成交价扣除开仓费用后的改善门槛。</li>
+<li>W 在 L 上要求前一分钟标记价收盘高于开盘才做多，收盘低于开盘才做空。P 把 L 的普通单改为限价。PW 把 P 与 W 的方向条件结合。原版 BTC 等反弹空单在这些版本中均保留市价执行。</li>
+<li>PJ 将挂单判断延至第 14 分钟。PV 在 P 上加市价执行的缩量二试，PR 再把震荡单改成限价。F、E 和 FE 分别在 L 上剔除普通快速突破、ETH 空单或二者。PF、PE、PFE 在 P 上执行相同剔除。</li>
+</ul></details></section>
+<section id="hold"><span class="sec">02　新增历史检验</span><h2>新两个月，旧规则反而占优</h2>
+<p>先写好规则，再取 2025 年 5–6 月的历史行情。这个时段早于原研究区间。A 从 100 U 到 113.02 U，L 到 59.51 U，P 到 72.96 U，PW 到 63.23 U。PW 在这段只成交了 10 笔，全部来自挂单，没有 BTC 等反弹空单成交。</p>
+<div id="blocks" class="wrap"></div>
+<h3>PW 的 10 笔成交</h3><div id="detail" class="wrap"></div>
+<div class="call warn">5 月 1 日 23:19 两币同时做多，合计亏 11.24 U。整个新段的价格毛利为 −31.67 U，手续费与滑点合计约 5.11 U。即使期末返还 65% 手续费，仍只剩 65.02 U。这段行情中，交易方向和离场结果影响最大。</div>
+<p class="hint">两笔保护止损以小额盈利结束，另有一笔持有 12 小时后超时盈利。主动止盈门槛不适用于保护止损、趋势或区间失效、超时和期末结算。以下各节固定展示全期 PW 及对照，不随顶部选择变化。</p></section>
+<section id="source"><span class="sec">03　全期收益来源</span><h2>两类订单贡献差异很大</h2>
+<div class="wrap"><table><thead><tr><th>PW 交易来源</th><th>成交</th><th>盈利</th><th>毛利</th><th>手续费</th><th>滑点</th><th>净利</th></tr></thead><tbody>
+<tr><td>BTC 等反弹空单</td><td>55</td><td>31</td><td>211.59</td><td>30.76</td><td>36.91</td><td>+144.48</td></tr>
+<tr><td>普通限价入场</td><td>75</td><td>44</td><td>79.58</td><td>23.66</td><td>20.29</td><td>+35.05</td></tr>
+<tr class="sel"><td>合计</td><td>130</td><td>75</td><td>291.17</td><td>54.41</td><td>57.20</td><td>+179.52</td></tr>
+</tbody></table></div>
+<p>账户各笔按当时权益下单。保留历史成交的归因中，BTC 空单贡献约八成净利。禁止 BTC 空单后完整重跑，账户剩 111.18 U。原账本中最赚钱的 5 笔合计赚了 164.02 U，其余 125 笔合计只赚 15.50 U。这项加总不模拟删单后的仓位变化。</p>
+<p>2026 年 3 月底账户剩 50.66 U，11 月底回到 165.35 U。12 月前 23 天权益又增加 114.17 U。不同开始时间，对看到账户的表现影响很大。</p>
+<details><summary>查看逐月连续账户，含最后不足整月的部分</summary><div class="wrap" id="month"></div></details>
+<h3>为什么主检验失败了</h3><p>最初检验的是 P 对 L。普通挂单替换原来的市价等待，错过的 33 笔原来合计赚 8.78 U，多成交的 86 笔合计亏 17.37 U，165 笔共同订单又少赚 3.14 U。全期净利合计减少 29.28 U。各项独立四舍五入。</p>
+<p>再给 P 增加前一分钟的方向确认得到 PW，过滤了 127 笔原来合计亏 78.03 U 的交易。124 笔共同信号因开仓时间、仓位和离场路径变化多赚 170.05 U，新增 6 笔合计亏 5.90 U。PW 是本轮多个候选里历史期末余额最高的一个，仍需新的未来数据检验。</p></section>
+<section id="stress"><span class="sec">04　成交不确定性</span><h2>挂单能成交多少，止损能按什么价走？</h2>
+<p>全期 PW 拿到 588 个实际发出过限价委托的信号，逐分钟合计尝试 1,095 次，满足基准成交条件的信号 75 个。只有价格触碰未穿过时，基准不计成交。若要求穿过至少 5 基点，重算终值为 351.31 U。该差异反映了换一批成交的影响。</p>
+<div id="paths" class="wrap"></div>
+<p class="hint">按固定编号分别保留约 50% 或 75% 的普通限价信号。每档每成本跑 100 次，保证同一信号的全部尝试一致，BTC 等反弹市价空单保留。该检验在查看长段后追加。随机漏单无法模拟亏损单更容易成交的情况，亏损次数不能解读成实盘概率。</p>
+<h3>止损成交价和同向持仓的事后复查</h3><div class="wrap" id="bounds"></div>
+<p>两笔盘中止损的原始估价落在该分钟成交价范围外。把越界估价移到最近成交边界后，全期期末为 277.49 U。所有盘中止损一律取该分钟对持仓最不利的成交价再计滑点，期末为 176.80 U。上述检查是执行压力试验，不能复原真实盘口。</p>
+<p>额外禁止两币同时同向持仓，在同分钟有两个候选时按 BTC 在前处理。未成交的先到报价当分钟也占用同向名额。此项将新两个月的期末从 63.23 U 提高到 67.97 U，全期回撤仍有 55.62%。没有据此更改模拟账户。</p></section>
+<section id="gate"><span class="sec">05　目标检查</span><h2>每个月重启 100 U，能达到 40 单和 75% 吗？</h2>
+<p>19 个完整自然月，每月从空仓重新开始。16 种方案没有一次同时满足两项门槛。PW 有 11 个盈利月，单月最多 15 单。全期连续账户有 39 笔主动止盈，最小净利 4.26 U，均达到各自的止盈底线。</p>
+<div class="wrap" id="gates"></div>
+<h3>任意一天从 100 U 启动，跑满 15 天</h3>
+<div class="wrap" id="windows"></div><p>PW 在 587 个窗口里盈利 280 次，亏损 220 次，87 次没有开单。净利中位数为 0 U。W 最差窗口亏损 16.17 U，PW 最差窗口亏损 29.42 U。窗口逐日滚动，互有重叠。</p></section>
+<section id="guide"><span class="sec">06　计算方法与局限</span><h2>如何复核这次研究</h2>
+<ol><li>全期为北京时间 2025 年 5 月 1 日 00:00 至 2026 年 12 月 23 日 10:00，每币 866,040 个交易分钟。BTC、ETH USDT 永续模拟全仓，100 倍，每单预留开仓前权益的 5% 作初始保证金，按步长向下取整。最多两仓，同币单向，不设亏损停开。主动止盈须过原目标价并满足净利至少 max(4 U, 实际初始保证金 × 80%)。</li>
+<li>PW 的普通信号只在第 1 至 4 分钟观察。上一分钟标记价收盘向交易方向推进，挂单价取信号收盘价向有利方向改善 0.22%，买入向下、卖出向上取到价格步长。分钟开盘时已经越过或触及委托价则跳过本次。随后实际成交价至少穿过一跳才按挂单价计入，未成交则在下一分钟重新判断。成交和止损同分钟优先计止损，不用最高最低价回填有利退出。BTC 原有反弹 0.8% 等待逻辑独立执行。</li>
+<li>挂单入场单边手续费假设 2 基点，市价手续费 5 基点、滑点 6 基点，双倍压力按 4、10、12 基点。基准最早等 1 分钟，延迟情景最早等 3 分钟。1 基点等于 0.01%。价格毛利减双边滑点、减交易费、加净资金费得到净利。费率和返佣为假设，返佣仅在期末按手续费总额加回，不参与复利。参考 <a href="https://www.okx.com/zh-hans/help/how-to-calculate-the-contract-transaction-fee">OKX 手续费</a> 与 <a href="https://www.okx.com/zh-hans/help/perps-funding-fee-mechanism">资金费规则</a>。</li>
+<li>新两个月取自 <a href="https://www.okx.com/docs-v5/en/">OKX 公开行情与资金费数据</a>。一分钟成交和标记行情经连续性校验，成交量与价格聚合至五分钟核对。盘口排队、实际滑点、逐笔顺序、跳空和真实强平过程仍无法完全验证。回测结果仅属于研究模拟。</li></ol></section>
+<footer>潮汐研究室　·　离线报告　·　数据及复算步骤见随附压缩包　·　金额独立四舍五入</footer></main>
+<script>const d=@DATA@;
+const $=id=>document.getElementById(id),nms=Object.keys(d.names),fmt=v=>v===null?'—':(+v).toFixed(2),pc=v=>fmt(v)+'%',num=v=>(v>0?'+':'')+fmt(v),sign=v=>'<span class="'+(v>=0?'pos':'neg')+'">'+num(v)+'</span>',modes={base:'基准',double:'双倍费用与滑点',late:'最早等 3 分钟',equal:'挂单费提高到 5 基点',strict:'穿过至少 5 基点',touch:'仅触碰也计成交',noBTC:'禁止 BTC 空单'};
+function table(id,title,rows,hl=-1){
+ $(id).innerHTML='<table><thead><tr>'+title.split(' ').map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map((row,j)=>'<tr class="'+(j===hl?'sel':'')+'">'+row.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function get(g,n,c='base'){return d.stats[g+'_all_'+n+'_'+c]||d.stats[g+'_all_'+n+'_base']}
+$('n').innerHTML=nms.map(k=>'<option value="'+k+'">'+k+' · '+d.names[k]+'</option>').join('');$('n').value='PW';
+$('c').innerHTML=Object.entries(modes).map(([k,t])=>'<option value="'+k+'">'+t+'</option>').join('');
+let a,b;
+function draw(){
+ const el=$('curve'),r=el.getContext('2d'),w=el.clientWidth,h=el.clientHeight,dp=Math.min(3,window.devicePixelRatio||1),A=a.curve,B=b.curve,idx=+$('day').value;
+ el.width=w*dp;el.height=h*dp;r.scale(dp,dp);r.font='11px system-ui';
+ const high=Math.ceil((Math.max(...A,...B)+4)/10)*10,low=Math.max(0,Math.floor((Math.min(...A,...B)-5)/10)*10),X=i=>38+i*(w-50)/(A.length-1),Y=v=>13+(high-v)/(high-low)*(h-44);
+ function line(x,y,x2,y2,c,dot=false){r.strokeStyle=c;r.lineWidth=1;r.setLineDash(dot?[4,4]:[]);r.beginPath();r.moveTo(x,y);r.lineTo(x2,y2);r.stroke();r.setLineDash([])}
+ r.fillStyle='#627687';r.textAlign='right';
+ for(let j=0;j<=4;j++){const v=Math.round(low+j*(high-low)/4);line(36,Y(v),w-10,Y(v),'#e1e7ea');r.fillText(v,31,Y(v)+4)}
+ line(36,Y(100),w-10,Y(100),'#80909c',true);r.fillText(a.stop,w-10,h-7);r.textAlign='left';r.fillText(a.start.slice(0,10),38,h-7);
+ function path(seq,c){r.beginPath();r.strokeStyle=c;r.lineWidth=2;seq.forEach((v,i)=>i?r.lineTo(X(i),Y(v)):r.moveTo(X(i),Y(v)));r.stroke()}
+ path(B,'#395bba');path(A,'#036858');line(X(idx),10,X(idx),h-28,'#728795',true);
+ r.fillStyle='#036858';r.beginPath();r.arc(X(idx),Y(A[idx]),4,0,Math.PI*2);r.fill();
+ const tx=Date.parse(a.start.slice(0,10)+'T00:00:00Z')+(idx-1)*86400000;
+ $('point').textContent=(!idx?'起点':idx===A.length-1?'期末':new Date(tx).toISOString().slice(0,10))+'　'+a.id+' '+fmt(A[idx])+' U'+(a.id==='L'?'':'　L '+fmt(B[idx])+' U');
+}
+function show(){
+ const g=$('g').value,n=$('n').value,c=$('c').value;
+ a=get(g,n,c);b=get(g,'L',c);
+ $('series').textContent=n+' · '+d.names[n];
+ $('cards').innerHTML=[['期末权益',fmt(a.end)+' U','净利 '+num(a.net)+' U',a.net<0?'neg':'pos'],['净胜率',pc(a.wr),a.trades+' 笔中盈利 '+a.wins+' 笔',''],['最大回撤',pc(a.dd),'最低 '+fmt(a.low)+' U','neg'],['主动止盈',a.tp+' 笔',a.tp?'最小净利 '+fmt(a.minTP)+' U':'没有主动止盈','']].map(z=>'<div>'+z[0]+'<b class="'+z[3]+'">'+z[1]+'</b>'+z[2]+'</div>').join('');
+ $('cost').textContent='价格毛利 '+num(a.raw)+' U，手续费 '+fmt(a.fees)+' U，滑点 '+fmt(a.slip)+' U，净资金费 '+num(a.fund)+' U。假设期末返还 60% 或 65% 手续费，账户分别剩 '+fmt(a.reb60)+' U 和 '+fmt(a.reb65)+' U。';
+ const exp=!d.stats[g+'_all_'+n+'_'+c]?'所选规则纯市价，本限价条件不适用，显示基准。':'';
+ $('special').textContent=exp+'有仓时间占 '+pc(a.exposed)+'，最长连亏 '+a.streak+' 笔，单均净利 '+num(a.mean)+' U。'+(a.requests?'共 '+a.requests+' 个挂单信号，成交 '+a.filled+' 个，未成交 '+a.missed+' 个。':'');
+ table('matrix','规则 期末 净利 笔数 净胜率 回撤 最低权益 返65%期末',nms.map(id=>{const z=get(g,id,c);return ['<button data-id="'+id+'">'+id+' · '+d.names[id]+'</button>',fmt(z.end),sign(z.net),z.trades,pc(z.wr),pc(z.dd),fmt(z.low),fmt(z.reb65)]}),nms.indexOf(n));
+ $('day').max=a.curve.length-1;$('day').value=$('day').max;draw();
+}
+table('risk','方案 成本 盈利 亏损 空仓 期末中位 最差期末 中途最低 曾低于70 曾低于50',d.monthrisk.map(v=>[v.组别,v.成本,v.盈利,v.亏损,v.零交易,fmt(v.期末中位),fmt(v.最差期末),fmt(v.盘中最低),v.中途低于70,v.中途低于50]),6);
+$('matrix').onclick=e=>{if(e.target.dataset.id){$('n').value=e.target.dataset.id;show()}};
+for(const c of ['g','n','c'])$(c).onchange=show;
+$('day').oninput=draw;window.addEventListener('resize',draw);
+$('curve').onclick=e=>{const b=e.currentTarget.getBoundingClientRect();$('day').value=Math.round((e.clientX-b.left-38)/(b.width-50)*+$('day').max);draw()};
+table('blocks','每段单独100U 原版A 等待L 限价P 确认W 限价确认PW PW双倍成本',['hold','fresh','isolated','continuous'].map((g,i)=>[['2025.05–06','2025.07–08','2025.09–10','2025.11–2026.12.23'][i],...['A','L','P','W','PW'].map(k=>fmt(get(g,k).end)),fmt(get(g,'PW','double').end)]),0);
+table('detail','开仓时间 币种 方向 入场价 初始止损 平仓价 离场 净盈亏',d.details.map(v=>[v.开仓分钟,v.币种.slice(0,3),v.方向,fmt(v.入场价),fmt(v.原止损),fmt(v.离场价),({SL:'硬止损',MOVE:'移动保护',TIME:'超时'})[v.原因],sign(+v.净利)]));
+table('month','月份 开单 月初 本月变化 月末',d.book.map(([mo,n,s,m,e])=>[mo+(mo==='2026-12'?' · 至23日':''),n,fmt(s),sign(m),fmt(e)]));
+table('paths','情景 次数 亏损次数 期末10%分位 期末中位 期末90%分位 回撤中位',d.limit.filter(v=>+v.情景数>1).map(v=>[v.成本+' · 留 '+v.信号保留比例+'%',v.情景数,v.亏损路径数,fmt(v.下10分位),fmt(v.中位余额),fmt(v.上90分位),pc(v.回撤中位)]));
+table('bounds','处理方式 成本 笔数 期末 最大回撤 最低权益 同向重合',d.bounds.filter(v=>v[0]==='全期连续'&&v[1]==='PW').map(v=>[v[3],v[2],v[4],fmt(v[6]),pc(v[7]),fmt(v[8]),v[9]]));
+table('gates','规则 盈利月 满40单 胜率达标 两项同达 最多单 净利中位 最差月',d.gates.map(v=>[v.编号+' · '+v.方案,v.盈利月,v.达40单,v.达75胜率,v.两项同达,v.最多单,sign(+v.净利中位),fmt(v.最差月)]),6);
+table('windows','规则 窗口 盈利 亏损 空仓 净利中位 最差 最好',d.windows.filter(v=>['A','L','W','P','PW','PJ','PV','PR'].includes(v.编号)).map(v=>[v.编号+' · '+v.方案,v.窗口,v.盈利,v.亏损,v.空仓,sign(+v.净利中位),fmt(v.最差),fmt(v.最好)]),4);
+show();
+</script></body></html>

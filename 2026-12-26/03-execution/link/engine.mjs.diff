@@ -1,0 +1,37 @@
+--- sim/engine.mjs
++++ link/engine.mjs
+@@ -1,10 +1,10 @@
+ import assert from 'node:assert/strict';
+ import {pairs,M,H,Q,x,lots,tiers,cn,funds} from './inputs.mjs';
+ import {offersAt} from './offers.mjs';
+-import {sig} from '../confirm.mjs';
++import {sig} from './confirm.mjs';
+ export function simulate(id,lo,hi,lev,feeBp=5,slipBp=6,delay=1,config={}){
+- assert(['B','S','AS','AP','P','C','CP','L','LP','U','E'].includes(id)&&lev===100);
+- const step=Q,small=['X','Y'].includes(id);
++ assert(['B','S','AS','AP','P','C','CP','L','LP','U','E','H'].includes(id)&&lev===100);
++ const filled=new Set();const step=Q,small=['X','Y'].includes(id);
+  const filters=new Map(),setups=new Set();
+  const mark=(i,s,reason)=>{filters.set(s+'/'+i.bar,reason)};
+  const guard=true, invalidate=false;
+@@ -100,8 +100,10 @@
+    if(pos.size>=cap){blocked.add(s+bar);continue}
+    const source=offers.get(s),ext=source.extras?.[id],i=ext?{...source,atr:ext.atr,box:ext.box}:source;
+    const d=i.code[id],r=lots[s],px=x[s].m.get(t)[1],raw=x[s].tick.get(t)[1];
++   if(config.withoutShort&&s==='BTCUSDT'&&d<0)continue;
++   if(id==='H'&&filled.has(s+'/'+ext.origin))continue;
+    if(id==='U'&&[...pos.values()].some(v=>v.d===d)){blocked.add(s+bar);continue}
+-   if((id==='L'||id==='LP')&&!['wait','range'].includes(i.type[id])&&d*(px/i.close-1)>-.0022)continue;
++   if((id==='L'||id==='LP'||id==='H'&&ext.method==='L')&&!['wait','range'].includes(i.type[id])&&d*(px/i.close-1)>-.0022)continue;
+    const kind=i.type[id],edge=i.edges[id];
+    if(guard&&(kind==='breakout'||kind==='fast')&&(d*(px-edge)<=0||d*(px-i.close)>.5*i.atr)){
+     guards.add(s+i.bar);continue;
+@@ -145,7 +147,7 @@
+    const p={s,d,q,N,backs:0,edge,before:eq,time:t,entry,raw,stop,initial:stop,take,dist,origin:ext?.origin??i.bar,ref:ext?.reference??i.close,m0:px,fee:N*fee,fund:0,goal,range,expected,box:range?i.box:null,
+     tick:r.tick,setup:i.start[id],signal:i.bar,kind:i.type[id],er:i.er,rate:i.rate,rv:i.v,other:pos.size,deep:0,best:0};
+    if(pos.size&&[...pos.values()].some(v=>v.d===p.d))collisions++;
+-   pos.set(s,p);cash-=p.fee;used[s]=i.bar;
++   if(id==='H')filled.add(s+'/'+p.origin);pos.set(s,p);cash-=p.fee;used[s]=i.bar;
+   }
+   if(pos.size){
+    if(!test(t,'post-fill')||!test(t,'simultaneous-stress',1,true))break;

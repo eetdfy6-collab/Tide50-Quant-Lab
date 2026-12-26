@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>潮汐 · 独立模拟</title><meta name="theme-color" content="#0c2229">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091b21;color:#e4efef;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:720px;margin:auto;padding:18px 14px 48px}
+header,.line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}header{padding-bottom:15px}h1,h2,p{margin:0}h1{font-size:21px}h2{font-size:17px;padding-bottom:10px}small,.dim{color:#a3bcc1;font-size:13px}section{background:#112a32;border:1px solid #23424b;border-radius:16px;padding:18px;margin:0 0 14px}
+.hero{background:linear-gradient(110deg,#13343d,#113334);border-color:#28555b}.label{display:inline-block;color:#80e0c2;font-weight:600;font-size:13px;letter-spacing:.06em}
+button,input,a{font:inherit}button{background:#24444e;color:#e4f1f0;border:0;border-radius:10px;padding:10px 15px;min-height:44px}input{width:100%;padding:13px;background:#0a1e24;border:1px solid #45626c;color:#fff;margin:12px 0;border-radius:9px;font-size:16px}button.go{background:#70e4bd;color:#102c28;font-weight:bold;width:100%}.num{font-size:38px;letter-spacing:-.025em}.pos{color:#7de8c2}.neg{color:#ffab90}.warn{color:#ffcb89}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.grid strong{display:block;font-size:18px}.item{border-top:1px solid #294751;padding:12px 0}.item:last-child{padding-bottom:0}svg{width:100%;height:92px;display:block}#status{font-size:13px}#err{margin-bottom:10px}#err:empty{display:none}strong,span{overflow-wrap:anywhere}
+[hidden]{display:none!important}footer{padding:2px 3px}#quit{margin-top:14px}small{display:block}.hero .line{gap:4px}#gain{font-size:18px;font-weight:600}
+</style></head><body>
+<main><header><div><div class="label">TIDE 100　/　OKX 模拟</div><h1>独立波段 · 15 天</h1></div><button type="button" id="refresh">刷新</button></header>
+<p class="warn" id="err" role="alert"></p>
+<section id="sign" hidden><h2>只读看板</h2><div class="dim">请扫描本机专属二维码，或填写独立户查看码。</div><input id="pass" type="password" autocomplete="off" maxlength="32" aria-label="只读查看码" placeholder="查看码"><button class="go" id="enter">打开看板</button></section>
+<div id="view" hidden>
+<section class="hero"><div class="line"><small>账户权益 · USDT</small><span id="status"></span></div><div class="num" id="eq"></div><div id="gain"></div>
+<svg viewBox="0 0 600 108" preserveAspectRatio="none" role="img" aria-label="累计权益曲线，虚线为初始资金"><line id="flat" x1="0" x2="600" stroke="#8ca4a7" stroke-dasharray="5,6"/><path id="curve" stroke="#7de8c2" fill="none" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+<div class="grid" id="stats"></div></section>
+<section><div class="line"><h2>持仓与信号</h2><small id="exposure"></small></div><div id="pairs"></div></section>
+<section><h2>模拟记录</h2><div id="ledger"></div></section>
+<section><h2>观察周期</h2><div id="period"></div></section>
+<footer class="dim">独立本金 100 U · 30 倍全仓 · 最多两仓。每单以开仓前权益的 5% 为初始保证金预算，按数量步长向下取整。主动止盈净额至少 4 U 且不低于实际保证金的 80%。估算成交与维持保证金压力，不能还原真实强平。金额不含返佣。<br>北京时间 · 页面每分钟自动刷新。</footer>
+<button type="button" id="quit">退出查看</button></div></main>
+<script nonce="NONCE_HERE">
+'use strict';
+const $=s=>document.getElementById(s),num=(n,k=3)=>Number(n).toFixed(k),sign=n=>(n>0?'+':'')+num(n),col=n=>n>0?'pos':n<0?'neg':'';
+const time=t=>t?new Date(t+28800000).toISOString().slice(5,19).replace('T',' '):'—';
+function tag(t,s,c=''){const el=document.createElement(t);el.textContent=s;el.className=c;return el}
+function line(box,k,v,c=''){let b=tag('div','','line');b.append(tag('span',k,'dim'),tag('span',v,c));box.append(b)}
+function metric(k,v,c=''){const b=tag('div','');b.append(tag('small',k),tag('strong',v,c));$('stats').append(b)}
+const names={wait:'BTC 等反弹',breakout:'通道突破',fast:'双币同向突破',pullback:'首次回踩',retest:'震荡回踩'};
+function show(d){
+ $('sign').hidden=true;$('view').hidden=false;
+ const bad=!d.complete&&(!d.next||d.now-d.last>155000||!!d.message);
+ $('status').textContent=d.complete?'已结算':bad?'请查看采样状态':'云端运行中';
+ $('status').className=bad?'warn':'pos';
+ $('err').textContent=d.complete?d.reason:bad?(d.message||'行情更新延迟'):'';
+ $('eq').textContent=num(d.eq,4);$('gain').textContent=sign(d.eq-100)+' U　'+sign(d.eq-100)+'%';$('gain').className=col(d.eq-100);
+ const data=d.curve.concat([[d.last,d.eq]]).map(x=>x[1]),hi=Math.max(100.1,...data),lo=Math.min(99.9,...data),y=a=>100-92*(a-lo)/(hi-lo);
+ $('curve').setAttribute('d',data.map((a,j)=>(j?'L':'M')+(600*j/(data.length-1))+','+y(a)).join(' '));
+ for(const k of ['y1','y2'])$('flat').setAttribute(k,y(100));
+ $('stats').replaceChildren();metric('累计已平仓净额',sign(d.realized),col(d.realized));metric('当前浮盈亏',sign(d.eq-d.cash),col(d.eq-d.cash));
+ metric('已平仓 / 盈利',d.closed+' / '+d.wins);metric('净胜率',d.closed?num(100*d.wins/d.closed,1)+'%':'暂无成交');
+ metric('累计手续费',num(d.fees));metric('资金费净额',sign(d.funding));metric('最大回撤',num(d.dd*100,2)+'%');metric('已开仓',d.entries+' 笔');
+ $('exposure').textContent=Object.keys(d.positions).length+' / 2 仓';$('pairs').replaceChildren();
+ for(const [s,q] of Object.entries(d.quotes)){
+  const p=d.positions[s],b=tag('div','','item');line(b,s.slice(0,3)+' · '+num(q.price,2),p?(p.d>0?'持有多单':'持有空单'):'空仓',p?(p.d>0?'pos':'neg'):'');
+  line(b,'当前状态',d.complete?'已结束':d.status[s]);
+  if(p){const v=p.q*(q.price-p.entry);line(b,'浮盈亏',sign(v)+' U',col(v));line(b,'开仓时间',time(p.since));line(b,'开仓价',num(p.entry,2));line(b,'初始保证金',num(p.margin)+' U');line(b,'名义金额',num(p.notional,2)+' U');line(b,'止损 / 止盈参考',num(p.stop,2)+' / '+num(p.take,2));line(b,'最低主动止盈净额',num(p.goal,2)+' U')}
+  else if(d.queue[s])line(b,'等待反弹至',num(d.queue[s].close*1.008,2));else if(d.waiting[s])line(b,'回踩参考',num(d.waiting[s].edge,2));
+  $('pairs').append(b);
+ }
+ $('ledger').replaceChildren();if(!d.ledger.length)$('ledger').append(tag('span','还没有成交，等待新信号。','dim'));
+ for(const a of d.ledger){const b=tag('div','','item');line(b,a.s.slice(0,3)+' '+a.action+' · '+num(a.fill,2),a.net==null?'保证金 '+num(a.margin)+' U':sign(a.net)+' U',a.net==null?'':col(a.net));line(b,time(a.t),names[a.reason]||a.reason);$('ledger').append(b)}
+ const b=$('period');b.replaceChildren();line(b,'开始',time(d.start));line(b,'计划结束',time(d.end));line(b,'最近行情',time(d.last));line(b,'最近信号收盘',time(d.signalClose));line(b,'有效采样',d.count+' 次');line(b,'异常 / 当前连续失败',d.issues+' / '+d.failures);line(b,'超过 150 秒的间隔',d.gaps+' 次');line(b,'量能确认 / 候选',d.volume.valid+' / '+d.volume.candidates);line(b,'下次唤醒',time(d.next));
+}
+async function send(path,code){const headers={'X-Paper':'1'};if(code)headers['X-Viewer']=code;return fetch('/m/'+path,{method:'POST',headers,cache:'no-store'})}
+async function load(){
+ try{const r=await fetch('/m/data',{cache:'no-store'});if(r.status===401){$('sign').hidden=false;$('view').hidden=true;return}if(!r.ok)throw Error();show(await r.json())}
+ catch{$('err').textContent='暂时无法更新，请稍后刷新。'}
+}
+async function enter(code){$('pass').value='';try{const r=await send('login',code);if(!r.ok)throw Error();await load()}catch{$('sign').hidden=false;$('err').textContent='请核对查看码与网络状态。'}}
+$('refresh').onclick=load;$('enter').onclick=()=>enter($('pass').value.trim().toUpperCase());$('pass').onkeydown=e=>{if(e.key==='Enter')$('enter').click()};
+$('quit').onclick=async()=>{await send('logout');location.reload()};
+const key=location.hash.slice(1);if(key)history.replaceState(null,'',location.pathname);
+if(/^[A-Z2-7]{24}$/.test(key))enter(key);else load();
+setInterval(()=>{if(!document.hidden&&!$('view').hidden)load()},60000);
+</script></body></html>

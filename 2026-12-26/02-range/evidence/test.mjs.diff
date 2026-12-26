@@ -1,0 +1,21 @@
+--- original/test.mjs
++++ updated/test.mjs
+@@ -15,2 +15,3 @@
+ }
++assert.equal(LEVERAGE,100);
+ let d=create(t0+M);
+@@ -20,3 +21,3 @@
+ assert.equal(d.entries,2);assert.equal(d.ledger[0].eqBefore,100);assert(d.ledger[1].eqBefore<100);
+-for(const r of d.ledger){assert(r.margin<=r.eqBefore*.05);assert(r.margin>4.8&&r.notional<=150&&r.notional>145)}
++for(const r of d.ledger){assert(r.margin<=r.eqBefore*.05);assert(r.margin>4.8&&r.notional<=500&&r.notional>480&&Math.abs(r.notional-r.margin*100)<1e-6)}
+ step(d,a+M,px(),{[BTC]:1,[ETH]:-1});assert.equal(d.entries,2);
+@@ -24,3 +25,3 @@
+ settle(d,{s:BTC,t:a+M,rate:.0001,price:50000});assert(d.funding<0&&d.funding===fee);check(d);
+-step(d,a+2*M,px(50900,1500));assert(d.positions[BTC]?.protected);assert.equal(d.closed,0);
++step(d,a+2*M,px(50500,1500));assert(d.positions[BTC]?.protected);assert.equal(d.closed,0);
+ step(d,a+3*M,px(51750,1520));assert.equal(d.closed,2);assert.equal(d.wins,1);
+@@ -30,2 +31,4 @@
+ assert.equal(d.finished-d.start,LIFE);
++const limit=create(t0);
++step(limit,a,px(),{[ETH]:1},{rules:each(s=>({...spec[s],maxLever:99}))});assert.equal(limit.entries,0);
+ const q=create(t0);

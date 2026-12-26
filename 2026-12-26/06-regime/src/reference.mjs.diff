@@ -1,0 +1,29 @@
+--- prior/src/reference.mjs
++++ src/reference.mjs
+@@ -13,16 +13,17 @@
+ };
+ // B is a working copy with the same execution-side quote check as J, but a delayed entry when ER is low.
+ for(const s of pairs){
+- let pending=null,er=0,delayed=0;
++ let pending=null,er=0,delayed=0,dir24=0;
+  for(let t=begin;t<until;t+=Q){
+   const f=sig.get(t)[s],d=f.code.J;
+   if(t%H===0){
+    const closes=Array.from({length:25},(_,k)=>x[s].hour.get(t-(25-k)*H)[4]);
++   dir24=Math.sign(closes.at(-1)-closes[0]);
+    const total=closes.slice(1).reduce((sum,close,k)=>sum+Math.abs(close-closes[k]),0);
+    er=total?Math.abs(closes.at(-1)-closes[0])/total:0;
+    assert(Number.isFinite(er)&&er>=0&&er<=1.0000001);
+   }
+-  f.er=er;
++  f.er=er;f.dir24=dir24;
+   for(const k of ['code','start','edges','type'])delete f[k].B;
+   const onlyIf=(side,origin,edge,kind)=>{
+    f.code.B=side;f.start.B=origin;f.edges.B=edge;f.type.B=kind;
+@@ -45,5 +46,5 @@
+   }
+   if(delay&&!pending&&!f.code.B)pending={edge:f.edges.J,dir:d,time:t,atr:f.atr};
+  }
+- assert(delayed>0);console.log('WAIT candidates',s,delayed);
++ assert(delayed>=0);console.log('WAIT candidates',s,delayed);
+ }

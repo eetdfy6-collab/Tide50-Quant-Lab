@@ -1,0 +1,9 @@
+--- sim/source-signals.mjs
++++ wick/source-signals.mjs
+@@ -52,5 +52,5 @@
+  }
+  sig.set(t,row);
+ }
+-if(!process.argv.includes("--new")&&!test&&!process.argv.includes('--reserve')&&!process.argv.includes('--may'))assert.equal(counts.A,346);
++if(!process.argv.includes('--nov')&&!process.argv.includes("--new")&&!test&&!process.argv.includes('--reserve')&&!process.argv.includes('--may'))assert.equal(counts.A,346);
+ console.log('CANDIDATES',JSON.stringify(counts));

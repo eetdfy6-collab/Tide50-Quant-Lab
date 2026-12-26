@@ -1,0 +1,111 @@
+--- base/engine.mjs
++++ sim/engine.mjs
+@@ -1,11 +1,12 @@
+ import assert from 'node:assert/strict';
+ import {pairs,M,H,Q,x,lots,tiers,cn,funds} from './inputs.mjs';
+-import {offersAt} from './archive/frozen/core/candidate.mjs';
+-import {sig as normal, shortFrames} from './variants.mjs';
++import {offersAt} from './offers.mjs';
++import {sig} from './range.mjs';
+ export function simulate(id,lo,hi,lev,feeBp=5,slipBp=6,delay=1,config={}){
+- assert('BJKLP'.includes(id)&&[30,100].includes(lev));
+- const fast='KLP'.includes(id), step=fast?5*M:Q;
+- const sig=fast?shortFrames:normal;
++ assert(['B','T','S','AT','AS','X','Y'].includes(id)&&[30,100].includes(lev));
++ const step=Q,small=['X','Y'].includes(id);
++ const filters=new Map(),setups=new Set();
++ const mark=(i,s,reason)=>{filters.set(s+'/'+i.bar,reason)};
+  const guard=true, invalidate=false;
+ 
+  const fee=feeBp/10000,sl=slipBp/10000,cap=2;
+@@ -43,7 +44,7 @@
+   if(why==='TP'||why==='LOCK')assert(r.net>=p.goal);
+   loses=r.net<0?loses+1:0;streak=Math.max(streak,loses);
+   trades.push({s:p.s,d:p.d,kind:p.kind,setup:p.setup,signal:p.signal,in:p.time,out:t,rawIn:p.raw,rawOut:raw,
+-   target:p.lock||0,entry:p.entry,exit:r.exit,q:p.q,notional:p.N,margin:p.N/lev,before:p.before,edge:p.edge,stop:p.initial,take:p.take,goal:p.goal,fee:p.fee+r.f,
++   expected:p.expected,box:p.box,target:p.lock||0,entry:p.entry,exit:r.exit,q:p.q,notional:p.N,margin:p.N/lev,before:p.before,edge:p.edge,stop:p.initial,take:p.take,goal:p.goal,fee:p.fee+r.f,
+    slip:r.slippage,funding:p.fund,gross:r.rawPnl,net:r.net,why,er:p.er,rate:p.rate,rv:p.rv,other:p.other,deep:p.deep,best:p.best});
+  }
+  function fund(t){
+@@ -58,7 +59,7 @@
+   if(t%step===0){
+    bar=t;ind=sig.get(t);
+    want=pairs.filter(s=>ind[s].code[id]&&ind[s].start[id]>=lo);
+-   due+=want.length;
++   due+=want.length;for(const s of want)if(ind[s].type[id]==='range')setups.add(s+'/'+bar);
+    if(t>lo&&(t+8*H)%(24*H)===0){const v=balance(t-M,4)[0];dayEq[cn(t-M).slice(0,10)]=v-prev;prev=v}
+   }
+   const allow=t-bar>=delay*M&&t-bar<5*M;
+@@ -69,7 +70,7 @@
+    if(!test(t,'open'))break;
+    for(const p of pos.values()){
+     const m=x[p.s].m.get(t)[1],raw=x[p.s].tick.get(t)[1],i=ind[p.s],d=p.d;
+-    if(base&&!p.protected){
++    if(!p.range&&base&&!p.protected){
+      const trigger=d>0?m:(i.qbar??bar)>p.time?(i.qclose??i.close):null;
+      if(trigger!=null&&d*(trigger/p.entry-1)>=p.dist){
+       p.stop=(d>0?Math.ceil:Math.floor)(p.entry*(1+d*.0025)/p.tick)*p.tick;
+@@ -87,7 +88,8 @@
+     else if(p.lock&&n<=p.lock)close(p,raw,t,n>=p.goal?'LOCK':'UNDER');
+     else if(!p.lock&&d*(m-p.take)>=0&&n>=p.goal)close(p,raw,t,'TP');
+     else if(invalidate&&p.backs>=2&&t===bar&&n<=0){close(p,raw,t,'FAIL');invalidated++}
+-    else if(base&&(i.qbar??bar)>p.time&&d*i.trend<0)close(p,raw,t,'TURN');
++    else if(p.range&&bar===t&&bar>p.time&&d*(i.close-p.edge)<0)close(p,raw,t,'OUT');
++    else if(!p.range&&base&&(i.qbar??bar)>p.time&&d*i.trend<0)close(p,raw,t,'TURN');
+     else if(t-p.time>=12*H)close(p,raw,t,'TIME');
+    }
+    if(!test(t,'after-exit'))break;
+@@ -102,9 +104,14 @@
+     guards.add(s+i.bar);continue;
+    }
+    if(kind==='continue'&&(d*(px-edge)<=0||d*(px-i.originPrice)>.50*i.anchorATR)){guards.add(s+i.bar);continue}
++   const range=kind==='range';
++   if(range){
++    mark(i,s,'price');
++    if(d*(px-edge)<=0||d*(px-i.box.mid)>=0)continue;
++   }
+    if(Math.abs(px/i.close-1)>.005)continue;
+    const entry=raw*(1+d*sl),[eq,,gross]=balance(t,1);
+-   const dist=Math.min(.02,Math.max(.008,2*i.atr/sig.get(i.bar)[s].close));
++   let dist=Math.min(.02,Math.max(.008,2*i.atr/sig.get(i.bar)[s].close));
+    let budget=.05*eq*lev;
+    if(risk>0){
+     const occupied=[...pos.values()].filter(z=>z.d===d).reduce((n,z)=>n+z.N*(z.dist+.0022),0);
+@@ -115,10 +122,24 @@
+    if(Math.abs(q)<r.min-1e-12||Math.abs(q)>r.max||eq-gross/lev<N/lev+N*fee+Math.max(0,q*(entry-px))){
+     denied.add(s+bar);firstDenied??=cn(t);continue;
+    }
+-   const stop=(d>0?Math.ceil:Math.floor)(entry*(1-d*dist)/r.tick)*r.tick;
+-   const take=(d>0?Math.floor:Math.ceil)(entry*(1+2*d*dist)/r.tick)*r.tick;
++   let stop=(d>0?Math.ceil:Math.floor)(entry*(1-d*dist)/r.tick)*r.tick;
++   let take=(d>0?Math.floor:Math.ceil)(entry*(1+2*d*dist)/r.tick)*r.tick;
++   const goal=range&&small?0:Math.max(4,.8*N/lev);
++   let expected=0;
++   if(range){
++    stop=(d>0?Math.floor:Math.ceil)((edge-d*.25*i.atr)/r.tick)*r.tick;
++    take=(d>0?Math.ceil:Math.floor)((d>0?i.box.high:i.box.low)/r.tick)*r.tick;
++    dist=d*(entry-stop)/entry;
++    if(dist<=0||dist>.02){mark(i,s,'stop');continue}
++    if(d*(take-entry)+1e-10<2*dist*entry){mark(i,s,'room');continue}
++    const exit=take*(1-d*sl);
++    expected=q*(exit-entry)-(N+Math.abs(q)*exit)*fee;
++    if(expected<=0){mark(i,s,'friction');continue}
++    if(expected<goal){mark(i,s,'goal');continue}
++    mark(i,s,'opened');
++   }
+    assert(N<=budget+1e-6&&N>0&&d*(entry-stop)>0&&d*(take-entry)>0);
+-   const p={s,d,q,N,backs:0,edge,before:eq,time:t,entry,raw,stop,initial:stop,take,dist,fee:N*fee,fund:0,goal:Math.max(4,.8*N/lev),
++   const p={s,d,q,N,backs:0,edge,before:eq,time:t,entry,raw,stop,initial:stop,take,dist,fee:N*fee,fund:0,goal,range,expected,box:range?i.box:null,
+     tick:r.tick,setup:i.start[id],signal:i.bar,kind:i.type[id],er:i.er,rate:i.rate,rv:i.v,other:pos.size,deep:0,best:0};
+    if(pos.size&&[...pos.values()].some(v=>v.d===p.d))collisions++;
+    pos.set(s,p);cash-=p.fee;used[s]=i.bar;
+@@ -157,5 +178,8 @@
+   net:breach?null:net,avg:!breach&&n?net/n:null,reb65:breach?null:net+fees*.65,dd:dd*100,low,minHead,maxGross,streak,due,collisions,
+   bestDayRemoved:breach?null:net-Math.max(0,...Object.values(dayEq)),blocked:blocked.size,denied:denied.size,held:100*held*M/(hi-lo),both,parallel,
+   tps:targets.length,minTake:targets.length?Math.min(...targets.map(t=>t.net)):null,pf:neg<0?posGain/-neg:null};
+- return {stat,trades,dayEq};
++ const counts={};
++ for(const key of setups){const reason=filters.get(key)||'busy';counts[reason]=(counts[reason]||0)+1}
++ assert((counts.opened||0)===trades.filter(z=>z.kind==='range').length||breach);
++ return {stat,trades,dayEq,counts};
+ }

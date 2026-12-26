@@ -1,0 +1,24 @@
+--- inputs.mjs
++++ step2/inputs.mjs
+@@ -2,16 +2,16 @@
+ import path from 'node:path';
+ import {fileURLToPath} from 'node:url';
+ import assert from 'node:assert/strict';
+-export const home=path.dirname(fileURLToPath(import.meta.url));
++export const home=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+ process.env.TIDE_BARS=path.join(home,'archive/frozen/core/inputs/wave100');
+ process.env.TIDE_CODE=path.join(home,'archive/frozen/core/inputs/code');
+-export const {M,H,DAY,from,Q,to,cn,pairs,map,x,funds,date,aggregate,collect,FIVE,lots,tiers,bars}=await import('./archive/frozen/core/data.mjs');
+-export const reserve=process.argv.includes('--reserve');
++export const {M,H,DAY,from,Q,to,cn,pairs,map,x,funds,date,aggregate,collect,FIVE,lots,tiers,bars}=await import('../archive/frozen/core/data.mjs');
++export const may=process.argv.includes('--may'),reserve=may||process.argv.includes('--reserve');
+ export const march=process.argv.includes('--march'),test=process.argv.includes('--april')||march;
+-export const begin=reserve?date('01-01'):march?date('03-01'):test?date('04-01'):date('06-01'),until=reserve?date('03-01'):march?date('04-01'):test?date('05-01'):to;
++export const begin=may?date('05-01'):reserve?date('01-01'):march?date('03-01'):test?date('04-01'):date('06-01'),until=may?date('06-01'):reserve?date('03-01'):march?date('04-01'):test?date('05-01'):to;
+ assert(!process.argv.includes('--june'));
+ for(const s of pairs){
+- const b=x[s],file=path.join(home,reserve?'hold':march?'archive/frozen/march':test?'archive/frozen/april':'archive/frozen/core/holdout',s.slice(0,3)+'.json');
++ const b=x[s],file=path.join(home,may?'may':reserve?'hold':march?'archive/frozen/march':test?'archive/frozen/april':'archive/frozen/core/holdout',s.slice(0,3)+'.json');
+  const z=JSON.parse(fs.readFileSync(file,'utf8'));
+  const end=reserve||test?until:from;
+  assert(z.end===end&&z.start===begin-8*H&&z.m.length===(end-z.start)/M&&z.deals.length===z.m.length&&z.warm.length===100);

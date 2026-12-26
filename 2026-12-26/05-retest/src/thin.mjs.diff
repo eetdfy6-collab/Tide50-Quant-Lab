@@ -1,0 +1,10 @@
+--- src/engine.mjs
++++ src/thin.mjs
+@@ -200,6 +200,7 @@
+    attempt.maxPen=Math.max(attempt.maxPen,through/entry*10000);
+    const hurdle=config.rule==='touch'?0:config.rule==='strict'?Math.max(r.tick,.0005*entry):r.tick;
+    if(print[5]<=0||through+1e-8<hurdle)continue;
++   if(config.accept&&!config.accept(s,d,p.signal))continue;
+    attempt.fill=t;p.other=pos.size;
+    if(p.range)mark(i,s,'opened');
+    commit(p);

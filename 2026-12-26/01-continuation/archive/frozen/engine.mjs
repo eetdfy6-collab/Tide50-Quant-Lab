@@ -1,0 +1,149 @@
+import assert from 'node:assert/strict';
+import {pairs,M,H,Q,x,lots,tiers,cn,funds} from './inputs.mjs';
+import {offersAt} from './core/candidate.mjs';
+import {sig} from './signals.mjs';
+export function simulate(id,lo,hi,lev,feeBp=5,slipBp=6,delay=1){
+ assert('ABCDEFGHIJ'.includes(id)&&[30,100].includes(lev));
+ const guard='BDEHJ'.includes(id), invalidate='CDE'.includes(id);
+
+ const fee=feeBp/10000,sl=slipBp/10000,cap=2;
+ const base=true;let guards=new Set(), invalidated=0;
+ let cash=100,peak=100,low=100,dd=0,breach=null,firstDenied=null,held=0,both=0,parallel=0,maxGross=0;
+ let minHead=100,loses=0,streak=0,skipSize=0,skipCap=0,due=0,collisions=0;
+ const queue=new Map(),pos=new Map(),trades=[],used={},seen={},dayEq={},denied=new Set(),blocked=new Set();
+ const calc=(p,raw)=>{
+  const out=raw*(1-p.d*sl),f=Math.abs(p.q)*out*fee,rawPnl=p.q*(raw-p.raw);
+  const gross=p.q*(out-p.entry),net=gross-p.fee-f+p.fund;
+  return {net,rawPnl,gross,exit:out,f,slippage:rawPnl-gross};
+ };
+ const balance=(t,which,wick=false)=>{
+  let eq=cash,req=0,notional=0;
+  for(const p of pos.values()){
+   const a=x[p.s].m.get(t);
+   const px=wick?(p.d>0?Math.max(p.stop,a[3]):Math.min(p.stop,a[2])):a[which];
+   const n=Math.abs(p.q)*px;
+   eq+=p.q*(px-p.entry);notional+=n;req+=n*(+tiers[p.s].mmr+fee);
+  }
+  return [eq,req,notional];
+ };
+ function test(t,stage,key=1,wick=false){
+  const [eq,req,n]=balance(t,key,wick);
+  if(!wick){peak=Math.max(peak,eq);low=Math.min(low,eq);dd=Math.max(dd,1-eq/peak);maxGross=Math.max(maxGross,n)}
+  if(pos.size)minHead=Math.min(minHead,eq-req);
+  if(eq<=req){breach={at:cn(t),stage,eq,req,positions:[...pos.keys()]};return false}
+  return true;
+ }
+ function close(p,raw,t,why){
+  const r=calc(p,raw);
+  assert.equal(pos.get(p.s),p);pos.delete(p.s);
+  cash+=r.gross-r.f;
+  if(why==='TP')assert(r.net>=p.goal);
+  loses=r.net<0?loses+1:0;streak=Math.max(streak,loses);
+  trades.push({s:p.s,d:p.d,kind:p.kind,setup:p.setup,signal:p.signal,in:p.time,out:t,rawIn:p.raw,rawOut:raw,
+   entry:p.entry,exit:r.exit,q:p.q,notional:p.N,margin:p.N/lev,before:p.before,edge:p.edge,stop:p.initial,take:p.take,goal:p.goal,fee:p.fee+r.f,
+   slip:r.slippage,funding:p.fund,gross:r.rawPnl,net:r.net,why,er:p.er,rate:p.rate,rv:p.rv,other:p.other,deep:p.deep,best:p.best});
+ }
+ function fund(t){
+  if(!pos.size||!funds.has(t))return;
+  for(const {s,rate,price} of funds.get(t)){
+   const p=pos.get(s);if(!p||p.time>=t)continue;
+   const f=-p.q*price*rate;p.fund+=f;cash+=f;
+  }
+ }
+ let ind,bar,want,prev=100;
+ for(let t=lo;t<hi;t+=M){
+  if(t%Q===0){
+   bar=t;ind=sig.get(t);
+   want=pairs.filter(s=>ind[s].code[id]&&ind[s].start[id]>=lo);
+   due+=want.length;
+   if(t>lo&&(t+8*H)%(24*H)===0){const v=balance(t-M,4)[0];dayEq[cn(t-M).slice(0,10)]=v-prev;prev=v}
+  }
+  const allow=t-bar>=delay*M&&t-bar<5*M;
+  if(!pos.size&&!want.length&&!queue.size){t=bar+Q-M;continue}
+  if(!pos.size&&!allow&&!queue.size){if(t-bar>=5*M)t=bar+Q-M;continue}
+  fund(t);
+  if(pos.size){
+   if(!test(t,'open'))break;
+   for(const p of pos.values()){
+    const m=x[p.s].m.get(t)[1],raw=x[p.s].tick.get(t)[1],i=ind[p.s],d=p.d;
+    if(base&&!p.protected){
+     const trigger=(d>0||id==='F')?m:bar>p.time?i.close:null;
+     if(trigger!=null&&d*(trigger/p.entry-1)>=p.dist){
+      p.stop=(d>0?Math.ceil:Math.floor)(p.entry*(1+d*.0025)/p.tick)*p.tick;
+      p.protected=true;
+     }
+    }
+    const n=calc(p,raw).net;p.best=Math.max(p.best,n);p.deep=Math.min(p.deep,n);
+    // Only newly closed quarter-hours whose entire duration follows the fill.
+    if(invalidate&&p.kind!=='wait'&&p.kind!=='pullback'&&t===bar&&bar-Q>=p.time){
+     p.backs=d*(i.close-p.edge)<0?p.backs+1:0;
+    }
+    if(d*(m-p.stop)<=0)close(p,raw,t,p.protected?'MOVE':'SL');
+    else if(d*(m-p.take)>=0&&n>=p.goal)close(p,raw,t,'TP');
+    else if(invalidate&&p.backs>=2&&t===bar&&n<=0){close(p,raw,t,'FAIL');invalidated++}
+    else if(base&&bar>p.time&&d*i.trend<0)close(p,raw,t,'TURN');
+    else if(t-p.time>=12*H)close(p,raw,t,'TIME');
+   }
+   if(!test(t,'after-exit'))break;
+  }
+  const offers=offersAt({t,queue,marks:x,indicators:ind,held:pos,used,candidates:allow?want:[],delay,mode:id});
+  for(const s of pairs){
+   if(!offers.has(s)||pos.has(s))continue;
+   if(pos.size>=cap){blocked.add(s+bar);continue}
+   const i=offers.get(s),d=i.code[id],r=lots[s],px=x[s].m.get(t)[1],raw=x[s].tick.get(t)[1];
+   const kind=i.type[id],edge=i.edges[id];
+   if(guard&&(kind==='breakout'||kind==='fast')&&(d*(px-edge)<=0||d*(px-i.close)>.5*i.atr)){
+    guards.add(s+i.bar);continue;
+   }
+   if(Math.abs(px/i.close-1)>.005)continue;
+   const entry=raw*(1+d*sl),[eq,,gross]=balance(t,1);
+   const dist=Math.min(.02,Math.max(.008,2*i.atr/sig.get(i.bar)[s].close));
+   const budget=.05*eq*lev;
+   const q=d*Math.floor(budget/(entry*r.step)+1e-10)*r.step,N=Math.abs(q)*entry;
+   if(Math.abs(q)<r.min-1e-12||Math.abs(q)>r.max||eq-gross/lev<N/lev+N*fee+Math.max(0,q*(entry-px))){
+    denied.add(s+bar);firstDenied??=cn(t);continue;
+   }
+   const stop=(d>0?Math.ceil:Math.floor)(entry*(1-d*dist)/r.tick)*r.tick;
+   const take=(d>0?Math.floor:Math.ceil)(entry*(1+2*d*dist)/r.tick)*r.tick;
+   assert(N<=budget+1e-6&&N>0&&d*(entry-stop)>0&&d*(take-entry)>0);
+   const p={s,d,q,N,backs:0,edge,before:eq,time:t,entry,raw,stop,initial:stop,take,dist,fee:N*fee,fund:0,goal:Math.max(4,.8*N/lev),
+    tick:r.tick,setup:i.start[id],signal:i.bar,kind:i.type[id],er:i.er,rate:i.rate,rv:i.v,other:pos.size,deep:0,best:0};
+   if(pos.size&&[...pos.values()].some(v=>v.d===p.d))collisions++;
+   pos.set(s,p);cash-=p.fee;used[s]=i.bar;
+  }
+  if(pos.size){
+   if(!test(t,'post-fill')||!test(t,'simultaneous-stress',1,true))break;
+   held++;if(pos.size===2){both++;if(pos.get(pairs[0]).d===pos.get(pairs[1]).d)parallel++}
+   for(const p of pos.values()){
+    const a=x[p.s].m.get(t),z=x[p.s].tick.get(t),d=p.d;
+    if(d*(a[d>0?3:2]-p.stop)<=0){
+     const approx=p.stop*z[1]/a[1];
+     close(p,approx,t+M-1,p.protected?'MOVE':'SL');
+    }
+   }
+   if(!test(t,'close',4))break;
+  }
+ }
+ if(!breach){
+  fund(hi);
+  if(test(hi-M,'boundary',4)){
+   for(const p of pos.values())close(p,x[p.s].tick.get(hi-M)[4],hi,'END');
+   test(hi-M,'end',4);
+  }
+ }
+ const sum=key=>trades.reduce((v,z)=>v+z[key],0);
+ const net=sum('net'),fees=sum('fee'),funding=sum('funding'),slip=sum('slip');
+ assert(Math.abs(sum('gross')-fees-slip+funding-net)<1e-6);
+ if(!breach){
+  assert(Math.abs(cash-100-net)<1e-6);
+  dayEq[cn(hi-M).slice(0,10)]=cash-prev;
+  assert(Math.abs(Object.values(dayEq).reduce((a,b)=>a+b,0)-net)<1e-6);
+ }
+ const n=trades.length,w=trades.filter(p=>p.net>0).length,targets=trades.filter(p=>p.why==='TP');
+ const posGain=trades.reduce((a,p)=>a+Math.max(p.net,0),0),neg=net-posGain;
+ const stat={id,lev,feeBp,slipBp,delay,guards:guards.size,invalidated,lo:cn(lo),hi:cn(hi),breach,firstDenied,n,w,wr:n?w/n*100:null,raw:sum('gross'),fees,funding,slip,
+  net:breach?null:net,avg:!breach&&n?net/n:null,reb65:breach?null:net+fees*.65,dd:dd*100,low,minHead,maxGross,streak,due,collisions,
+  bestDayRemoved:breach?null:net-Math.max(0,...Object.values(dayEq)),blocked:blocked.size,denied:denied.size,held:100*held*M/(hi-lo),both,parallel,
+  tps:targets.length,minTake:targets.length?Math.min(...targets.map(t=>t.net)):null,pf:neg<0?posGain/-neg:null};
+ return {stat,trades,dayEq};
+}

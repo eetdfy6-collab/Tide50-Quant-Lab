@@ -1,0 +1,47 @@
+--- measure.mjs
++++ invalid.mjs
+@@ -2,8 +2,8 @@
+ import assert from 'node:assert/strict';
+ import {pricePlan,resolveSignal} from './reference/market.mjs';
+ import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from './lab/src/inputs.mjs';
+-import * as standard from './reference/engine.mjs';
+-import * as stress from './A2/engine.mjs';
++import * as standard from './reference/invalid.mjs';
++import * as stress from './A2/invalid.mjs';
+ const map=f=>Object.fromEntries(pairs.map(s=>[s,f(s)]));
+ const rules=map(s=>({...lots[s],minqty:lots[s].min,maxqty:lots[s].max,maxLever:+tiers[s].maxLever}));
+ const dt=s=>Date.parse(s+'T00:00:00+08:00'),day=24*H;
+@@ -110,7 +110,7 @@
+ }
+ output(label+'-features',features);output(label+'-labels',outcomes);
+ console.log('PASS frozen',label,features.length,'candidates',full.length,'periods');
+-const names=['A','R','H','V','D','J','C','U','M'];
++const names=['Z'];
+ const runs=names.flatMap(n=>[n,n+'2']);
+ let nmatch=0,matches=0;
+ function trial(g,lo,hi){
+@@ -131,7 +131,7 @@
+    }
+    const sel=maybe?map(s=>{
+     const i=inds[s];
+-    if(i.type.B!=='retest'||byKey.get(key(s,lastQ)).accept[n[0]])return i;
++    if(true)return i;
+     return {...i,code:{}};
+    }):inds;
+    e.tick(d,{t,quotes,candles,inds:sel,rules,rates});
+@@ -149,7 +149,7 @@
+    const o=d.ledger.find(a=>a.net===null&&a.n===z.n);
+    assert(o.t>=o.signal+M&&o.margin<=.05*o.eqBefore+1e-7);
+    const k=key(o.s,o.signal);
+-   if(o.reason==='retest')assert(byKey.get(k).accept[n[0]]&&byKey.get(k).originMs===o.setup);
++   if(o.reason==='retest')assert(byKey.get(k).originMs===o.setup);
+    if(z.reason==='主动止盈')assert(z.net>=o.goal-1e-7);
+    const entryRaw=x[o.s].tick.get(o.t)[1],exitRaw=z.t===hi?x[o.s].tick.get(hi-M)[4]:x[o.s].tick.get(z.t)[1];
+    const gross=o.q*(exitRaw-entryRaw),slip=gross-o.q*(z.fill-o.fill);
+@@ -167,5 +167,5 @@
+  }
+ }
+ for(const batch of full)trial(...batch);
+-output(label+'-orders',trades);output(label+'-accounts',results);
++output(label+'-early-orders',trades);output(label+'-early-accounts',results);
+ console.log('PASS replay',label,results.length,'accounts',trades.length,'trades',nmatch,'prior runs',matches,'matched orders');

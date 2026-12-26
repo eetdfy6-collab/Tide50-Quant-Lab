@@ -1,0 +1,26 @@
+--- outside/pull.py
++++ fresh/pull.py
+@@ -10,11 +10,11 @@
+ RAW.mkdir(exist_ok=True)
+ import email.utils as eu, archives
+ DAY=86400000; M=60000
+-BEGIN=int(datetime.fromisoformat("2024-10-01T00:00:00+08:00").timestamp()*1000)
+-END=int(datetime.fromisoformat("2024-12-01T00:00:00+08:00").timestamp()*1000)
++BEGIN=int(datetime.fromisoformat("2024-09-01T00:00:00+08:00").timestamp()*1000)
++END=int(datetime.fromisoformat("2024-10-01T00:00:00+08:00").timestamp()*1000)
+ START=BEGIN-8*60*M
+ PART=False
+-if PART:END=BEGIN+31*DAY
++if PART:END=BEGIN+30*DAY
+ S=("BTC","ETH")
+ paths={"m":"market/history-mark-price-candles","w":"market/history-mark-price-candles","d":"market/history-candles","v":"market/history-candles"}
+ lock=threading.Lock()
+@@ -82,7 +82,7 @@
+ def jobs():
+  for s in S:
+   yield(s,"w",BEGIN,100)
+- for low,high in [(START,BEGIN+31*DAY),(BEGIN+31*DAY,END)]:
++ for low,high in [(START,BEGIN+30*DAY),(BEGIN+30*DAY,END)]:
+   ordered=[]
+   for k,n in [("v",300),("d",300),("m",100)]:
+    step=5*M if k=="v" else M

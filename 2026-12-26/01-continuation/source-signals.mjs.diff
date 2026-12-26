@@ -1,0 +1,16 @@
+--- archive/frozen/signals.mjs
++++ source-signals.mjs
+@@ -1,5 +1,5 @@
+ import assert from 'node:assert/strict';
+-import {derive} from './core/candidate.mjs';
++import {derive} from './archive/frozen/core/candidate.mjs';
+ import {x,bars,H,Q,FIVE,pairs,begin,until,cn,test} from './inputs.mjs';
+ const ema=rows=>{const a=[rows[0][4]];for(const p of rows.slice(1))a.push(a.at(-1)+2/21*(p[4]-a.at(-1)));return a;};
+ export const variants=process.argv.includes('--stage2')?[...'HIJ']:[...'ABCDEFG'];
+@@ -52,5 +52,5 @@
+  }
+  sig.set(t,row);
+ }
+-if(!test)assert.equal(counts.A,346);
++if(!test&&!process.argv.includes('--reserve'))assert.equal(counts.A,346);
+ console.log('CANDIDATES',JSON.stringify(counts));

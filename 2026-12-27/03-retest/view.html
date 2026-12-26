@@ -1,0 +1,116 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>回踩之后，价格站住了吗？</title>
+<style>
+:root{--ink:#192e41;--sub:#506476;--green:#067762;--red:#b1382b;--blue:#254c8e;--line:#d7e0e4}*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:var(--ink);font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1130px;margin:auto;padding:20px}section,header{padding:22px 25px;margin-bottom:16px;border-radius:15px;background:#fff;border:1px solid var(--line)}header{background:#112c42;color:#fff;border:none;padding:27px 30px}header p{max-width:840px;color:#dce6ef}h1{margin:7px 0 10px;line-height:1.4;font-size:clamp(25px,4vw,36px)}h2{font-size:21px;line-height:1.4;margin:0 0 12px}h3{font-size:16px;margin:14px 0 5px}p{margin:9px 0}header small{color:#9ce5d2;letter-spacing:.12em}.sub,small{font-size:13px;color:var(--sub)}.bar{display:flex;height:16px;border-radius:5px;overflow:hidden;margin:14px 0 8px}.bar span{display:block}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.box{border-radius:10px;background:#f3f7f8;padding:14px 16px}.box b{display:block;font-size:24px;margin:4px 0}.mini{font-size:13px}.bad{color:var(--red)}.good{color:var(--green)}.notice{background:#fff6df;border-left:4px solid #c6891e;padding:12px 16px;margin:12px 0}.scroll{overflow-x:auto;width:100%;margin:14px 0}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-size:14px}td,th{padding:8px 10px;border-bottom:1px solid var(--line)}th{color:var(--sub);font-size:13px;background:#f2f6f7}td:first-child,th:first-child{text-align:left}td:first-child{font-weight:600}button,select{max-width:100%;font:inherit;line-height:1.4;cursor:pointer;padding:9px 12px;border-radius:8px;border:1px solid #b2c4cd;background:white;color:var(--ink);min-width:0}button:hover,select:focus{background:#e6f4f3}button.active{background:#08695e;color:white;border-color:#08695e}button:disabled{opacity:.45}label{display:grid;color:var(--sub);font-size:13px;gap:3px;min-width:0}label select{font-size:15px}.line{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}.line label{flex:1;min-width:min(155px,100%)}.space{justify-content:space-between}.block{display:block}#picture{margin:14px 0 8px;border:1px solid var(--line);border-radius:10px}svg{display:block;width:100%}.chosen{background:#dbf2ed}#models tbody tr{cursor:pointer}#models tbody tr:hover{background:#edf8f8}.tag{font-size:12px;background:#deeee9;color:#04665b;display:inline-block;padding:2px 7px;border-radius:5px}a{color:var(--blue)}summary{font-weight:650;cursor:pointer}footer{padding:8px 0 30px;color:var(--sub)}.line #entryLabel{flex:2}#caseNote{padding:11px 14px;background:#f2f6f8;border-radius:8px}#picture text{font-family:system-ui,sans-serif}#result{min-height:58px}#summary .box{font-size:14px}.headlink{color:#9ce5d2}.linkbar{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin-top:16px}
+@media(max-width:760px){main{padding:10px}header,section{padding:15px}.grid{grid-template-columns:1fr;gap:8px}h2{font-size:19px}.line label{flex:1 1 100%}#entryLabel{flex:1 1 100%!important}.box b{font-size:21px}td,th{padding:7px 8px}.box{padding:10px 13px}button{padding:8px 10px;font-size:14px}#chartTitle{font-size:14px}#choice{width:100%}}
+</style></head><body><main>
+<header><small>潮汐研究室　 /　 BTC + ETH　 /　 2026.12.27</small>
+<h1>回踩之后，价格站住了吗？</h1><p>210 笔原版回踩中，109 笔先失守。等下一根线再次突破，确实能筛掉大部分先失守的机会，但成交时已经错过部分涨跌幅。两段主要历史里，按新时点成交的 42 笔合计仍亏 8.20 U。暂时不切换。</p>
+<div class="linkbar"><a class="headlink" href="#cases">逐笔看图</a><a class="headlink" href="#compare">对照回测</a><a class="headlink" href="#test">换期与成本</a><a class="headlink" href="#details">研究方法</a></div></header>
+<section>
+<h2>先把价格走势和赚钱分开</h2><p>突破时记下原突破位和当时的平均真实波幅（ATR）。回踩确认后，观察接下来 4 根完整 15 分钟标记价收盘线。以做多为例，先收回突破位或以下算失守，先从确认收盘价再涨 1 个原始 ATR 算延续。做空反过来。</p>
+<div class="bar" aria-label="109 笔先失守，58 笔先延续，42 笔未决，1 笔资料不足"><span style="width:51.9048%;background:#c85647"></span><span style="width:27.619%;background:#0a8b74"></span><span style="width:20%;background:#8faab9"></span><span style="flex:1;background:#c9d4d9"></span></div>
+<div class="grid">
+<div class="box"><small>先失守 · 109 笔</small><b class="bad">−406.41 U</b>22 笔最终净赚，87 笔净亏。62 笔在第一根线收盘就已失守。</div>
+<div class="box"><small>先延续 · 58 笔</small><b class="good">+43.25 U</b>34 笔最终净赚。即使方向一度走对，仍有 24 笔最后亏钱。</div>
+<div class="box"><small>一小时未决 · 42 笔</small><b>−6.46 U</b>21 笔最终净赚。另有 1 笔观察不足，净亏 0.21 U，单独标记。</div></div>
+<p class="sub">以上为 46 个独立 100 U 账户中回踩交易的净额汇总，并非某一个账户的损失。使用事后价格做诊断，开仓时看不到这些标签。210 笔中有 8 组两币同刻信号，不能假设每笔相互独立。</p>
+</section>
+<section id="cases"><h2>用原始 K 线逐笔核对 <span class="tag">210 笔</span></h2>
+<p>蓝色虚线表示突破时固定的边界。金色竖线是这一笔回踩确认的收盘时刻。可先隐藏后来的价格，再揭开核对。图中每根线为 15 分钟，时间标在收盘位置。</p>
+<div class="line"><label>按币种与方向<select id="coin"><option value="all">全部方向</option><option value="BTC1">BTC 多</option><option value="ETH1">ETH 多</option><option value="ETH-1">ETH 空</option></select></label>
+<label>复盘分组<select id="resultType"><option value="all">全部结果</option><option value="follow">先延续</option><option value="lost">先失守</option><option value="open">未决</option><option value="missing">观察不足</option><option value="pass">等待再突破后合格</option><option value="trap">先延续但净亏</option><option value="recover">先失守但净赚</option></select></label>
+<label id="entryLabel">按回踩确认时间选择<select id="choice"></select></label></div>
+<div class="line space" style="margin-top:12px"><div><button id="previous">上一笔</button> <button id="next">下一笔</button></div><button id="toggle" class="active">隐藏后续走势</button></div>
+<h3 id="chartTitle"></h3><div id="picture"></div><p id="caseNote"></p><div id="result"></div><p class="sub">K 线来自标记价格，入场和退出按模拟成交价计算。图中最多显示到回踩后 135 分钟，最后平仓可能发生在图外。等待后的成交有单独时间和盈亏。分组筛选本身会透露结果，盲看请选择全部结果。</p>
+</section>
+<section id="compare">
+<h2>哪种识别方式更有用？</h2>
+<div class="line"><label>回放区间<select id="group"></select></label><label>交易成本<select id="cost"><option value="">标准成本</option><option value="2">手续费和滑点均翻倍</option></select></label><label>查看规则<select id="model"></select></label></div>
+<p class="sub">点选表格切换规则。左半部分只列回踩，右半部分统计同一个模拟户的全部交易。每个 15 天周期重新投入 100 U，所有金额以 U 计。</p>
+<div id="models" class="scroll"></div><div id="summary" class="grid"></div>
+<p id="description"></p>
+<h3>从实际决定开仓的时刻重新看一小时</h3>
+<div id="post"></div>
+<p class="sub">额外等待的规则，从新信号确认后重新计时。第二种对称口径把顺势和逆势门槛都设为 1 个原始 ATR，避免原突破位离现价太近造成不对称。两种口径都不以最终赢亏定义行情。</p>
+<details><summary>查看每个 15 天周期的结果</summary><div class="scroll" id="periods"></div></details>
+</section>
+<section id="test"><h2>最容易误读的信号是“再突破”</h2>
+<p>做多要求下一根完整 15 分钟线收在回踩线最高价之上，做空要求收在最低价之下，同时小时趋势不能反向且没有新信号抢占。成交最早在新线收完后 1 分钟。用原来 210 笔逐笔筛，40 笔通过。</p>
+<div class="grid"><div class="box"><small>按最初时点看这 40 笔</small><b>26 笔先延续</b>17 笔在等待的那根线收完时就已经达到延续标准。</div>
+<div class="box"><small>同 40 笔从确认后重新看</small><b>11 笔再延续</b>另有 12 笔先失守，17 笔未决。等确认期间已走出平均 0.46% 的顺向幅度。</div>
+<div class="box"><small>真实等待成本 · 本地模拟</small><b class="bad">−37.30 U</b>同 40 笔按等待后价格重算的合计净额。另有 2 笔新机会，加入后合计 −8.20 U。</div></div>
+<div class="scroll" id="years"></div>
+<p>2026 年检验段的 16 笔再突破单赚了 53.11 U，去掉盈利最大的 3 笔后亏 12.14 U。与完全跳过回踩相比，平均每期多 2.21 U，按 15 天配对重抽样的 95% 区间约为 −0.80 至 +6.03 U，包含零。</p>
+<div class="notice">新增 2024 年 9 月只产生 3 笔再突破交易。标准成本赚 4.41 U，双倍成本亏 4.18 U。这是之前没用于这项规则的较早历史段，不能替代后续模拟观察。</div>
+<h3>更早止损有没有帮助？</h3><p>探索规则 Z 保留原入场，只在回踩后第一根完整 15 分钟线收回边界内或刚好压线，且再过 1 分钟仍不能净赚时退出。主要样本触发 57 笔，其中 56 笔能与原版匹配。40 笔等名义额结果改善，但误砍 13 笔原本赚钱的单。整个账户平均每期少 0.22 U，最差期末余额降到 52.99 U。</p>
+<div id="early" class="scroll"></div>
+</section>
+<section id="details"><h2>判断边界与数据来源</h2>
+<p>这次只测云端独立模拟户中的低效率突破回踩，排除 BTC 等反弹空单和均线首次回踩。原规则要求突破时过去 24 小时的首尾净变化除以各小时绝对变化之和低于 0.30，随后 1–4 根 15 分钟线中触点进入原始 ATR 的四分之一邻域、收盘仍在边界顺势侧、小时趋势未反向。原规则没有限制刺穿深度。</p>
+<p>主检验 H 额外要求刺穿不超过 0.25 个初始 ATR、收盘回到顺势一侧至少 0.25 个 ATR，且多头收在上三分之一、空头收在下三分之一。2026 年仅 15 笔，合计净亏 45.65 U。匹配月份、币种和方向等量随机挑单，5,000 次中有 73.04% 的等额结果不差于它。其他条件、预测模型及等候版本均属辅助研究。</p>
+<p>原版 210 笔中有 184 笔回踩确认时程序按现有逻辑无须另查成交量。缩量检验取本地历史成交张数，若接入云端需额外数据。普通量价不能证明真实订单流吸收。BTC 与 ETH 同一时刻的风险也并非相互独立。</p>
+<p>2025 年和 2026 年 1–11 月从各年 1 月 1 日起分别切 24 与 22 个整段，尾段舍去。2024 年 9 月有 2 期，10–11 月有 4 期，12 月有 2 期。2026 年 12 月仅前 15 天。历史年份此前已有研究，收益预测只在 2025 年训练。9 月与 10 月有预热数据重叠，新增 9 月的成绩未参与主规则制定。提前退出是在看到各时段结果后补做。</p>
+<p>每笔按权益 5% 作初始保证金预算，100 倍全仓模拟。最多 2 仓，同币不重复。主动止盈价到位且净赚不低于实际保证金 80% 和 4 U 的较高者，其他退出另计。标准单边市价费 0.05%、滑点 0.06%，另计历史资金费。返现按期末假设 65%，不复投。分钟开盘近似执行，假设行情始终可用，未还原队列、真实延迟与强平细节。分钟采样的回撤可能低估盘中风险。</p>
+<p><a href="https://www.okx.com/docs-v5/en/">OKX 公开行情接口</a>　<a href="https://www.okx.com/zh-hans/help/how-to-calculate-the-contract-transaction-fee">合约费用计算</a></p></section><footer>本地模拟研究　·　未变更账户或运行策略　·　所有时间为北京时间</footer></main>
+<script>
+const D=/*DATA*/;
+const $=s=>document.getElementById(s),put=(s,v)=>$(s).innerHTML=v,fmt=(n,p=2)=>n==null?'—':n.toFixed(p),money=n=>n==null?'—':'<span class="'+(n>0?'good':n<0?'bad':'')+'">'+(n>0?'+':'')+fmt(n)+'</span>',pct=n=>n==null?'—':fmt(n)+'%',opts=(s,o)=>put(s,Object.entries(o).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join(''));
+const labels={lost:'先失守',follow:'先延续',open:'未决',missing:'观察不足'},coins=r=>r.s.slice(0,3)+(r.d>0?' 多':' 空'),num=(a,b)=>b?a+'/'+b:'—';
+const table=(h,r)=>'<table><thead><tr>'+h.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+r.map(v=>'<tr>'+v.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const card=(t,v,d)=>'<div class="box"><small>'+t+'</small><b>'+v+'</b><span class="mini">'+d+'</span></div>';
+const all=D.ledger.filter(r=>['dev','check'].includes(r.g)).sort((a,b)=>a.t-b.t);
+let list=[],idx=0,reveal=true;
+function filter(){
+ const coin=$('coin').value,t=$('resultType').value;
+ list=all.filter(r=>(coin==='all'||coin===r.s.slice(0,3)+r.d)&&(t==='all'||r.tag60===t||t==='pass'&&r.Y||t==='trap'&&r.tag60==='follow'&&r.net<0||t==='recover'&&r.tag60==='lost'&&r.net>0));
+ idx=0;opts('choice',Object.fromEntries(list.map((r,i)=>[i,r.signal+'　'+coins(r)])));draw()
+}
+function draw(){
+ for(const id of ['caseNote','result','picture'])put(id,'');
+ $('previous').disabled=idx===0;$('next').disabled=idx+1>=list.length;
+ $('toggle').textContent=reveal?'隐藏后续走势':'揭开后续走势';
+ if(!list.length){put('chartTitle','该筛选下没有交易');return}
+ $('choice').value=idx;
+ const r=list[idx],z=D.paths[r.key],p=z.path.filter(u=>reveal||u[0]<=0);
+ put('chartTitle',(idx+1)+' / '+list.length+'　'+coins(r)+'　'+r.signal+' 确认');
+ const w=Math.max(245,$('picture').clientWidth),h=w<500?240:308,H=h-44,W=w-78,x=t=>8+W*(t+5.5)/15,hi=Math.max(z.edge,...p.map(v=>v[2])),lo=Math.min(z.edge,...p.map(v=>v[3])),y=v=>18+(hi-v)/Math.max(.0001,hi-lo)*H;
+ let a='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="回踩前后十五分钟蜡烛图">';
+ const line=(left,top,right,bottom,stroke,dash='')=>'<line x1="'+left+'" y1="'+top+'" x2="'+right+'" y2="'+bottom+'" stroke="'+stroke+'" stroke-dasharray="'+dash+'" stroke-width="1.2"/>';
+ const text=(u,v,t,c='#51657a',pos='start')=>'<text x="'+u+'" y="'+v+'" fill="'+c+'" font-size="11" text-anchor="'+pos+'">'+t+'</text>';
+ a+='<rect x="'+x(.5)+'" y="5" width="'+(x(9.5)-x(.5))+'" height="'+(H+22)+'" fill="#f1f6f8"/>';
+ for(let i=0;i<=4;i++){let value=lo+(hi-lo)*i/4;a+=line(6,y(value),w-64,y(value),'#dce5e9');if(Math.abs(y(value)-y(z.edge))>15)a+=text(w-60,y(value)+4,fmt(value,2))}
+ a+=line(6,y(z.edge),w-64,y(z.edge),'#2654a1','5 3')+text(w-60,y(z.edge)+4,fmt(z.edge),'#174b9d')+line(x(0),4,x(0),h-19,'#bf760a','3 2');
+ for(const [j,o,high,low,c] of p){
+  const color=c>=o?'#047969':'#be4334',size=Math.max(4,W/24);
+  a+='<g><title>相对时刻 '+j*15+' 分钟 / 开 '+o+' 高 '+high+' 低 '+low+' 收 '+c+'</title>'+line(x(j),y(high),x(j),y(low),color)+'<rect x="'+(x(j)-size/2)+'" y="'+Math.min(y(o),y(c))+'" width="'+size+'" height="'+Math.max(1.3,Math.abs(y(o)-y(c)))+'" fill="'+color+'"/></g>';
+ }
+ for(let j of [-4,0,4,8])a+=text(x(j),h-5,j===0?'确认':(j>0?'+':'')+j*15,'#425c73','middle');
+ if(!reveal)a+=text(x(5),h/2,'后续已隐藏','#627987','middle');
+ put('picture',a+'</svg>');
+ put('caseNote','原突破位 '+fmt(z.edge)+'　·　ATR '+fmt(z.atr)+'　·　回踩收盘 '+fmt(z.close)+'　·　'+(r.u<0?'刺穿 '+fmt(-r.u)+' ATR':'离边界最近 '+fmt(r.u)+' ATR')+'　·　回踩量为突破量的 '+pct(r.v*100)+'　·　守位 '+r.k+'/15 分钟');
+ const later=D.trades.find(a=>a.n==='Y'&&a.k===r.key);
+ put('result',!reveal?'先按已有信息判断，再揭开后续走势。':'<b>'+labels[r.tag60]+(r.minutes60?' · '+r.minutes60+' 分钟':'')+'</b>　原单 '+r.entry+' 按 '+fmt(r.entryPrice)+' 入场，'+r.exit+' '+r.why+'，净额 '+money(r.net)+' U。<br>'+(later?'再突破版 '+later.entry+' 按 '+fmt(later.entryPrice)+' 入场，'+later.why+'，净额 '+money(later.net)+' U。':'再突破版未成交此单。'))
+}
+const why={A:'原版只要求触点接近突破位并收回，盘中穿越深度没有下限。',R:'跳过所有低效率回踩，其他类型照常交易。',H:'限制刺穿深度，要求收回四分之一 ATR，收盘落在顺势的三分之一。',D:'15 个分钟收盘中，至少 10 个在突破位顺势一侧。',V:'回踩这一根 15 分钟成交张数小于原突破线。',J:'另一币在同一根 15 分钟线上顺势收盘。',U:'同时满足 H 和 V。',C:'至少 10 次守位，且收盘在顺势三分之一。',M:'只使用 2025 年的 121 笔已成交回踩训练。按模型预测的每 500 U 名义净额大于零才开仓。',W:'等下一根 15 分钟线在边界外继续顺势推进，小时趋势未反向，没有同币新信号。',Y:'满足 W，且下一根收盘超过回踩线顺势极值。按等待之后的价格执行。'};
+const get=(g,n)=>D.variants.find(v=>v.group===g&&v.n===n);
+function render(){
+ const g=$('group').value,m=$('cost').value,n=$('model').value,k=n+m,a=get(g,k),r=get(g,'R'+m);
+ const ids=Object.keys(D.rules);
+ put('models',table(['规则','回踩笔数','回踩净胜率','回踩合计','每笔净额','全户总笔数','全户盈利期','期末中位数','最差期末','最大回撤'],ids.map(t=>{let z=get(g,t+m);return [t+' · '+D.rules[t],z.r,pct(z.rwr),z.r?money(z.rnet):'—',money(z.avg),z.count,num(z.pos,z.runs),fmt(z.median),fmt(z.worst),pct(z.maxDD)]})));
+ $('models').querySelectorAll('tbody tr').forEach((row,i)=>{if(ids[i]===n)row.className='chosen';row.onclick=()=>{$('model').value=ids[i];render()}});
+ const d=D.paired.find(z=>z.n===k&&z.group===g&&z.ref==='R'+m);
+ put('summary',card('全户每期平均余额',fmt(a.mean)+' U','所有交易净胜率 '+pct(a.wr))+card('相对跳过回踩的平均差',money(a.mean-r.mean)+' U',n==='R'?'跳过回踩对照':d.floor==null?'期数过少，不估计区间':'配对区间 '+fmt(d.floor)+' 至 '+fmt(d.ceil)+' U')+card('返还 65% 后的期末中位数',fmt(a.reb)+' U','假设期末到账，不复投'));
+ put('description',why[n]+' 本组包含 '+a.r+' 笔实际回踩成交，其中 '+a.extra+' 笔为与同成本原版不重合的新增机会。');
+ const t=D.post.filter(z=>z.period===g&&z.rule===k);
+ put('post',a.r?'<div class="scroll">'+table(['观察口径','先顺势','先失守或反向','未决','不足'],t.map(z=>[z.metric==='label'?'顺向 1 ATR 或失守':'正反各 1 ATR',z.up,z.down,z.flat,z.miss]))+'</div>':'这段没有回踩成交。');
+ const p=D.accounts.filter(z=>z.n===k&&(g==='all'||g===z.g||g==='both'&&['dev','check'].includes(z.g))).sort((a,b)=>a.start.localeCompare(b.start));
+ put('periods',table(['起点','回踩笔数','回踩净额','账户总笔数','全户净利','期末','回撤'],p.map(z=>[z.start.slice(0,10),z.retest,money(z.rnet),z.count,money(z.net),fmt(z.eq),pct(z.dd)])));
+}
+opts('group',D.sections);opts('model',D.rules);$('model').value='Y';
+for(const s of ['group','cost','model'])$(s).onchange=render;
+for(const s of ['coin','resultType'])$(s).onchange=filter;
+$('choice').onchange=()=>{idx=+$('choice').value;draw()};$('next').onclick=()=>{idx++;draw()};$('previous').onclick=()=>{idx--;draw()};$('toggle').onclick=()=>{reveal=!reveal;draw()};window.addEventListener('resize',draw);
+put('years',table(['回放区间','回踩单','赢单','标准净额','双倍成本净额','去掉前三笔盈利'],['dev','check','both','sept','outside','hold','recent','all'].map(g=>{const a=get(g,'Y'),b=get(g,'Y2');return [D.sections[g],a.r,a.rw,money(a.rnet),money(b.rnet),money(a.remove3)]})));
+put('early',table(['Z 版本','首次失守退出','可配对','误砍赢家','相对原版每期平均差','期末中位数'],D.early.filter(z=>z.n==='Z'&&['dev','check','both'].includes(z.group)).map(z=>[D.sections[z.group],z.exits,z.compared,z.cutWinners,money(z.changeA),fmt(z.median)])));
+filter();render()
+</script></body></html>

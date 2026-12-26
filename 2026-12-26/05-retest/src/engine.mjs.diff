@@ -1,0 +1,149 @@
+--- base/src/engine.mjs
++++ src/engine.mjs
+@@ -6,6 +6,9 @@
+  assert(['B','S','AS','AP','P','C','CP','L','LP','U','E','H','R2','V2','LR','LV','JX','KX','JR','B4'].includes(id)&&lev===100);
+  const overlay=['R2','V2','LR','LV','JR'].includes(id),quiet=['V2','LV'].includes(id);
+  const longWait=['JX','KX','JR'].includes(id);
++ const passive=!!config.passive,placed=new Map();
++ let outOfTape=0,makerOrders=0,skipped=0;
++ const traderFee=(config.maker??2)/10000;
+  const filled=new Set();const step=Q,small=['X','Y'].includes(id);
+  const filters=new Map(),setups=new Set();
+  const mark=(i,s,reason)=>{filters.set(s+'/'+i.bar,reason)};
+@@ -26,7 +29,7 @@
+   let eq=cash,req=0,notional=0;
+   for(const p of pos.values()){
+    const a=x[p.s].m.get(t);
+-   const px=wick?(p.d>0?Math.max(p.stop,a[3]):Math.min(p.stop,a[2])):a[which];
++   const px=!wick&&p.passive&&p.time===t&&which===1?p.entry:wick?(p.d>0?Math.max(p.stop,a[3]):Math.min(p.stop,a[2])):a[which];
+    const n=Math.abs(p.q)*px;
+    eq+=p.q*(px-p.entry);notional+=n;req+=n*(+tiers[p.s].mmr+fee);
+   }
+@@ -46,7 +49,7 @@
+   if(why==='TP'||why==='LOCK')assert(r.net>=p.goal);
+   loses=r.net<0?loses+1:0;streak=Math.max(streak,loses);
+   trades.push({s:p.s,d:p.d,kind:p.kind,setup:p.setup,signal:p.signal,in:p.time,out:t,rawIn:p.raw,rawOut:raw,
+-   second:p.second,quiet:p.quiet,volratio:p.volratio,firstBounce:p.firstBounce,expected:p.expected,box:p.box,origin:p.origin,ref:p.ref,m0:p.m0,target:p.lock||0,entry:p.entry,exit:r.exit,q:p.q,notional:p.N,margin:p.N/lev,before:p.before,edge:p.edge,stop:p.initial,take:p.take,goal:p.goal,fee:p.fee+r.f,
++   passive:p.passive,quote:p.quote,entryFee:p.fee,second:p.second,quiet:p.quiet,volratio:p.volratio,firstBounce:p.firstBounce,expected:p.expected,box:p.box,origin:p.origin,ref:p.ref,m0:p.m0,target:p.lock||0,entry:p.entry,exit:r.exit,q:p.q,notional:p.N,margin:p.N/lev,before:p.before,edge:p.edge,stop:p.initial,take:p.take,goal:p.goal,fee:p.fee+r.f,
+    slip:r.slippage,funding:p.fund,gross:r.rawPnl,net:r.net,why,er:p.er,rate:p.rate,rv:p.rv,other:p.other,deep:p.deep,best:p.best});
+  }
+  function fund(t){
+@@ -62,7 +65,7 @@
+    bar=t;ind=sig.get(t);
+    // Skip idle quarters only if no signal could be due. Entry below always uses fully closed bars.
+    hasRange=overlay&&rangeTimes.has(t);
+-   want=pairs.filter(s=>ind[s].code[id]&&ind[s].start[id]>=lo);
++   want=pairs.filter(s=>ind[s].code[id]&&ind[s].start[id]>=lo&&!(config.withoutShort&&s==='BTCUSDT'&&ind[s].code[id]<0));
+    due+=want.length;for(const s of want)if(ind[s].type[id]==='range')setups.add(s+'/'+bar);
+    if(t>lo&&(t+8*H)%(24*H)===0){const v=balance(t-M,4)[0];dayEq[cn(t-M).slice(0,10)]=v-prev;prev=v}
+   }
+@@ -111,16 +114,33 @@
+     }
+    }
+   }
++  const submitted=[];
++  function commit(p){
++   const {s,d}=p;
++   if(pos.size&&[...pos.values()].some(v=>v.d===d))collisions++;
++   if(id==='H')filled.add(s+'/'+p.origin);
++   pos.set(s,p);cash-=p.fee;used[s]=p.signal;
++  }
+   for(const s of pairs){
+    if(!offers.has(s)||pos.has(s))continue;
+    if(pos.size>=cap){blocked.add(s+bar);continue}
+    const source=offers.get(s),ext=source.extras?.[id],i=ext?{...source,atr:ext.atr,box:ext.box}:source;
+    const d=i.code[id],r=lots[s],px=x[s].m.get(t)[1],raw=x[s].tick.get(t)[1];
+-   if(config.withoutShort&&s==='BTCUSDT'&&d<0)continue;
++   const ordinary=!['range','wait'].includes(i.type[id]),kind=i.type[id],edge=i.edges[id];
++   if(config.withoutShort&&s==='BTCUSDT'&&d<0||config.noEth&&s==='ETHUSDT'&&d<0||config.noFast&&kind==='fast')continue;
++   if(ordinary&&config.turn){
++    const b=x[s].m.get(t-M);
++    if(d*(b[4]-b[1])<=0)continue;
++   }
++   const rest=passive&&(ordinary||kind==='range'&&config.range);
++   const round=d>0?Math.floor:Math.ceil;
++   const quote=rest?round((ordinary?i.close*(1-d*.0022):edge+d*.25*i.atr)/r.tick)*r.tick:0;
++   if(rest&&d*(raw-quote)<r.tick-1e-7){skipped++;continue}
++   if(rest&&(Math.abs(quote/i.close-1)>.005||(['breakout','fast','range'].includes(kind)&&d*(quote-edge)<=0)))continue;
++   if(rest&&kind==='range'&&d*(quote-i.box.mid)>=0)continue;
+    if(id==='H'&&filled.has(s+'/'+ext.origin))continue;
+    if(id==='U'&&[...pos.values()].some(v=>v.d===d)){blocked.add(s+bar);continue}
+-   if((['L','LP','LR','LV','B4'].includes(id)||longWait||id==='H'&&ext.method==='L')&&!['wait','range'].includes(i.type[id])&&d*(px/i.close-1)>-.0022)continue;
+-   const kind=i.type[id],edge=i.edges[id];
++   if(!rest&&(['L','LP','LR','LV','B4'].includes(id)||longWait||id==='H'&&ext.method==='L')&&!['wait','range'].includes(i.type[id])&&d*(px/i.close-1)>-.0022)continue;
+    if(guard&&(kind==='breakout'||kind==='fast')&&(d*(px-edge)<=0||d*(px-i.close)>.5*i.atr)){
+     guards.add(s+i.bar);continue;
+    }
+@@ -131,7 +151,8 @@
+     if(d*(px-edge)<=0||d*(px-i.box.mid)>=0)continue;
+    }
+    if(Math.abs(px/i.close-1)>.005)continue;
+-   const entry=raw*(1+d*sl),[eq,,gross]=balance(t,1);
++   const entry=rest?quote:raw*(1+d*sl),[eq,,gross]=balance(t,1),openFee=rest?traderFee:fee;
++   if(config.tight&&ordinary&&d*(entry*(1+d*openFee)/i.close-1)>-.0022)continue;
+    if(id==='KX'&&!['wait','range'].includes(kind)&&d*(entry*(1+d*fee)/i.close-1)>-.0022)continue;
+    let dist=Math.min(.02,Math.max(.008,2*i.atr/(range?i.close:sig.get(i.bar)[s].close)));
+    let budget=.05*eq*lev;
+@@ -141,7 +162,7 @@
+     budget=Math.min(budget,freeRisk/(dist+.0022));
+    }
+    const q=d*Math.floor(budget/(entry*r.step)+1e-10)*r.step,N=Math.abs(q)*entry;
+-   if(Math.abs(q)<r.min-1e-12||Math.abs(q)>r.max||eq-gross/lev<N/lev+N*fee+Math.max(0,q*(entry-px))){
++   if(Math.abs(q)<r.min-1e-12||Math.abs(q)>r.max||eq-gross/lev<N/lev+N*openFee+Math.max(0,q*(entry-px))){
+     denied.add(s+bar);firstDenied??=cn(t);continue;
+    }
+    let stop=(d>0?Math.ceil:Math.floor)(entry*(1-d*dist)/r.tick)*r.tick;
+@@ -155,16 +176,33 @@
+     if(dist<=0||dist>.02){mark(i,s,'stop');continue}
+     if(d*(take-entry)+1e-10<2*dist*entry){mark(i,s,'room');continue}
+     const exit=take*(1-d*sl);
+-    expected=q*(exit-entry)-(N+Math.abs(q)*exit)*fee;
++    expected=rest?q*(exit-entry)-N*openFee-Math.abs(q)*exit*fee:q*(exit-entry)-(N+Math.abs(q)*exit)*fee;
+     if(expected<=0){mark(i,s,'friction');continue}
+     if(expected<goal){mark(i,s,'goal');continue}
+-    mark(i,s,'opened');
++    if(!rest)mark(i,s,'opened');
+    }
+    assert(N<=budget+1e-6&&N>0&&d*(entry-stop)>0&&d*(take-entry)>0);
+-   const p={s,d,q,N,backs:0,edge,before:eq,time:t,entry,raw,stop,initial:stop,take,dist,second:!!i.retest,quiet:i.quiet,volratio:i.ratio,firstBounce:i.firstBounce,origin:ext?.origin??i.bar,ref:ext?.reference??i.close,m0:px,fee:N*fee,fund:0,goal,range,expected,box:range?i.box:null,
++   const p={s,d,q,N,backs:0,edge,before:eq,time:t,entry,raw:rest?entry:raw,quote:raw,passive:rest,stop,initial:stop,take,dist,second:!!i.retest,quiet:i.quiet,volratio:i.ratio,firstBounce:i.firstBounce,origin:ext?.origin??i.bar,ref:ext?.reference??i.close,m0:px,fee:N*openFee,fund:0,goal,range,expected,box:range?i.box:null,
+     tick:r.tick,setup:i.start[id],signal:i.bar,kind:i.type[id],er:i.er,rate:i.rate,rv:i.v,other:pos.size,deep:0,best:0};
+-   if(pos.size&&[...pos.values()].some(v=>v.d===p.d))collisions++;
+-   if(id==='H')filled.add(s+'/'+p.origin);pos.set(s,p);cash-=p.fee;used[s]=i.bar;
++   if(rest)submitted.push([p,i,r]);else commit(p);
++  }
++  // Every simultaneous proposal was sized before looking at either candle's extrema.
++  for(const [p,i,r] of submitted){
++   const {s,d,entry}=p, print=x[s].tick.get(t),key=s+'/'+p.signal;
++   let attempt=placed.get(key);
++   if(!attempt){
++    attempt={s,d,kind:p.kind,signal:p.signal,first:t,limit:entry,tries:0,fill:null,maxPen:-Infinity};
++    placed.set(key,attempt);
++   }
++   assert(attempt.fill===null&&attempt.limit===entry&&t>=p.signal+delay*M);
++   makerOrders++;attempt.tries++;attempt.last=t;
++   const through=d*(entry-print[d>0?3:2]);
++   attempt.maxPen=Math.max(attempt.maxPen,through/entry*10000);
++   const hurdle=config.rule==='touch'?0:config.rule==='strict'?Math.max(r.tick,.0005*entry):r.tick;
++   if(print[5]<=0||through+1e-8<hurdle)continue;
++   attempt.fill=t;p.other=pos.size;
++   if(p.range)mark(i,s,'opened');
++   commit(p);
+   }
+   if(pos.size){
+    if(!test(t,'post-fill')||!test(t,'simultaneous-stress',1,true))break;
+@@ -173,6 +211,7 @@
+     const a=x[p.s].m.get(t),z=x[p.s].tick.get(t),d=p.d;
+     if(d*(a[d>0?3:2]-p.stop)<=0){
+      const approx=p.stop*z[1]/a[1];
++     if(approx<z[3]-1e-8||approx>z[2]+1e-8)outOfTape++;
+      close(p,approx,t+M-1,p.protected?'MOVE':'SL');
+     }
+    }
+@@ -203,5 +242,5 @@
+  const counts={};
+  for(const key of setups){const reason=filters.get(key)||'busy';counts[reason]=(counts[reason]||0)+1}
+  assert((counts.opened||0)===trades.filter(z=>z.kind==='range').length||breach);
+- return {stat,trades,dayEq,counts};
++ return {stat,trades,dayEq,counts,placed,outOfTape,makerOrders,skipped};
+ }

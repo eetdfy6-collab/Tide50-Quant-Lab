@@ -1,0 +1,11 @@
+--- reference\engine.mjs
++++ B2\engine.mjs
+@@ -1,7 +1,7 @@
+ // A single, independently funded paper portfolio. Never submits an exchange order.
+ import {offersAt} from './candidate.mjs';
+ export const H=3600000,M=60000,SPAN=15*M,DAY=24*H,LIFE=15*DAY;
+-export const RUN='tide100-pull-v1',LEVERAGE=100,F=.0005,SL=.0006;
++export const RUN='tide100-pull-v1',LEVERAGE=100,F=.001,SL=.0012;
+ export const pairs=Object.freeze(['BTCUSDT','ETHUSDT']);
+ export const policy=Object.freeze({initial:100,leverage:LEVERAGE,share:.05,margin:'cross',maxPositions:2,mode:'one-way',strategy:'pull',fee:F,slippage:SL,hold:12*H,life:LIFE});
+ export function ok(c,message='Invalid paper ledger'){if(!c)throw Error(message)}

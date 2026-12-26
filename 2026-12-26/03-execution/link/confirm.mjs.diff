@@ -1,0 +1,25 @@
+--- confirm.mjs
++++ link/confirm.mjs
+@@ -1,7 +1,7 @@
+ // Price confirmation after one complete quarter. All references are to sealed past bars.
+ import assert from 'node:assert/strict';
+-import {sig} from './sim/range.mjs';
+-import {x,bars,pairs,begin,until,Q} from './sim/inputs.mjs';
++import {sig} from './range.mjs';
++import {x,bars,pairs,begin,until,Q} from './inputs.mjs';
+ export {sig};
+ export const plans=['A','S','AS','P','AP','C','CP','L','LP','U','E'];
+ const ids=['P','AP','C','CP','L','LP','U','E'];
+@@ -42,3 +42,12 @@
+   else if(['C','CP'].includes(id)&&!btcShort(cur))assert(a.origin===t-Q);
+  }
+ }
++
++for(const s of pairs)for(let t=begin;t<until;t+=Q){
++ const f=sig.get(t)[s];
++ for(const k of ['type','start','code','edges'])delete f[k].H;
++ const base=f.code.C?'C':f.code.L?'L':null;
++ if(!base)continue;
++ for(const k of ['type','start','code','edges'])f[k].H=f[k][base];
++ f.extras.H={...f.extras[base],method:base};
++}

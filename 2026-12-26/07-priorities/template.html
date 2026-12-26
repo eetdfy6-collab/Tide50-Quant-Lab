@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>潮汐研究室 · 四项 P0 复核</title>
+@CSS@
+<style>html{scroll-padding:12px} .sec{letter-spacing:.06em} header small{letter-spacing:.03em} .wrap td:first-child button{text-align:left} .cards b{overflow-wrap:anywhere} #matrix td:first-child{max-width:185px;white-space:normal;min-width:88px} @media(max-width:730px){#matrix td:first-child{max-width:113px} .wrap th:first-child{max-width:121px} } </style></head>
+<body><main>
+<header><span class="pill">暂不切换云端</span><small>潮汐研究室　/　波段复核　/　2026.12.26</small>
+<h1>空单多等一次确认，移动止盈继续观察</h1>
+<p>四项规则逐步检验后，开发段选出 EBR。留出的两个月里，跟踪止盈的 7 笔全都少赚。下一轮优先跟踪只改空单的 EB，同时保留原版 C 和高收益版 EBR 作为对照。</p>
+<div class="split"><div>两道确认 EB · 全期净胜率<b>60.58%</b>83 胜 / 137 笔，目标 75%</div><div>EB · 完整月最高开仓数<b>13 笔</b>多空合计，目标至少 40 笔</div><div>EB · 最差 30 天期末<b>73.15 U</b>从 100 U 起算，期内最低另列</div></div>
+</header>
+<nav><a href="#trial">切换回测</a><a href="#steps">四项结论</a><a href="#hold">留出检验</a><a href="#risk">首月与季度</a><a href="#goals">逐月达标</a><a href="#method">方法与局限</a></nav>
+<section id="trial"><span class="sec">01　历史回测模拟　/　北京时间</span>
+<h2>同样 100 U，换一条规则会怎样</h2><p>三个区间分别从 100 U 开始。全期连续滚动，仓位随权益变化。对照线始终采用相同区间、相同成本的研究基准 C。以下数字均为历史模拟。</p>
+<div class="form"><label>行情区间<select id="g"><option value="all">2025.01 至 2026.12 · 全期</option><option value="dev">2025.03 至 2026.12 · 开发</option><option value="new">2025.01 至 02 · 早期留出</option></select></label>
+<label>策略版本<select id="n"></select></label>
+<label>成交假设<select id="m"><option value="base">基准成本</option><option value="double">手续费与滑点翻倍</option><option value="late">入场延迟至 3 分钟</option><option value="strict">挂单须穿过至少 5 基点</option><option value="noBTC">排除 BTC 空单</option><option value="clip">约束止损估价至分钟区间</option></select></label></div>
+<div id="cards" class="cards"></div><figure><div class="key"><span id="series"></span><span>基准 C</span><span>本金 100 U</span></div>
+<canvas id="curve" aria-label="每日收盘权益曲线"></canvas><input id="day" type="range" min="0" aria-label="查看每日权益"><output id="point"></output>
+<figcaption>拖动滑块查看日末权益。最后一天按截止时刻结算。回撤取分钟级检查点，图上只显示每日值。</figcaption></figure>
+<p class="call" id="cost"></p><p id="more" class="hint"></p>
+<h3>14 个方案横向对比</h3><p class="hint">点方案名称切换曲线，表格可左右滑动。金额均为 USDT。以下互动区外的表格固定使用文中标明的口径。</p><div id="matrix" class="wrap"></div></section>
+<section id="steps"><span class="sec">02　逐项检查</span><h2>每一步先和上一步保留的版本比</h2>
+<p>开发段从 2025 年 3 月 1 日到 2026 年 12 月 23 日 10 时。基准 C 期末 342.97 U，最大回撤 53.02%。入选要求为净利提高、回撤不增、双倍成本与去掉最后不足整月的结果均不变差，且三段中至少两段改善。</p><div id="stage" class="wrap"></div>
+<h3>① 提前止损 S　·　退回</h3>
+<p>突破、快速突破和回测突破边界的交易，入场后若两根完整且连续的 15 分钟标记价收盘都回到不利一侧，下一分钟开盘仍越界且扣费后不盈利，才提前退出。保留硬止损。141 笔里 79 笔适用，8 笔在第二根完整线收盘前已退出，其中 6 笔已硬止损。</p>
+<p>20 次触发中，旧规则有 13 次会打到硬止损，6 次原本盈利，另 1 次原本亏得较少。整段期末增加 38.41 U，回撤却增到 58.00%。</p>
+<details><summary>展开这 20 笔交易</summary><div id="stops" class="wrap"></div><p class="hint">两列为各自账户的实际回测仓位，早期退出会改变后续仓位。SL 为硬止损，MOVE 为保护，TIME 为超时。</p></details>
+<h3>② ETH 空单 E　·　开发段保留</h3>
+<p>只有 BTC 过去 24 小时向下、方向效率至少 0.30，才允许开 ETH 空单。方向效率等于首尾收盘价之差的绝对值除以各段收盘价变动绝对值之和，分母为零时取零。ETH 空单从 25 笔降到 17 笔，这部分净利从 −31.18 U 变为 +0.14 U。其余收益变化包含后续仓位的影响。</p>
+<h3>③ BTC 反弹做空 B　·　开发段保留</h3>
+<p>先等反弹至参考价的 1.008 倍，再等一分钟标记线收跌且收回触发价下方，最近已结束的 15 分钟趋势不能偏多。原 60 分钟有效期不延长。开发段从 E 到 EB 少开 10 笔，这 10 笔原本合计赚 4.87 U。共同交易的净利增加 43.62 U，合计改善 38.75 U。效果来自入场和仓位变化，不能简单归因为删掉了亏损单。</p>
+<h3>④ 移动止盈 R　·　开发段入选，留出表现退步</h3>
+<p>达到原目标价并且预计净利达到 max(4 U，实际初始保证金 × 80%) 才开始跟踪。每分钟开盘按可成交估价更新峰值，当净利回到 max(本单底线，峰值净利 × 75%) 或更低时退出。硬止损、反转、12 小时超时和期末结算仍可能提前发生。</p>
+<p>EBR 全期基准跟踪 43 次，40 次按跟踪止盈退出，3 次到时离场。双倍成本下有 1 次保护出场时已经低于目标，按实际价格记账。主动止盈有门槛，全部平仓的净利没有保底。</p>
+<details><summary>比较单条规则与叠加效果</summary><div id="delta" class="wrap"></div><p class="hint">各列为独立运行期末余额。S、E、B、R 单独加在 C 上。SEBR 强制开启四项，仅作诊断。</p></details></section>
+<section id="hold"><span class="sec">03　独立历史留出　/　2025 年 1 至 2 月</span><h2>同样 14 笔、8 胜，移动止盈少赚 33.71 U</h2>
+<p>这段行情早于开发段，冻结规则后才做比较。C 和 E 都剩 155.55 U。EB 剩 162.64 U，主要差别是避开一笔亏 7.76 U 的交易。EBR 剩 128.93 U。样本很小，只能用来找反例。</p>
+<div id="trails" class="wrap"></div><p class="hint">按每笔 EBR 的实际仓位，比较首次可止盈和实际离场。7 笔合计少赚 28.06 U。账户期末差 33.71 U 还计入复利和仓位取整。</p>
+<p class="call warn">预设的开发段入选结果保留为 EBR。看到留出表现后，优先跟踪 EB 是后续研究决定，不能再把同一留出段当成对 EB 的独立证明。</p></section>
+<section id="risk"><span class="sec">04　亏损压力</span><h2>本金 100 U，最差的首月和季度会剩多少</h2>
+<p>从 692 个日期分别重开 100 U，跑满 30 天。C、EB、EBR 最差期末依次为 63.43、73.15、73.15 U。EB 在 411 个起点赚钱，264 个亏损，17 个没开仓。成本翻倍后，EB 的期末中位只剩 100.01 U。相邻窗口共享 29 天行情，不能把这些比例当成未来盈利概率。</p>
+<details><summary>展开 30 天窗口与成本压力</summary><div id="rolling" class="wrap"></div><p class="hint">低于 70 / 50 统计期内权益触及该水平以下的窗口数。相邻窗口重叠，另有 24 个无重叠窗口可在复算包内查阅。</p></details>
+<h3>换成互不重叠的时段后，稳定性没有明显改善</h3>
+<p>每段独立从 100 U 起步，以下列出 8 段完整 90 天的净利，结束日不计入。C 有 6 段盈利，EB、EBR 各 5 段。最差一段从 −36.51 U 缩小到约 −19.5 U。另取 24 段不重叠的 30 天，EB 对 C 为 6 胜、5 平、13 负。EBR 为 11 胜、2 平、11 负。</p><div class="wrap" id="quarter"></div>
+<h3>5% 保证金不能把单笔亏损封顶在 5%</h3>
+<p>EB 的 137 笔中有 35 笔净亏超过本单初始保证金，单笔最差亏掉开仓前权益的 10.79%。两币同方向重叠 12 次。2026 年 8 月 22 日 06:01 做多 ETH，06:19 又做多 BTC，两单合亏 40.40 U，约为首单前 268.52 U 的 15.05%。</p>
+<details><summary>展开 EB 同向重叠的 12 组交易</summary><div id="pairs" class="wrap"></div><p class="hint">合计计入每笔从开到平的全部盈亏。个别交易可能与不止一笔重叠，不能把表中各行累加为账户盈亏。</p></details>
+<h3>高收益集中于少数交易</h3>
+<p>全期 EBR 净赚 752.42 U，其中 417.53 U 来自最后不足一个月。前五笔最大盈利贡献 521.46 U，两种统计有重叠。全期 EB 有 20 个日末低于本金，EBR 有 138 个。若只看开发段，从不同时间进场，结果又会改变。</p><div id="top" class="wrap"></div>
+<p class="hint">“其余”只做账面拆分，没有按剔除前五笔后的仓位重跑。低于本金统计日末权益低于 100 U 的天数，含末日结算。</p></section>
+<section id="goals"><span class="sec">05　多空合并　/　23 个完整自然月</span><h2>交易次数是最明显的缺口</h2>
+<p>合并多空、只投一次 100 U，按开仓月统计整笔最终净利和净胜率。EB、EBR 各有 4 个月达到 75%，中位月开单数均为 5。14 种方案没有一个完整月同时达标。2026 年 12 月只展示，不参与达标统计。</p>
+<div id="combined" class="wrap"></div>
+<details><summary>展开连续账户按月明细</summary><div id="monthly" class="wrap"></div><p class="hint">每格按入场笔数、净胜率和月末余额排列。跨月交易按开仓月统计输赢，月末余额包含当时浮动盈亏，最后一行按 12 月 23 日 10 时结算。</p></details>
+<details><summary>对照每月重新投入 100 U 的独立结果</summary><p>月初无旧仓，月末结算，期间按策略滚动。EB 和 EBR 各有 14 个盈利月、5 个月净胜率达到 75%。这与连续账户的跨月持仓及仓位取整不同。</p><div id="gates" class="wrap"></div></details></section>
+<section id="method"><span class="sec">06　复算说明与研究边界</span><h2>哪些结论可以采用</h2>
+<p class="call">下一轮先对照 C、EB、EBR，使用未看过的后续行情。单独测试两币同向时的风险约束，以及震荡行情的进场规则。这次 14 个版本没有新增震荡交易模块，无法从这里推断增加交易次数就能增加收益。</p>
+<ul><li>范围为 OKX BTC、ETH 的 USDT 永续历史数据，2025 年 1 月 1 日至 2026 年 12 月 23 日 10 时，北京时间。C 使用两币方向效率判断挂单时机，是上一轮研究基准。这里没有读取实时账户收益。</li>
+<li>合并 100 U，100 倍全仓模拟，按开仓前权益的 5% 预算分配保证金，数量按步长向下取整，同币单向，最多两仓。不因累计亏损暂停。按净利大于零计胜，分母包含全部平仓。主动止盈每笔至少为 4 U 与实际保证金的 80% 两者较高值。</li>
+<li>净利等于毛利减手续费、减滑点、加带符号的历史资金收支。单边市价手续费 5 基点、模拟滑点 6 基点，挂单入场手续费 2 基点。双倍测试加倍费用和滑点，资金费保持历史值。返佣仅按累计手续费事后估算，不用于开仓，也未核验个人费率或返佣资格。</li>
+<li>标记价和成交价用分钟数据模拟，不掌握真实订单队列、成交先后、盘口深度、逐档冲击或真实强平路径。最大回撤取模型分钟检查点的历史峰值至后续低点，分钟内极值另做保证金压力检查。未出现模型强平不代表真实账户安全。</li>
+<li>开发段三段独立比较始于 2025 年 3 月、11 月和 2026 年 6 月，截止下一段起点或 2026 年 12 月 1 日。比较了多个版本，存在选择偏差。历史留出相对开发段更早，全程汇总包含两段，不能再算作一次新验证。</li></ul>
+<p class="hint">交易机制可查阅 <a href="https://www.okx.com/zh-hans/help/how-to-calculate-the-contract-transaction-fee">OKX 合约手续费</a>、<a href="https://www.okx.com/zh-hans/help/perps-funding-fee-mechanism">永续资金费</a> 和 <a href="https://www.okx.com/docs-v5/en/">公开数据文档</a>。费率输入与模拟算法见复算包的冻结计划和源代码。</p></section>
+<footer>潮汐研究室　·　历史模拟　·　数据全部内嵌，离线可用。没有交易或账户操作功能。</footer>
+</main><script>const d=@DATA@;
+const $=i=>document.getElementById(i),fmt=v=>v==null||v===''?'—':(+v).toFixed(2),pc=x=>x==null||x===''?'—':fmt(x)+'%',sg=v=>(v>0?'+':'')+fmt(v),tag=x=>'<span class="'+(x<0?'neg':x>0?'pos':'')+'">'+sg(x)+'</span>';
+const ns=Object.keys(d.names),get=(g,n,m='base')=>d.stats[[g,'all',n,m].join('_')];
+function table(id,t,rows,k=-1){$(id).innerHTML='<table><thead><tr>'+t.split(' ').map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr class="'+(i===k?'sel':'')+'">'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+let a,b;
+@DRAW@
+$('n').innerHTML=ns.map(n=>'<option value="'+n+'">'+n+' · '+d.names[n]+'</option>').join('');
+$('n').value='EB';
+function show(){
+ const g=$('g').value,n=$('n').value,m=$('m').value;
+ a=get(g,n,m);b=get(g,'C',m);
+ $('series').textContent=n+' · '+d.names[n];
+ $('cards').innerHTML='<div>期末余额<b class="'+(a.net>=0?'pos':'neg')+'">'+fmt(a.end)+' U</b>净利 '+sg(a.net)+' U</div><div>净胜率<b>'+pc(a.wr)+'</b>'+a.w+' 胜 / '+a.count+' 笔</div><div>最大回撤<b class="neg">'+pc(a.dd)+'</b>最低权益 '+fmt(a.low)+' U</div><div>比基准多赚<b class="'+(a.end>=b.end?'pos':'neg')+'">'+sg(a.end-b.end)+' U</b>最大连亏 '+a.streak+' 笔</div>';
+ $('cost').textContent='毛利 '+fmt(a.gross)+' U，手续费 '+fmt(a.fee)+' U，滑点 '+fmt(a.slip)+' U，资金费收支 '+sg(a.fund)+' U。假设期末再返还手续费的 60% 或 65%，余额分别为 '+fmt(a.reb60)+' U、'+fmt(a.reb65)+' U。';
+ $('more').textContent='最差单笔 '+fmt(a.largestLoss)+' U。主动止盈 '+a.tp+' 笔，最低 '+fmt(a.minTP)+' U。启动跟踪 '+a.armed+' 笔，其中退出低于止盈门槛 '+a.below+' 笔。同向重叠 '+a.same+' 次。';
+ table('matrix','版本 期末 净利 笔数 净胜率 回撤 最低权益 单均净利 ETH空净利 BTC空净利',ns.map(i=>{
+  const z=get(g,i,m);
+  return ['<button data-n="'+i+'">'+i+' · '+d.names[i]+'</button>',fmt(z.end),tag(z.net),z.count,pc(z.wr),pc(z.dd),fmt(z.low),fmt(z.avg),tag(z.eth),tag(z.btc)]
+ }),ns.indexOf(n));
+ $('day').max=a.curve.length-1;$('day').value=$('day').max;draw()
+}
+for(const id of ['g','n','m'])$(id).onchange=show;
+$('day').oninput=draw;window.addEventListener('resize',draw);
+$('matrix').onclick=e=>{if(e.target.dataset.n){$('n').value=e.target.dataset.n;show()}};
+
+table('stage','步骤 版本 期末 回撤 双倍成本期末 截至11月底 改善段数 开发段决定',d.passed.map(x=>[x.步骤,x.前版+' → '+x.本次,fmt(x.期末),pc(x.回撤百分比),fmt(x.双倍成本期末),fmt(x.截至11月底期末),x.改善段数+'/3',x.结论+' '+x.保留版本]));
+table('stops','交易 信号 原平仓 原因 原净利 新平仓 新净利',d.stops.map(x=>[x.币种.slice(0,3)+(x.方向==1?' 多':' 空'),x.原始时间,x.原出,x.原原因,tag(x.原净利),x.新出,tag(x.新净利)]));
+table('delta','版本 开发 留出 全期 全期双倍成本 全期延迟', ['C','S','E','B','EB','R','EBR','SEBR'].map(n=>[n,...['dev','new','all'].map(g=>fmt(get(g,n).end)),fmt(get('all',n,'double').end),fmt(get('all',n,'late').end)]));
+table('trails','币种 触发时间 初次达标净利 峰值 实际净利 少赚',d.trail.map(x=>[x.币种.slice(0,3),x.触发,fmt(x.触发净利),fmt(x.峰值),fmt(x.实际净利),fmt(-x.差额)]));
+table('rolling','方案 盈利 亏损 无单 余额中位 最差余额 最差起日 期内最低 低于70 低于50',d.risk.map(x=>[x.方案+' · '+x.成本,x.盈利,x.亏损,x.没开单,fmt(x.余额中位),fmt(x.最差余额),x.最差起日.slice(0,10),fmt(x.盘中最低),x.低于70,x.低于50]));
+const focus=['C','EB','EBR'];
+table('quarter','起始日 截止日 C净利 EB净利 EBR净利',d.ninety.filter(x=>x.版本==='C').map(x=>[x.开始.slice(0,10),x.结束.slice(0,10),...focus.map(n=>tag(d.ninety.find(y=>y.开始===x.开始&&y.版本===n).净利))]));
+table('pairs','方向 先开 时间 后开 时间 前笔净利 后笔净利 合计 占开仓前权益',d.overlap.map(x=>[x.方向,x.先开币种.slice(0,3),x.先开时间,x.后开币种.slice(0,3),x.后开时间,tag(x.前笔净利),tag(x.后笔净利),tag(x.合计),pc(x.相对首笔前权益百分比)]));
+table('top','版本 低于本金天数 最长连续天数 最大5笔盈利 其余净利',d.top.filter(x=>focus.includes(x.方案)).map(x=>[x.方案,x.水下天数,x.最长连续,fmt(x.前五笔),fmt(x.其余)]));
+table('combined','方案 月开仓中位 月最多 胜率≥75%月 同时达标月 亏超保证金笔数 单笔最差 同向次数 同向最差',d.joined.map(x=>[x.方案,+x.开仓中位,x.月最多,x.达标胜率月,x.同时达标,x.亏超保证金,pc(x.单笔最差百分比),x.同向次数,pc(x.同向最差百分比)]));
+table('monthly','月份 C EB EBR',d.month.filter(x=>x.方案==='C').map(x=>[x.月份+(x.月份==='2026-12'?' *':''),...focus.map(n=>{
+ const u=d.entries.find(y=>y.方案===n&&y.月份===x.月份),v=d.month.find(y=>y.方案===n&&y.月份===x.月份);
+ return u.笔数+' 笔 / '+pc(u.胜率百分比)+' / '+fmt(v.期末)+' U'
+})]));
+table('gates','方案 盈利月 满40笔 满75% 同时达标 月最少 月最多 净利中位 最差月 最好月',d.gate.map(x=>[x.方案,x.盈利月,x.满40笔,x.满75胜率,x.同时达标,+x.最少笔数,+x.最多笔数,fmt(x.净利中位),fmt(x.最差),fmt(x.最好)]));
+show();</script></body></html>

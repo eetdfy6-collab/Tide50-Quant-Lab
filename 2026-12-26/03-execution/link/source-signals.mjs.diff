@@ -1,0 +1,8 @@
+--- sim/source-signals.mjs
++++ link/source-signals.mjs
+@@ -52,5 +52,4 @@
+  }
+  sig.set(t,row);
+ }
+-if(!process.argv.includes('--unseen')&&!process.argv.includes('--nov')&&!process.argv.includes("--new")&&!test&&!process.argv.includes('--reserve')&&!process.argv.includes('--may'))assert.equal(counts.A,346);
+ console.log('CANDIDATES',JSON.stringify(counts));

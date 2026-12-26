@@ -1,0 +1,46 @@
+--- base/src/inputs.mjs
++++ src/inputs.mjs
+@@ -13,7 +13,8 @@
+ export const fresh=unseen||nov||process.argv.includes('--new');
+ export const may=process.argv.includes('--may'),reserve=fresh||may||process.argv.includes('--reserve');
+ export const march=process.argv.includes('--march'),test=process.argv.includes('--april')||march;
+-export const begin=Date.parse(group!=='dev'?'2025-01-01T00:00:00+08:00':full||oos?'2025-03-01T00:00:00+08:00':join||hold?'2025-05-01T00:00:00+08:00':extra?'2025-07-01T00:00:00+08:00':unseen?'2025-09-01T00:00:00+08:00':'2025-11-01T00:00:00+08:00'),until=oos?Date.parse('2025-03-01T00:00:00+08:00'):hold?Date.parse('2025-07-01T00:00:00+08:00'):extra?Date.parse('2025-09-01T00:00:00+08:00'):unseen?Date.parse('2025-11-01T00:00:00+08:00'):to;
++export const begin=Date.parse(group!=='dev'?'2025-01-01T00:00:00+08:00':full||oos?'2025-03-01T00:00:00+08:00':join||hold?'2025-05-01T00:00:00+08:00':extra?'2025-07-01T00:00:00+08:00':unseen?'2025-09-01T00:00:00+08:00':'2025-11-01T00:00:00+08:00'),until=oos?Date.parse('2025-03-01T00:00:00+08:00'):hold?Date.parse('2025-07-01T00:00:00+08:00'):extra?Date.parse('2025-09-01T00:00:00+08:00'):unseen?Date.parse('2025-11-01T00:00:00+08:00'):extent();
++function extent(){return process.argv.includes('--fresh')?JSON.parse(fs.readFileSync(new URL('../fresh/BTC.json',import.meta.url))).end:to}
+ const nov1=Date.parse('2025-11-01T00:00:00+08:00'),dec1=Date.parse('2025-12-01T00:00:00+08:00');
+ const chunks=unseen?[[begin,until,oos?'../../../../../../jan':hold?'../../../../hold':extra?'../../../fresh':'../../hold']]:[[nov1,dec1,'../nov'],[dec1,date('01-01'),'../new'],[date('01-01'),date('03-01'),'hold'],[date('03-01'),date('04-01'),'archive/frozen/march'],[date('04-01'),date('05-01'),'archive/frozen/april'],[date('05-01'),date('06-01'),'may'],[date('06-01'),from,'archive/frozen/core/holdout']];
+ if(join){
+@@ -56,6 +57,33 @@
+  assert.equal(z.f.length,(end-z.start)/(8*H)+1);
+  b.f=[...all].sort((a,b)=>a[0]-b[0]);
+ }
++if(until>to){
++ const prev=date('12-24')+21*H;
++ for(const s of pairs){
++  const b=x[s],z=JSON.parse(fs.readFileSync(new URL('../fresh/'+s.slice(0,3)+'.json',import.meta.url)));
++  assert(z.start<=to-H&&z.end===until&&until%Q===0&&z.m.length===z.deals.length&&z.start+z.m.length*M===until);
++  for(let t=z.start;t<until;t+=M){
++   for(const [k,a] of [['m',z.m],['tick',z.deals]]){
++    const row=[t,...a[(t-z.start)/M]];
++    assert(row.every(Number.isFinite)&&row[3]>0&&row[3]<=Math.min(row[1],row[4])&&row[2]>=Math.max(row[1],row[4]));
++    if(t<prev)assert.deepEqual(b[k].get(t),row);else b[k].set(t,row)
++   }
++  }
++  for(let t=prev;t<until;t+=FIVE){
++   b.five.set(t,aggregate(collect(b.m,t,M,5),t));
++   b.v.set(t,[t,0,0,0,0,collect(b.tick,t,M,5).reduce((sum,r)=>sum+r[5],0)]);
++   if(t%H===0&&t+H<=until)b.hour.set(t,aggregate(collect(b.m,t,M,60),t));
++  }
++  for(const [t,rate] of z.f){
++   if(t<prev)continue;
++   assert(t<=until&&Number.isFinite(rate));
++   if(!funds.has(t))funds.set(t,[]);
++   assert(!funds.get(t).some(v=>v.s===s));
++   funds.get(t).push({s,rate,price:b.m.get(t-M)[4]});
++   b.f.push([t,rate])
++  }
++ }
++}
+ console.log('INPUT',cn(begin),cn(until),(until-begin)/M,'minutes per symbol');
+ 
+ for(let t=begin;t<until;t+=M){

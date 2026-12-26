@@ -1,0 +1,7 @@
+--- original/dashboard.html
++++ updated/dashboard.html
+@@ -21,3 +21,3 @@
+ <section><h2>观察周期</h2><div id="period"></div></section>
+-<footer class="dim">独立本金 100 U · 30 倍全仓 · 最多两仓。每单以开仓前权益的 5% 为初始保证金预算，按数量步长向下取整。主动止盈净额至少 4 U 且不低于实际保证金的 80%。估算成交与维持保证金压力，不能还原真实强平。金额不含返佣。<br>北京时间 · 页面每分钟自动刷新。</footer>
++<footer class="dim">独立本金 100 U · 100 倍全仓 · 最多两仓。每单以开仓前权益的 5% 为初始保证金预算，按数量步长向下取整。主动止盈净额至少 4 U 且不低于实际保证金的 80%。估算成交与维持保证金压力，不能还原真实强平。金额不含返佣。<br>北京时间 · 页面每分钟自动刷新。</footer>
+ <button type="button" id="quit">退出查看</button></div></main>

@@ -1,0 +1,110 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>震荡、同向持仓与交易成本 · 潮汐研究室</title>
+@CSS@
+<style>
+:root{--accent:#00645a;--blue:#395bba}
+header{background:linear-gradient(127deg,#102d3e,#144457)} header small{letter-spacing:.03em}header h1{max-width:none}
+.wrap td:first-child button{text-align:left}#matrix td:first-child{white-space:normal;max-width:195px;min-width:105px}
+.kit{margin:12px 0;display:flex;flex-wrap:wrap;align-items:center;gap:9px}.kit button{padding:5px 10px;border:1px solid #b5d1cd;border-radius:8px;text-decoration:none;background:#f6fbfb}button:disabled{color:#999;border-color:#ddd}.sec{letter-spacing:.04em}
+.num{display:grid;grid-template-columns:110px 1fr 95px;align-items:center;gap:12px;font-size:14px;margin:9px 0}.num i{height:13px;border-radius:4px;background:var(--accent);min-width:2px}.num b{text-align:right}.num.neg i{background:#c35845}.num span{color:var(--muted)}.focus{font-weight:bold;color:var(--accent)}select,output{min-width:0} .anchor{scroll-margin:12px}.cards div{min-width:0;overflow-wrap:anywhere}
+@media(max-width:730px){.num{grid-template-columns:82px 1fr 74px;font-size:12px;gap:5px}#matrix td:first-child{max-width:109px}.cards b{font-size:20px}header h1{font-size:25px} }
+</style></head><body><main>
+<header><span class="pill">本地研究 · 未部署</span><small>潮汐研究室　｜　第二轮 P0　｜　2026.12.26</small>
+<h1>震荡加单的代价</h1>
+<p>100 U 连续回测，加入震荡交易后多开了 248 笔，最终只剩 28.82 U。保留原研究基准 EB。只把同向第二仓减半的 H 留作风险对照。15 个版本均未达到每月 40 笔且净胜率至少 75% 的目标。</p>
+<div class="split"><div>EB · 原版期末<b>757.44 U</b>137 笔　净胜率 60.58%</div><div>J · 加入震荡后期末<b>28.82 U</b>385 笔　净胜率 38.96%</div><div>H · 同向减半后期末<b>698.16 U</b>最差同向组合亏 11.97%</div></div></header>
+<nav><a href="#compare">策略比较</a><a href="#reason">亏损来源</a><a href="#paired">同向风险</a><a href="#market">切换与成本</a><a href="#month">月度表现</a><a href="#recent">新增行情</a><a href="#orders">逐笔对账</a><a href="#scope">规则与局限</a></nav>
+<section id="compare"><span class="sec">01　对照实验 / 15 个版本</span><h2>相同本金，改变一条交易规则</h2>
+<p>所有账户从 100 U 独立起步。BTC 与 ETH 共用权益，100 倍全仓模拟，最多两仓，常规初始保证金预算为开仓前权益的 5%。金额单位均为 USDT，时间均为北京时间。</p>
+<div class="form"><label>版本<select id="n"></select></label><label>历史区间<select id="g">
+<option value="full">原全期 · 2025.01.01 至 2026.12.23</option><option value="dev">比较段 · 2025 全年</option><option value="check">时间复核 · 2026 年 1 至 11 月</option><option value="dec">2026 年 12 月 1 至 23 日 10 时</option><option value="gap">旧包延伸 · 随后 35 小时</option><option value="new">新增行情 · 46 小时 45 分</option><option value="extend">全期续跑至 12 月 26 日 19:45</option></select></label>
+<label>成交条件<select id="m"><option value="base">标准手续费与滑点</option><option value="double">双倍手续费与滑点</option><option value="late">最早 3 分钟后成交</option><option value="strict">限价至少穿过 5 基点</option></select></label></div>
+<div class="cards" id="cards"></div>
+<p class="hint" id="span"></p><div class="call" id="bill"></div>
+<div class="wrap" id="matrix"></div>
+<p class="hint">点击版本名称查看该方案。0 笔时胜率留空。续跑只测标准成本。切换区间或条件仅影响上面的比较表，下面各节注明独立口径。</p>
+<h3>每日权益 · 原全期标准成本</h3><p class="hint">以下曲线跟随策略版本，固定用 2025 年 1 月 1 日至 2026 年 12 月 23 日 10 时的连续账户。最大回撤另按模型分钟检查点计算。</p>
+<div class="key"><span id="line"></span><span>EB 基准</span><span>起始本金</span></div><canvas id="curve" aria-label="策略日末权益与EB基准"></canvas><input id="day" type="range" min="0" aria-label="切换日期"><output id="point"></output>
+</section>
+<section id="reason"><span class="sec">02　震荡 · W 和 J</span><h2>每笔能吃到的价差，够不够付交易成本</h2>
+<p>单跑 W，25,210 次候选中成交 162 笔。按最后一次判断，12,950 次没有留下两倍初始风险的获利空间，8,971 次达不到净利门槛。成交的 162 笔中 103 笔硬止损，28 笔主动止盈，11 笔区间失效，20 笔超时。每笔平均亏 0.56 U。</p>
+<div class="num"><span>价格毛利</span><i style="width:31.82%"></i><b class="pos">+28.74 U</b></div>
+<div class="num neg"><span>手续费</span><i style="width:59.98%"></i><b>−54.19 U</b></div>
+<div class="num neg"><span>滑点</span><i style="width:71.98%"></i><b>−65.02 U</b></div>
+<div class="num"><span>资金费收支</span><i style="width:.15%"></i><b class="pos">+0.13 U</b></div>
+<div class="num neg"><span>净损益</span><i style="width:100%"></i><b>−90.34 U</b></div>
+<p class="call warn">只看大额盈利单会误判。把每笔毛利除以该笔名义价值、等权平均，W 的毛收益只有 −0.56 基点，净收益 −22.55 基点。每月重新投入 100 U 复算，23 个月共 1,503 笔，只有 6 个月毛利为正，计入假设的 65% 手续费返还后也没有盈利月。</p>
+<h3>加到 EB 上，损失从哪里来</h3>
+<p>J 新开 253 笔震荡单，直接净亏 168.00 U。其余 132 笔趋势交易净赚 96.82 U。与 EB 配对，缺失的 6 个趋势信号在原账户合计只赚 1.80 U。131 个共同信号的净利减少 569.92 U，其中包含早期亏损后仓位缩小和成交时机变化。</p>
+<div id="attr" class="wrap"></div><p class="hint">按币种、方向、信号时间和类型配对。缺少信号列为原版的净利，计算差额时应减去该列。成交数量、入场时间和退出原因可以不同。原始未四舍五入数据已对账。</p></section>
+<section id="paired"><span class="sec">03　同方向持仓 · D 和 H</span><h2>第二笔减半能减轻一次重亏，整段回撤改善很小</h2>
+<div id="risks" class="wrap"></div>
+<p>EB 同向持仓 12 组，其中 3 组合计亏损。直接禁止同方向第二仓的 D 同时删掉了不少盈利机会，在整段回测里赚得更少，最大回撤也更大。分开重启的 8 段 90 天中，D 最差损失 13.79 U，优于 EB 的 19.48 U，两者各有 5 段盈利。</p>
+<p>H 的第二仓使用 2.5% 预算，主动止盈仍至少净赚 4 U。最差组合由损失 15.05% 缩小至 11.97%，全期回撤只缩小约 0.19 个百分点。2025 年 H 期末 141.79 U，高于 EB 的 138.06 U。2026 年 1 至 11 月独立复算时，H 的 291.19 U 低于 EB 的 305.91 U。</p>
+<details><summary>查看预留挂单与组合损益的限制</summary><p>同一分钟按照 BTC、ETH 顺序处理。先报出的同向委托即使尚未成交，也会预占风险额度，避免利用这一分钟结束后才知道的结果。H 有 15 笔按减半预算处理，其中 3 笔最终没有同向仓位重叠。最差同向组合按两笔整单净利除以第一笔开仓前权益计算。同一笔持仓可能参与多组，不能将各组盈亏累加。</p></details></section>
+<section id="market"><span class="sec">04　行情切换与成交成本</span><h2>识别横盘后再开仓，仍然亏损</h2>
+<p>T 要求两币均缺少明确方向，且本币过去六小时至少两次穿过区间中点，才切到震荡交易。它比无条件叠加 J 少亏 7.66 U，但 194 笔震荡单仍亏 189.63 U。仅在这种环境补单、保留趋势交易的 F 最终也只剩 33.75 U。</p>
+<p>挂单会改变哪些单子能成交。独立震荡挂单 P 在 630 个提交过挂单的信号里成交 124 笔，扣成本前已亏 36.48 U。M 把普通趋势入场都改成挂单，标准成本期末为 207.30 U，双倍成本只剩 96.16 U。</p>
+<div class="wrap" id="costs"></div><p class="hint">返佣列均为标准交易路径期末一次加回手续费，不改变仓位，也不冲抵滑点。实际账户的费率和返佣资格未验证。成本或延迟变化会影响哪些单有资格入场，最终差值不能直接当作手续费。</p></section>
+<section id="month"><span class="sec">05　多空合计 / 23 个完整月</span><h2>把开够 40 笔与赚到钱分开看</h2>
+<p>实际连续账户的净胜率按开仓月归属整笔最终结果。另做每月重置本金的独立测试，防止早期大亏以后，仓位过小达不到固定的 4 U 门槛而影响后面的交易频率。两种统计都没有任何版本在任一个完整月同时达到开仓和净胜率要求。</p>
+<div id="monthly" class="wrap"></div>
+<details><summary>展开逐月明细</summary><label>查看版本<select id="detail"></select></label><div id="byMonth" class="wrap"></div><p class="hint">连续账户的整笔净利按开仓月汇总，包含跨月平仓的最终结果。每月重启在月底结算。0 笔的月份不计为达标。</p></details>
+<h3>从不同日期开始，最差的 30 天</h3><p>9 种典型方案各从 692 个起点重新跑满 30 天。下表固定标准成本，金额取期末余额，起始 100 U。相邻窗口重叠 29 天，不能直接解释为未来概率。无重叠窗口和双倍成本另见首月风险表。</p><div class="wrap" id="rolling"></div></section>
+<section id="recent"><span class="sec">06　新增行情 / 2026 年 12 月 24 日 21:00 至 26 日 19:45</span><h2>只看最近两天，结论会反过来</h2>
+<p>旧包里额外存在 35 小时历史数据，剔除后严格新增 2,805 分钟。单独在此处从 100 U 重启，W 的 11 笔交易净赚 7.77 U，末尾 2 笔按截止时刻结算。双倍成本后亏 2.87 U，等 3 分钟再入场亏 3.97 U。加入成交量筛选的 V 有 7 笔，赚 22.82 U，但在原全期损失 89.33 U。</p>
+<div class="wrap" id="new"></div>
+<p class="call warn">新增段是历史回放。EB 从这里独立起步没有成交。W 若从 2025 年初一路接着跑，此时的权益只剩 9.66 U，新增段没有新单。资金起点不同，能满足 4 U 净利门槛的机会也会不同。短段盈利不足以支持换策略。</p></section>
+<section id="orders"><span class="sec">07　交易记录</span><h2>逐笔检查</h2>
+<div class="form"><label>版本<select id="ver"></select></label><label>区间<select id="period"><option>原全期</option><option>新增46小时45分</option></select></label><label>筛选<select id="scope1"><option value="all">全部交易</option><option value="wave">只看震荡</option><option value="loss">只看净亏损</option><option value="profit">只看净盈利</option></select></label></div>
+<div class="kit"><button id="prev">上一页</button><span id="index"></span><button id="next">下一页</button></div>
+<div id="trades" class="wrap"></div><p class="hint">每笔净利已扣除进出手续费与滑点，加计带方向的历史资金收支。表内时间显示到分钟，含分钟内止损。完整毫秒时间戳见压缩包中的 out/orders.csv。</p></section>
+<section id="scope"><span class="sec">08　研究方法 / 可复核范围</span><h2>哪些证据可以用于下一轮</h2>
+<p class="call">暂留 EB 为研究基准。下一轮优先检验交易前能否识别足够大的可成交价差，并与不做震荡单的基准同时观察。将 H 的组合作为风险对照。当前数据不支持用普遍加单或统一被动成交来提高稳定性。</p>
+<ul>
+<li><b>震荡规则</b>　冻结之前 72 根完整 5 分钟标记线的最高与最低价。24 小时方向效率低于 0.30 时，当前 5 分钟线触及一侧 15% 边缘区又收回，收盘方向与反转一致、未过中点，等待完整的一分钟同向确认。止损取区间和探针外侧更远的极值，再留 0.25 倍已结束的 15 分钟 ATR。目标为另一侧往里 15% 的位置，距离至少两倍初始止损距离。只用价格与成交量代理，无法验证订单流吸收。</li>
+<li><b>环境与成交</b>　ER 为最近 24 个完整小时的首尾净变化绝对值除以每小时变化绝对值之和。中点穿越次数来自信号前 72 根五分钟线内每三根取一次收盘，趋势候选每 15 分钟判断，震荡候选每 5 分钟判断。已排队的趋势单继续有效。限价要求报价未穿过当前成交价，之后分钟价格至少穿过一跳。若成交与止损发生在同一分钟，保守按已成交并止损处理。</li>
+<li><b>费用和风险</b>　模拟单边市价手续费 5 基点，单边滑点 6 基点，被动入场手续费 2 基点。1 基点为 0.01%。主动止盈必须达到原目标并净赚至少 max(4 U, 实际保证金 × 80%)。超时、反向、失效或止损退出不受止盈条件限制。5% 保证金不能限制全仓单次亏损。最大回撤依据分钟开收及交易检查点计算，未包含所有瞬时价格。</li>
+<li><b>成交误差</b>　分钟内止损以触发价乘该分钟开盘成交价和标记价之比估算。EB 全期有 1 笔、W 有 3 笔的止损估价落在对应成交分钟区间以外，各版数量在总表中列明。无法从分钟数据还原完整盘口、真实排队和强平顺序。</li>
+<li><b>检验顺序</b>　先固定规则，再比较 2025 年和 2026 年 1 至 11 月，12 月单列。旧版已用过这些数据，时间分段验证仍受选样影响。新规则需两段均提高净利、不增加回撤、双倍成本不退步。震荡补单还须额外交易自身盈利且增加笔数。没有方案同时通过。真实资金与云端均未改动。</li></ul>
+<p class="hint">公开机制与行情字段参见 <a href="https://www.okx.com/zh-hans/help/how-to-calculate-the-contract-transaction-fee">OKX 手续费说明</a>、<a href="https://www.okx.com/zh-hans/help/perps-funding-fee-mechanism">资金费机制</a>与<a href="https://www.okx.com/docs-v5/en/">公开数据文档</a>。具体测试假设和历史输入见复算包。</p>
+</section><footer>潮汐研究室 · 研究数据均已内嵌，可离线查看。没有交易功能。</footer>
+</main><script>const d=@DATA@;
+const $=i=>document.getElementById(i),names=Object.keys(d.label),f=x=>x==null||x===''?'—':Number(x).toFixed(2),fmt=f,pc=x=>f(x)==='—'?'—':f(x)+'%',sg=x=>(+x>0?'+':'')+f(x);
+const get=(n,g='full',m='base')=>d.stats[[g,n,m].join('_')],color=x=>'<span class="'+(+x<0?'neg':'pos')+'">'+sg(x)+'</span>';
+function table(id,head,rows,i=-1){$(id).innerHTML='<table><thead><tr>'+head.split(' ').map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,j)=>'<tr class="'+(i===j?'sel':'')+'">'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+let a,b;
+@DRAW@
+const options=names.map(n=>'<option value="'+n+'">'+n+' · '+d.label[n]+'</option>').join('');
+for(const k of ['n','ver','detail']){$(k).innerHTML=options;$(k).value='J'}
+function show(){
+ const n=$('n').value,g=$('g').value;
+ if(g==='extend')$('m').value='base';$('m').disabled=g==='extend';
+ const m=$('m').value,x=get(n,g,m);
+ $('cards').innerHTML='<div>期末余额<b class="'+(+x.net<0?'neg':'pos')+'">'+f(x.end)+' U</b>净利 '+sg(x.net)+' U</div><div>净胜率<b>'+pc(x.wr)+'</b>'+x.w+' 胜 / '+x.count+' 笔</div><div>最大回撤<b class="neg">'+pc(x.dd)+'</b>最低权益 '+f(x.low)+' U</div><div>震荡单净利<b>'+sg(x.rangeNet)+' U</b>'+x.range+' 笔震荡 / '+x.oldN+' 笔趋势</div>';
+ $('span').textContent=x.start+' 至 '+x.stop+'　持仓时间占比 '+pc(x.held)+'　同向重叠 '+x.same+' 次　主动止盈 '+x.tp+' 笔';
+ $('bill').textContent='毛利 '+f(x.raw)+' U，手续费 '+f(x.fee)+' U，滑点 '+f(x.slip)+' U，资金费收支 '+sg(x.fund)+' U。假设期末返还手续费的 65%，期末余额 '+f(x.reb65)+' U。';
+ table('matrix','版本 余额 笔数 胜率 回撤 最低权益 每笔净利 震荡笔数 震荡净利 趋势净利 持仓占时',names.map(j=>{const z=get(j,g,m);return ['<button data-n="'+j+'">'+j+' · '+d.label[j]+'</button>',f(z.end),z.count,pc(z.wr),pc(z.dd),f(z.low),f(z.avg),z.range,color(z.rangeNet),color(z.oldNet),pc(z.held)]}),names.indexOf(n));
+ const line=i=>({id:i,curve:d.chart[i],start:get(i).start,stop:get(i).stop});
+ a=line(n);b=line('EB');$('line').textContent=n+' · '+d.label[n];$('day').max=a.curve.length-1;$('day').value=$('day').max;draw()
+}
+for(const k of ['m','g','n'])$(k).onchange=show;
+$('matrix').onclick=e=>{if(e.target.dataset.n){$('n').value=e.target.dataset.n;show()}};
+$('day').oninput=draw;window.addEventListener('resize',draw);
+const small=['EB','J','D','H','T','M','JP'];
+table('attr','版本 共同趋势数 共同净利变化 缺少趋势原净利 新增趋势净利 震荡净利 相比EB',d.signal.filter(v=>small.includes(v[0])&&v[1]==='原全期').map(v=>[v[0],v[2],...[3,5,7,8,9].map(i=>color(v[i]))]));
+table('risks','版本 同向组数 最差组合 单笔最差 亏超保证金笔数 回撤 期末',d.risk.filter(v=>['EB','D','H','J'].includes(v[0])).map(v=>[v[0],v[1],pc(v[2]),pc(v[5]),v[4],pc(get(v[0]).dd),f(get(v[0]).end)]));
+table('costs','版本 标准期末 返60% 返65% 双倍成本 延迟3分 严格挂单',names.map(n=>[n,f(get(n).end),f(get(n).reb60),f(get(n).reb65),...['double','late','strict'].map(m=>f(get(n,'full',m).end))]));
+table('monthly','版本 月开仓中位 最高 连续满40月 连续达75%月 同时达标月 重启满40月 重启盈利月 返65%盈利月 90天盈利段',d.gates.filter(v=>v[1]==='base').map(v=>[v[0],v[2],v[3],v[4],v[5],v[6],v[8],v[7],d.tally.find(r=>r[0]===v[0]&&r[1]==='base')[8],v[12]+'/8']));
+function detail(){table('byMonth','月份 连续笔数 净胜率 整笔净利 重启笔数 重启胜率 重启净利 重启回撤',d.month.filter(v=>v[1]==='base'&&v[0]===$('detail').value).map(v=>[v[2],v[3],pc(v[5]),color(v[6]),v[7],pc(v[9]),color(v[10]),pc(v[11])]))}
+$('detail').onchange=detail;detail();
+table('rolling','版本 盈利窗口 无单 余额中位 最差期末 最差起点 期间最低',d.windows.filter(v=>v[1]==='base'&&v[2]==='滚动').map(v=>[v[0],v[4],v[6],f(v[7]),f(v[8]),v[9].slice(0,10),f(v[10])]));
+table('new','版本 笔数 胜率 净利 回撤 双倍净利 延迟净利', ['EB','W','J','V','T','P'].map(n=>{const z=get(n,'new');return [n,z.count,pc(z.wr),color(z.net),pc(z.dd),color(get(n,'new','double').net),color(get(n,'new','late').net)]}));
+const reasons={TP:'止盈',SL:'硬止损',MOVE:'保护',END:'期末',OUT:'失效',TIME:'超时',TURN:'反转'};
+let page=0;
+function trades(){const list=d.hist.filter(v=>v[0]===$('ver').value&&v[1]===$('period').value&&({all:true,loss:v[20]<0,profit:v[20]>0,wave:v[4]==='range'})[$('scope1').value]).sort((x,y)=>x[5].localeCompare(y[5]));
+ const max=Math.max(1,Math.ceil(list.length/12));page=Math.max(0,Math.min(max-1,page));$('index').textContent='共 '+list.length+' 笔 · '+(page+1)+' / '+max;$('prev').disabled=!page;$('next').disabled=page+1>=max;
+ table('trades','币种 开仓 平仓 原因 净利 类型 保证金 名义价值 手续费 滑点 资金费',list.slice(page*12,page*12+12).map(v=>[v[2].slice(0,3)+v[3],v[5],v[6],reasons[v[7]]||v[7],color(v[20]),v[4]==='range'?'震荡':'趋势',f(v[10]),f(v[11]),f(v[17]),f(v[18]),f(v[19])]))}
+for(const k of ['period','ver','scope1'])$(k).onchange=()=>{page=0;trades()};
+$('prev').onclick=()=>{page--;trades()};$('next').onclick=()=>{page++;trades()};trades();show();
+</script></body></html>

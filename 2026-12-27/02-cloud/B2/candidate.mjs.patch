@@ -1,0 +1,15 @@
+--- reference\candidate.mjs
++++ B2\candidate.mjs
+@@ -15,7 +15,11 @@
+   if(t<=orig.bar+delay*M)continue;
+   const last=marks[s].m.get(t-M),level=orig.close*1.008;
+   if(!last||last[0]!==t-M)throw Error('missing mark price');
+-  if(last[2]>=level){
++  if(orig.hitAt===undefined){
++   if(last[2]>=level)queue.set(s,{...orig,hitAt:t});
++   continue;
++  }
++  if(t>orig.hitAt&&last[4]<last[1]&&last[4]<level){
+    queue.delete(s);
+    if(!held.has(s)&&indicators[s].trend<=0)offers.set(s,{...orig,close:level,type:{[mode]:'wait'}});
+   }

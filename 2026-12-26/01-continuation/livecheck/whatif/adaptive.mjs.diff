@@ -1,0 +1,11 @@
+--- adaptive.mjs
++++ whatif/adaptive.mjs
+@@ -28,7 +28,7 @@
+  if(rows.some((r,j)=>r[0]!==bar-(32-j)*SPAN))throw Error('15分钟线不连续');
+  const h=hour.slice(-24),hi=Math.max(...h.map(r=>r[2])),lo=Math.min(...h.map(r=>r[3]));
+  const level=(hour.at(-1)[4]-(hi+lo)/2)/Math.max(1e-12,hi-lo);
+- const trend=level>.15?1:level<-.15?-1:0;
++ const trend=level>.15?1:level<-.15?-1:Math.sign(hour.at(-1)[4]-ema(hour).at(-1));
+  let atr=0;
+  for(let j=18;j<32;j++)atr+=Math.max(rows[j][2],rows[j-1][4])-Math.min(rows[j][3],rows[j-1][4]);
+  atr/=14;

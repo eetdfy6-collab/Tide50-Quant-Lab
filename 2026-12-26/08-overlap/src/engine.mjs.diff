@@ -1,0 +1,92 @@
+--- base/src/engine.mjs
++++ src/engine.mjs
+@@ -1,10 +1,11 @@
++import {signals,regimes} from '../wave.mjs';
+ import assert from 'node:assert/strict';
+ import {pairs,M,H,Q,x,lots,tiers,cn,funds} from './inputs.mjs';
+ import {offersAt} from './offers.mjs';
+ import {sig,second,rangeTimes,decision} from '../regime.mjs';
+ export function simulate(id,lo,hi,lev,feeBp=5,slipBp=6,delay=1,config={}){
+  assert(['B','S','AS','AP','P','C','CP','L','LP','U','E','H','R2','V2','LR','LV','JX','KX','JR','B4','Z','LZ'].includes(id)&&lev===100);
+- const overlay=['R2','V2','LR','LV','JR'].includes(id),quiet=['V2','LV'].includes(id);
++ const wave=!!config.wave,overlay=['R2','V2','LR','LV','JR'].includes(id),quiet=['V2','LV'].includes(id);
+  const longWait=['JX','KX','JR'].includes(id);
+  const passive=!!config.passive,placed=new Map();
+  let outOfTape=0,makerOrders=0,skipped=0;
+@@ -49,7 +50,7 @@
+   cash+=r.gross-r.f;
+   if(why==='TP'||why==='LOCK')assert(r.net>=p.goal);
+   loses=r.net<0?loses+1:0;streak=Math.max(streak,loses);
+-  trades.push({s:p.s,d:p.d,kind:p.kind,setup:p.setup,signal:p.signal,in:p.time,out:t,rawIn:p.raw,rawOut:raw,
++  trades.push({reserved:p.reserved,tag:p.tag,s:p.s,d:p.d,kind:p.kind,setup:p.setup,signal:p.signal,in:p.time,out:t,rawIn:p.raw,rawOut:raw,
+    hitAt:p.hitAt,armed:p.armed,armNet:p.armNet,lockPeak:p.lockPeak,trailRaised:p.trailRaised,originStop:p.initial,backs:p.backs,state:p.state,passive:p.passive,quote:p.quote,entryFee:p.fee,second:p.second,quiet:p.quiet,volratio:p.volratio,firstBounce:p.firstBounce,expected:p.expected,box:p.box,origin:p.origin,ref:p.ref,m0:p.m0,target:p.lock||0,entry:p.entry,exit:r.exit,q:p.q,notional:p.N,margin:p.N/lev,before:p.before,edge:p.edge,stop:p.initial,take:p.take,goal:p.goal,fee:p.fee+r.f,
+    slip:r.slippage,funding:p.fund,gross:r.rawPnl,net:r.net,why,er:p.er,rate:p.rate,rv:p.rv,other:p.other,deep:p.deep,best:p.best});
+  }
+@@ -65,8 +66,9 @@
+   if(t%step===0){
+    bar=t;ind=sig.get(t);
+    // Skip idle quarters only if no signal could be due. Entry below always uses fully closed bars.
+-   hasRange=overlay&&rangeTimes.has(t);
++   hasRange=wave&&signals.has(t)||overlay&&rangeTimes.has(t);
+    want=pairs.filter(s=>{
++    if(config.solo||config.switch&&regimes.get(t)[s])return false;
+     const a=ind[s];if(!a.code[id]||a.start[id]<lo)return false;
+     if(a.code[id]<0){
+      const b=ind.BTCUSDT;
+@@ -129,9 +131,10 @@
+   if(hasRange){
+    const rt=Math.floor(t/(5*M))*5*M;
+    if(t>=rt+delay*M&&t<rt+5*M){
+-    for(const c of second.get(rt)||[]){
+-     if(c.start.R2<lo||quiet&&!c.quiet||config.withoutShort&&c.s==='BTCUSDT'&&c.code.R2<0)continue;
+-     setups.add(c.s+'/'+rt);
++    for(const c of signals.get(bar)||[]){
++     if(c.bar!==rt||rt<lo||config.sweep&&!c.box.crossed||config.volume&&c.ratio<1||config.flat&&!c.flat)continue;
++     const key=c.s+'/'+rt;
++     setups.add(key);
+      if(offers.has(c.s)||pos.has(c.s)||queue.has(c.s)||used[c.s]===rt)continue;
+      if(rt===bar&&want.includes(c.s))continue;
+      offers.set(c.s,c);
+@@ -152,15 +155,17 @@
+    const d=i.code[id],r=lots[s],px=x[s].m.get(t)[1],raw=x[s].tick.get(t)[1];
+    const ordinary=!['range','wait'].includes(i.type[id]),kind=i.type[id],edge=i.edges[id];
+    if(config.withoutShort&&s==='BTCUSDT'&&d<0||config.noEth&&s==='ETHUSDT'&&d<0||config.noFast&&kind==='fast')continue;
+-   const state=decision(i,d,kind,config.model);
++   const state=decision(source.wave?sig.get(bar)[s]:i,d,kind,config.model);
+    if(state.reject)continue;
+    if((ordinary||kind==='range')&&config.turn){
+     const b=x[s].m.get(t-M);
+-    if(d*(b[4]-b[1])<=0)continue;
+-   }
+-   const rest=ordinary&&state.rest;
++    if(d*(b[4]-b[1])<=0){if(kind==='range'&&!filters.has(s+'/'+i.bar))mark(i,s,'turn');continue}
++   }
++   const reserved=+([...pos.values()].some(z=>z.d===d)||submitted.some(([z])=>z.d===d));
++   if(config.block&&reserved){blocked.add(s+bar);continue}
++   const rest=ordinary&&(state.rest||config.makerAll)||kind==='range'&&config.makerW;
+    const round=d>0?Math.floor:Math.ceil;
+-   const quote=rest?round((ordinary?i.close*(1-d*.0022):edge+d*.25*i.atr)/r.tick)*r.tick:0;
++   const quote=rest?round((ordinary?i.close*(1-d*.0022):i.box.limit)/r.tick)*r.tick:0;
+    if(rest&&d*(raw-quote)<r.tick-1e-7){skipped++;continue}
+    if(rest&&(Math.abs(quote/i.close-1)>.005||(['breakout','fast','range'].includes(kind)&&d*(quote-edge)<=0)))continue;
+    if(rest&&kind==='range'&&d*(quote-i.box.mid)>=0)continue;
+@@ -184,7 +189,7 @@
+    if(config.tight&&ordinary&&d*(entry*(1+d*openFee)/i.close-1)>-.0022)continue;
+    if(id==='KX'&&!['wait','range'].includes(kind)&&d*(entry*(1+d*fee)/i.close-1)>-.0022)continue;
+    let dist=Math.min(.02,Math.max(.008,2*i.atr/(range?i.close:sig.get(i.bar)[s].close)));
+-   let budget=.05*eq*lev;
++   let budget=(config.half&&reserved?.025:.05)*eq*lev;
+    if(risk>0){
+     const occupied=[...pos.values()].filter(z=>z.d===d).reduce((n,z)=>n+z.N*(z.dist+.0022),0);
+     const freeRisk=Math.max(0,Math.min(eq*risk,eq*risk*1.5-occupied));
+@@ -211,8 +216,9 @@
+     if(!rest)mark(i,s,'opened');
+    }
+    assert(N<=budget+1e-6&&N>0&&d*(entry-stop)>0&&d*(take-entry)>0);
+-   const p={s,d,q,N,state,atr:i.atr,hitAt:i.hitAt,backs:0,edge,before:eq,time:t,entry,raw:rest?entry:raw,quote:raw,passive:rest,stop,initial:stop,take,dist,second:!!i.retest,quiet:i.quiet,volratio:i.ratio,firstBounce:i.firstBounce,origin:ext?.origin??i.bar,ref:ext?.reference??i.close,m0:px,fee:N*openFee,fund:0,goal,range,expected,box:range?i.box:null,
++   const p={reserved,tag:regimes.get(bar)[s]?1:0,s,d,q,N,state,atr:i.atr,hitAt:i.hitAt,backs:0,edge,before:eq,time:t,entry,raw:rest?entry:raw,quote:raw,passive:rest,stop,initial:stop,take,dist,second:!!i.retest,quiet:i.quiet,volratio:i.ratio,firstBounce:i.firstBounce,origin:ext?.origin??i.bar,ref:ext?.reference??i.close,m0:px,fee:N*openFee,fund:0,goal,range,expected,box:range?i.box:null,
+     tick:r.tick,setup:i.start[id],signal:i.bar,kind:i.type[id],er:i.er,rate:i.rate,rv:i.v,other:pos.size,deep:0,best:0};
++   if(rest&&range)mark(i,s,'queue');
+    if(rest)submitted.push([p,i,r]);else commit(p);
+   }
+   // Every simultaneous proposal was sized before looking at either candle's extrema.

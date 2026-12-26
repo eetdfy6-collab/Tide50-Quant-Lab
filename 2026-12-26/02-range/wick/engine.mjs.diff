@@ -1,0 +1,20 @@
+--- sim/engine.mjs
++++ wick/engine.mjs
+@@ -3,7 +3,7 @@
+ import {offersAt} from './offers.mjs';
+ import {sig} from './range.mjs';
+ export function simulate(id,lo,hi,lev,feeBp=5,slipBp=6,delay=1,config={}){
+- assert(['B','T','S','AT','AS','X','Y'].includes(id)&&[30,100].includes(lev));
++ assert(['B','T','S','AT','AS','X','Y'].includes(id)&&lev===100);
+  const step=Q,small=['X','Y'].includes(id);
+  const filters=new Map(),setups=new Set();
+  const mark=(i,s,reason)=>{filters.set(s+'/'+i.bar,reason)};
+@@ -127,7 +127,7 @@
+    const goal=range&&small?0:Math.max(4,.8*N/lev);
+    let expected=0;
+    if(range){
+-    stop=(d>0?Math.floor:Math.ceil)((edge-d*.25*i.atr)/r.tick)*r.tick;
++    stop=(d>0?Math.floor:Math.ceil)(((config.wick?i.box.extreme:edge)-d*.25*i.atr)/r.tick)*r.tick;
+     take=(d>0?Math.ceil:Math.floor)((d>0?i.box.high:i.box.low)/r.tick)*r.tick;
+     dist=d*(entry-stop)/entry;
+     if(dist<=0||dist>.02){mark(i,s,'stop');continue}

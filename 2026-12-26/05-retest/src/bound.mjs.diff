@@ -1,0 +1,21 @@
+--- src/engine.mjs
++++ src/bound.mjs
+@@ -128,6 +128,8 @@
+    const d=i.code[id],r=lots[s],px=x[s].m.get(t)[1],raw=x[s].tick.get(t)[1];
+    const ordinary=!['range','wait'].includes(i.type[id]),kind=i.type[id],edge=i.edges[id];
+    if(config.withoutShort&&s==='BTCUSDT'&&d<0||config.noEth&&s==='ETHUSDT'&&d<0||config.noFast&&kind==='fast')continue;
++   // Extra diagnostic only. Precedence for a simultaneous unfilled proposal is fixed too.
++   if(config.oneSide&&([...pos.values()].some(p=>p.d===d)||submitted.some(a=>a[0].d===d)))continue;
+    if(ordinary&&config.turn){
+     const b=x[s].m.get(t-M);
+     if(d*(b[4]-b[1])<=0)continue;
+@@ -212,7 +214,8 @@
+     if(d*(a[d>0?3:2]-p.stop)<=0){
+      const approx=p.stop*z[1]/a[1];
+      if(approx<z[3]-1e-8||approx>z[2]+1e-8)outOfTape++;
+-     close(p,approx,t+M-1,p.protected?'MOVE':'SL');
++     const bound=config.wick==='bad'?(d>0?z[3]:z[2]):config.wick==='clip'?Math.min(z[2],Math.max(z[3],approx)):approx;
++     close(p,bound,t+M-1,p.protected?'MOVE':'SL');
+     }
+    }
+    if(!test(t,'close',4))break;

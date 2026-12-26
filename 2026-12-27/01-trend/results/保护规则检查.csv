@@ -1,0 +1,13 @@
+﻿g,m,netDelta,drawdownDelta,lostMovesC,lostMovesP,netPass,riskPass,winPass
+dev,base,0.106604742,0.0,0,0,1,1,
+dev,double,-7.312899811,-0.950263499,11,0,0,1,1
+check,base,-26.489795039,0.017240151,0,0,0,0,
+check,double,3.055667929,-0.07868271,16,0,1,1,1
+outside,base,0.0,0.0,0,0,1,1,
+outside,double,2.455641379,-1.418694233,3,0,1,1,1
+hold,base,0.0,0.0,0,0,1,1,
+hold,double,0.471050547,-0.460644884,1,0,1,1,1
+recent,base,0.218607955,0.0,0,0,1,1,
+recent,double,-10.389411329,1.042862703,2,0,0,0,1
+all,base,-62.936355128,0.0,0,0,0,1,
+all,double,-33.168843037,3.263465027,29,0,0,0,1

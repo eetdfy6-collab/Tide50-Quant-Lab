@@ -1,0 +1,9 @@
+--- archive/src/source-signals.mjs
++++ src/source-signals.mjs
+@@ -1,5 +1,5 @@
+ import assert from 'node:assert/strict';
+-import {derive} from '../prior/base/prior/frozen/base/archive/frozen/core/candidate.mjs';
++import {derive} from '../archive/prior/base/prior/frozen/base/archive/frozen/core/candidate.mjs';
+ import {x,bars,H,Q,FIVE,pairs,begin,until,cn,test} from './inputs.mjs';
+ const ema=rows=>{const a=[rows[0][4]];for(const p of rows.slice(1))a.push(a.at(-1)+2/21*(p[4]-a.at(-1)));return a;};
+ export const variants=process.argv.includes('--stage2')?[...'HIJ']:[...'ABCDEFG'];

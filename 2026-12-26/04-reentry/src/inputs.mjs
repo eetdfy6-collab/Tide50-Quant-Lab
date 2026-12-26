@@ -1,0 +1,56 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+export const home=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..','prior','frozen','base');
+process.env.TIDE_BARS=path.join(home,'archive/frozen/core/inputs/wave100');
+process.env.TIDE_CODE=path.join(home,'archive/frozen/core/inputs/code');
+export const {M,H,DAY,from,Q,to,cn,pairs,map,x,funds,date,aggregate,collect,FIVE,lots,tiers,bars}=await import('../prior/frozen/base/archive/frozen/core/data.mjs');
+export const extra=process.argv.includes('--extra'),unseen=extra||process.argv.includes('--unseen');
+export const nov=process.argv.includes('--nov');
+export const fresh=unseen||nov||process.argv.includes('--new');
+export const may=process.argv.includes('--may'),reserve=fresh||may||process.argv.includes('--reserve');
+export const march=process.argv.includes('--march'),test=process.argv.includes('--april')||march;
+export const begin=Date.parse(extra?'2025-07-01T00:00:00+08:00':unseen?'2025-09-01T00:00:00+08:00':'2025-11-01T00:00:00+08:00'),until=extra?Date.parse('2025-09-01T00:00:00+08:00'):unseen?Date.parse('2025-11-01T00:00:00+08:00'):to;
+const nov1=Date.parse('2025-11-01T00:00:00+08:00'),dec1=Date.parse('2025-12-01T00:00:00+08:00');
+const chunks=unseen?[[begin,until,extra?'../../../fresh':'../../hold']]:[[nov1,dec1,'../nov'],[dec1,date('01-01'),'../new'],[date('01-01'),date('03-01'),'hold'],[date('03-01'),date('04-01'),'archive/frozen/march'],[date('04-01'),date('05-01'),'archive/frozen/april'],[date('05-01'),date('06-01'),'may'],[date('06-01'),from,'archive/frozen/core/holdout']];
+let overlap=0;
+for(const [begin,end,folder] of chunks)for(const s of pairs){
+ const b=x[s],file=path.join(home,folder,s.slice(0,3)+'.json');
+ const z=JSON.parse(fs.readFileSync(file,'utf8'));
+
+ assert(z.end===end&&z.start===begin-8*H&&z.m.length===(end-z.start)/M&&z.deals.length===z.m.length&&z.warm.length===100);
+ const add=(name,t,row)=>{
+  if(b[name].has(t)){overlap++;assert(row.every((v,i)=>Math.abs(v-b[name].get(t)[i])<1e-7),[s,name,cn(t)])}
+  else b[name].set(t,row);
+ };
+ z.warm.forEach((r,i)=>{const t=begin+(i-100)*H;add('hour',t,[t,...r])});
+ for(let t=z.start;t<end;t+=M){
+  const i=(t-z.start)/M;
+  add('m',t,[t,...z.m[i]]);add('tick',t,[t,...z.deals[i]]);
+ }
+ for(let t=z.start;t<end;t+=FIVE){
+  add('five',t,aggregate(collect(b.m,t,M,5),t));
+  add('v',t,[t,0,0,0,0,collect(b.tick,t,M,5).reduce((n,a)=>n+a[5],0)]);
+  if(t%H===0)add('hour',t,aggregate(collect(b.m,t,M,60),t));
+ }
+ const all=new Map(b.f);
+ for(const [t,rate] of z.f){
+  if(all.has(t))assert(Math.abs(rate-all.get(t))<1e-12);
+  all.set(t,rate);
+  if(t>=begin&&(t<end||unseen&&t===end)){
+   if(!funds.has(t))funds.set(t,[]);
+   funds.get(t).push({s,rate,price:b.m.get(t-M)[4]});
+  }
+ }
+ assert.equal(z.f.length,(end-z.start)/(8*H)+1);
+ b.f=[...all].sort((a,b)=>a[0]-b[0]);
+}
+console.log('INPUT',cn(begin),cn(until),(until-begin)/M,'minutes per symbol');
+
+for(let t=begin;t<until;t+=M){
+ for(const s of pairs)assert(x[s].m.has(t)&&x[s].tick.has(t));
+ if(t%(8*H)===0)assert.equal(new Set(funds.get(t)?.map(v=>v.s)).size,2);
+ if(funds.has(t))assert.equal(funds.get(t).length,2);
+}
+console.log('PASS continuity',overlap);

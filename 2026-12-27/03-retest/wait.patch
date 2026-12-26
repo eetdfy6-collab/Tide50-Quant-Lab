@@ -1,0 +1,71 @@
+--- measure.mjs
++++ wait.mjs
+@@ -110,7 +110,21 @@
+ }
+ output(label+'-features',features);output(label+'-labels',outcomes);
+ console.log('PASS frozen',label,features.length,'candidates',full.length,'periods');
+-const names=['A','R','H','V','D','J','C','U','M'];
++const names=['W','Y'];
++const allow=new Map(),tracking=[];
++for(const z of features){
++ const arrival=z.t+Q;
++ const cur=timetable.get(arrival)?.[z.s];
++ if(!cur||cn(arrival)===cn(Date.parse(z.lo.replace(' ','T')+':00+08:00')+15*day))continue;
++ assert(cur.bar===arrival);
++ const d=z.d,accept=cur.code.B?'other':d*cur.trend<0?'against':d*(cur.close-z.E)<=0?'lost':d*(cur.close-z.C)<=0?'stalled':'ok';
++ const high=d*(cur.close-(d>0?z.high:z.low))>0;
++ tracking.push({k:z.key,arrival:cn(arrival),original:z.C,newRef:cur.close,age:z.age,accept,high,moveBP:1e4*d*(cur.close/z.C-1)});
++ if(accept!=='ok')continue;
++ const next={...cur,code:{B:d},type:{B:'retest'},edges:{B:z.E},start:{B:z.originMs}};
++ allow.set(key(z.s,arrival),{next,high});
++}
++output(label+'-gate',tracking);
+ const runs=names.flatMap(n=>[n,n+'2']);
+ let nmatch=0,matches=0;
+ function trial(g,lo,hi){
+@@ -121,7 +135,7 @@
+   if(t%Q===0)inds=timetable.get(t);
+   const lastQ=Math.floor(t/Q)*Q,quotes=map(s=>({price:x[s].m.get(t)[1],trade:x[s].tick.get(t)[1],ts:t})),candles=map(s=>x[s].m.get(t-M));
+   const rates=(funds.get(t)||[]).map(r=>({...r,t}));
+-  const maybe=t-lastQ>=M&&t-lastQ<5*M&&pairs.some(s=>inds[s].code.B);
++  const maybe=t-lastQ>=M&&t-lastQ<5*M&&pairs.some(s=>inds[s].code.B||allow.has(key(s,lastQ)));
+   for(const n of runs){
+    const d=accounts[n];if(d.complete)continue;
+    const e=n.endsWith('2')?stress:standard;
+@@ -131,7 +145,12 @@
+    }
+    const sel=maybe?map(s=>{
+     const i=inds[s];
+-    if(i.type.B!=='retest'||byKey.get(key(s,lastQ)).accept[n[0]])return i;
++    const late=allow.get(key(s,lastQ));
++    if(late&&(n[0]==='W'||late.high)){
++     assert(!i.code.B&&t>=late.next.bar+M);
++     return late.next;
++    }
++    if(i.type.B!=='retest')return i;
+     return {...i,code:{}};
+    }):inds;
+    e.tick(d,{t,quotes,candles,inds:sel,rules,rates});
+@@ -148,8 +167,13 @@
+   for(const z of d.ledger.filter(r=>r.net!==null)){
+    const o=d.ledger.find(a=>a.net===null&&a.n===z.n);
+    assert(o.t>=o.signal+M&&o.margin<=.05*o.eqBefore+1e-7);
+-   const k=key(o.s,o.signal);
+-   if(o.reason==='retest')assert(byKey.get(k).accept[n[0]]&&byKey.get(k).originMs===o.setup);
++   const k=key(o.s,o.reason==='retest'?o.signal-Q:o.signal);
++   if(o.reason==='retest'){
++    const z=byKey.get(k);assert(z.originMs===o.setup&&o.t>=z.t+Q+M);
++    const current=x[z.s].m.get(o.signal-M)[4];
++    assert(z.d*(current-z.C)>0&&z.d*(current-z.E)>0);
++    if(n[0]==='Y')assert(z.d*(current-(z.d>0?z.high:z.low))>0);
++   }
+    if(z.reason==='主动止盈')assert(z.net>=o.goal-1e-7);
+    const entryRaw=x[o.s].tick.get(o.t)[1],exitRaw=z.t===hi?x[o.s].tick.get(hi-M)[4]:x[o.s].tick.get(z.t)[1];
+    const gross=o.q*(exitRaw-entryRaw),slip=gross-o.q*(z.fill-o.fill);
+@@ -167,5 +191,5 @@
+  }
+ }
+ for(const batch of full)trial(...batch);
+-output(label+'-orders',trades);output(label+'-accounts',results);
++output(label+'-later-orders',trades);output(label+'-later-accounts',results);
+ console.log('PASS replay',label,results.length,'accounts',trades.length,'trades',nmatch,'prior runs',matches,'matched orders');

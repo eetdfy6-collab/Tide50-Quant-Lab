@@ -1,0 +1,15 @@
+﻿目录,内容,原工作包名称,原工作包SHA256,包内文件数,便携化调整数（不含根校验表）,结果,说明,核验入口
+2026-12-26/01-continuation,回踩与延续,独立波段-离线复核.zip,1aaa1d1ace32000d73b8e901b87aec8f94ff45b2e258718ce270cf9d9b7fa7bf,198,0,2026-12-26/01-continuation/独立波段复盘.html,2026-12-26/01-continuation/离线核验.md,verify.py
+2026-12-26/02-range,100 倍震荡研究,100倍震荡研究-离线包.zip,0128949eb546ddd990bf2ee5692a558701732697e24a71d3ec73edce1e50e34a,254,0,2026-12-26/02-range/results/100倍独立波段复核.html,2026-12-26/02-range/读我.md,check.py
+2026-12-26/03-execution,确认与成交价格,100倍波段-确认与成交价格-离线包.zip,55e545cc8e2f6796977343a4b1c7d1bbbab5a8333e13730ef418a4c9b2d80c39,200,0,2026-12-26/03-execution/reports/100倍波段研究.html,2026-12-26/03-execution/阅读与复算.md,check.py
+2026-12-26/04-reentry,二次试探,100倍波段-二次试探-离线复算包.zip,72542e133ca66982921adb84a8660202b0d2b323bf2cf732ad8eeb12dad0e240,140,0,2026-12-26/04-reentry/reports/二次试探研究.html,2026-12-26/04-reentry/补充说明.md,verify.py
+2026-12-26/05-retest,成交与回踩,100倍成交与回踩-完整离线复算.zip,9c5535c83fe253119d39eb1e733a5c51b30326e8e71c355695c4b7dca2bff696,167,0,2026-12-26/05-retest/reports/100倍成交与回踩研究.html,2026-12-26/05-retest/阅读与复算.md,verify.py
+2026-12-26/06-regime,行情切换,100倍行情切换-完整离线复算.zip,54e9f46bec9a2917ba2a27e07c988effb6996905c7d1e4a8224b9aa093a56bb5,151,1,2026-12-26/06-regime/reports/行情切换研究.html,2026-12-26/06-regime/研究说明.md,verify.py
+2026-12-26/07-priorities,四项 P0 复核,四项P0研究与复算.zip,df01caaad844e897745601c42ce3a0b2a95d2ab0190d051aa586751b35785e90,153,0,2026-12-26/07-priorities/reports/四项P0研究.html,2026-12-26/07-priorities/复算说明.md,verify.py
+2026-12-26/08-overlap,震荡与同向风险,震荡与双币复算.zip,d134b125cd395fcb90bbcccb32068f6d9b69a25fd95b29271014a14e934b13e7,302,1,2026-12-26/08-overlap/reports/震荡与双币复核.html,2026-12-26/08-overlap/复算说明.md,verify.py
+2026-12-26/09-state,行情识别,行情识别复算.zip,36a7f9736937615f2cc172624e740ac97775efae54412760183b2a219bed3d6b,1599,2,2026-12-26/09-state/results/行情识别复核.html,2026-12-26/09-state/复算说明.md,verify.py
+2026-12-26/10-flow,订单流与持仓量,订单流与持仓量复算.zip,8e249e0ecfd5d3ff455f440047a2db862c629567ee212447ed1591f7e1185238,609,0,2026-12-26/10-flow/results/订单流与持仓量复核.html,2026-12-26/10-flow/复算说明.md,verify.py
+2026-12-27/01-trend,趋势成交与亏损,趋势成交与亏损复算.zip,9bb5e9e894f379f27337a7d0c533caa7548901e7a329f029bf4c9596ec769eca,2681,0,2026-12-27/01-trend/results/趋势成交与亏损复核.html,2026-12-27/01-trend/复算说明.md,verify.py
+2026-12-27/02-cloud,云端原版与实验版对账,云端规则复核.zip,aa0c3f5e1e063a8692e5d7eb24bbc15285a6709f617251a404a1dc14a3253eba,76,2,2026-12-27/02-cloud/云端原版与研究版对账.md,2026-12-27/02-cloud/检验约定.md,verify_cloud.py
+2026-12-27/03-retest,真假回踩识别,真假回踩复算.zip,b148ebd09daaf1ec8525ae11cf5e5279b95e8441f94b259bcd1680a31338ffcf,1435,1,2026-12-27/03-retest/results/真假回踩研究.html,2026-12-27/03-retest/研究结论与复算.md,verify.py
+2026-12-27/04-feed,行情接口修复,行情接口修复与测试.zip,ba47b094b06cce4da45fa75b3348a98e541a006e9912c8e25e36b8acf55e2b97,24,1,2026-12-27/04-feed/行情接口修复记录.md,2026-12-27/04-feed/BTC云端取价对比.csv,verify_offline.py

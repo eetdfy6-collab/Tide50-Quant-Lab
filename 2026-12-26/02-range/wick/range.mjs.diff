@@ -1,0 +1,11 @@
+--- sim/range.mjs
++++ wick/range.mjs
+@@ -21,7 +21,7 @@
+  const d=down&&prev[4]>low&&f.close<mid?1:up&&prev[4]<high&&f.close>mid?-1:0;
+  if(!d)continue;
+  const crossed=d===1?last[3]<bottom:last[2]>top;
+- f.box={bottom,top,low,high,mid,crossed};
++ f.box={bottom,top,low,high,mid,crossed,extreme:d>0?last[3]:last[2]};
+  touch++;if(crossed)sweep++;
+  for(const id of ['T','AT','S','AS','X','Y']){
+   if(f.code[id]||(!crossed&&['S','AS','Y'].includes(id)))continue;

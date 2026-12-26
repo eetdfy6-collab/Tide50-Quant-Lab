@@ -1,0 +1,40 @@
+--- original/engine.mjs
++++ updated/engine.mjs
+@@ -3,3 +3,3 @@
+ export const H=3600000,M=60000,SPAN=15*M,DAY=24*H,LIFE=15*DAY;
+-export const RUN='tide100-pull-v1',LEVERAGE=30,F=.0005,SL=.0006;
++export const RUN='tide100-pull-v1',LEVERAGE=100,F=.0005,SL=.0006;
+ export const pairs=Object.freeze(['BTCUSDT','ETHUSDT']);
+@@ -8,2 +8,15 @@
+ const closeTo=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x-y)<1e-6;
++// Existing simulation only. Keep all recorded trades, the run key, balance and original expiry.
++export function migratePaper(d,t){
++ if(d.policy?.leverage!==30)return false;
++ ok(d.mode==='paper'&&d.version===RUN&&d.venue==='OKX'&&!d.leverageChange&&d.policy.strategy==='pull');
++ ok(Number.isSafeInteger(d.entries)&&d.entries>=0&&Number.isFinite(t)&&t>=d.last);
++ d.leverageChange={from:30,to:LEVERAGE,through:d.entries,at:t};
++ d.policy={...d.policy,leverage:LEVERAGE};
++ note(d,t,'独立模拟 · 后续新仓调整为 100 倍');
++ return true;
++}
++function leverageFor(d,n){
++ return d.leverageChange&&n<=d.leverageChange.through?d.leverageChange.from:LEVERAGE;
++}
+ export function create(t){
+@@ -68,3 +81,3 @@
+  const q=dir*Math.floor(budget/(entry*r.step)+1e-10)*r.step,N=Math.abs(q)*entry;
+- const occupied=Object.entries(d.positions).reduce((n,[k,p])=>n+Math.abs(p.q)*d.quotes[k].price/LEVERAGE,0);
++ const occupied=Object.entries(d.positions).reduce((n,[k,p])=>n+Math.abs(p.q)*d.quotes[k].price/leverageFor(d,p.n),0);
+  if(!q||q*dir<=0||Math.abs(q)<r.minqty-1e-12||Math.abs(q)>r.maxqty||eq-occupied<N/LEVERAGE+N*F+Math.max(0,q*(entry-px)))return '可用余额或数量受限';
+@@ -132,2 +145,6 @@
+  ok(d.mode==='paper'&&d.venue==='OKX'&&d.version===RUN&&d.end-d.start===LIFE&&d.last>=d.start&&d.last<=d.end);
++ if(d.leverageChange){
++  const a=d.leverageChange;
++  ok(a.from===30&&a.to===LEVERAGE&&Number.isSafeInteger(a.through)&&a.through>=0&&a.through<=d.entries&&a.at>=d.start);
++ }
+  ok(Object.entries(policy).every(([k,v])=>d.policy[k]===v));
+@@ -140,3 +157,3 @@
+    ok(!pending[r.s]&&r.n===++n&&r.signal>d.start&&r.setup>d.start&&r.signal<=r.t);
+-   ok(r.margin<=.05*r.eqBefore+1e-7&&closeTo(r.notional,r.margin*LEVERAGE)&&closeTo(r.notional,Math.abs(r.q)*r.fill)&&r.goal>=4);
++   ok(r.margin<=.05*r.eqBefore+1e-7&&closeTo(r.notional,r.margin*leverageFor(d,r.n))&&closeTo(r.notional,Math.abs(r.q)*r.fill)&&r.goal>=4);
+    pending[r.s]=r;

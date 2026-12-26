@@ -1,0 +1,10 @@
+--- engine.mjs
++++ flow-engine.mjs
+@@ -72,6 +72,7 @@
+    want=pairs.filter(s=>{
+     if(config.solo||config.switch&&regimes.get(t)[s])return false;
+     const a=ind[s];if(!a.code[id]||a.start[id]<lo)return false;
++    if(config.trendOK&&!config.trendOK(s,t,a.code[id]))return false;
+     if(a.code[id]<0){
+      const b=ind.BTCUSDT;
+      if(s==='BTCUSDT'&&(config.withoutShort||config.BX&&!(b.dir24<0&&ind.ETHUSDT.dir24<0)))return false;

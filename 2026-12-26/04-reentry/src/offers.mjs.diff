@@ -1,0 +1,21 @@
+--- prior/link/offers.mjs
++++ src/offers.mjs
+@@ -1,7 +1,7 @@
+ // Offline paper experiment only. No deployment or exchange API access.
+ // Input: 32 fully closed 15m mark candles, 100 hourly candles, and either
+ // null (price screening) or 21 matched arrays of [timestamp, volume].
+-import {derive as screen} from '../frozen/base/archive/frozen/core/adaptive.mjs';
++import {derive as screen} from '../prior/frozen/base/archive/frozen/core/adaptive.mjs';
+ export const derive=(rows,hours,volumes)=>screen(rows,hours,volumes,'surge');
+ const M=60_000;
+ const allowed=new Set(['BTCUSDT','ETHUSDT']);
+@@ -24,7 +24,8 @@
+   const a=indicators[s],side=a.code[mode];
+   if(!allowed.has(s)||![-1,1].includes(side))throw Error('unsupported price signal');
+   if(queue.has(s)||offers.has(s)||held.has(s)||used[s]===a.bar)continue;
+-  if(t<a.bar+delay*M||t-a.bar>=5*M)continue;
++  const extended=['JX','KX','JR'].includes(mode)&&!(s==='BTCUSDT'&&side<0);
++   if(t<a.bar+delay*M||t-a.bar>=(extended?15:5)*M)continue;
+   if(s==='BTCUSDT'&&side<0&&a.type[mode]!=='range'){queue.set(s,a);used[s]=a.bar}
+   else offers.set(s,a);
+  }

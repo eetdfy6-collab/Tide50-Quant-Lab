@@ -1,0 +1,37 @@
+--- prior/src/inputs.mjs
++++ src/inputs.mjs
+@@ -2,24 +2,26 @@
+ import path from 'node:path';
+ import {fileURLToPath} from 'node:url';
+ import assert from 'node:assert/strict';
+-export const home=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..','base','prior','frozen','base');
++export const home=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..','prior','base','prior','frozen','base');
+ process.env.TIDE_BARS=path.join(home,'archive/frozen/core/inputs/wave100');
+ process.env.TIDE_CODE=path.join(home,'archive/frozen/core/inputs/code');
+-export const {M,H,DAY,from,Q,to,cn,pairs,map,x,funds,date,aggregate,collect,FIVE,lots,tiers,bars}=await import('../base/prior/frozen/base/archive/frozen/core/data.mjs');
+-export const group=process.argv[2],join=group==='joined',hold=group==='hold';
+-assert(['continuous','fresh','isolated','joined','hold'].includes(group));
+-export const extra=group==='fresh',unseen=extra||group==='isolated'||hold;
++export const {M,H,DAY,from,Q,to,cn,pairs,map,x,funds,date,aggregate,collect,FIVE,lots,tiers,bars}=await import('../prior/base/prior/frozen/base/archive/frozen/core/data.mjs');
++export const group=process.argv[2],full=group==='full',join=group==='joined'||full,hold=group==='hold',oos=group==='oos';
++assert(['continuous','fresh','isolated','joined','hold','full','oos'].includes(group));
++export const extra=group==='fresh',unseen=oos||extra||group==='isolated'||hold;
+ export const nov=process.argv.includes('--nov');
+ export const fresh=unseen||nov||process.argv.includes('--new');
+ export const may=process.argv.includes('--may'),reserve=fresh||may||process.argv.includes('--reserve');
+ export const march=process.argv.includes('--march'),test=process.argv.includes('--april')||march;
+-export const begin=Date.parse(join||hold?'2025-05-01T00:00:00+08:00':extra?'2025-07-01T00:00:00+08:00':unseen?'2025-09-01T00:00:00+08:00':'2025-11-01T00:00:00+08:00'),until=hold?Date.parse('2025-07-01T00:00:00+08:00'):extra?Date.parse('2025-09-01T00:00:00+08:00'):unseen?Date.parse('2025-11-01T00:00:00+08:00'):to;
++export const begin=Date.parse(full||oos?'2025-03-01T00:00:00+08:00':join||hold?'2025-05-01T00:00:00+08:00':extra?'2025-07-01T00:00:00+08:00':unseen?'2025-09-01T00:00:00+08:00':'2025-11-01T00:00:00+08:00'),until=oos?Date.parse('2025-05-01T00:00:00+08:00'):hold?Date.parse('2025-07-01T00:00:00+08:00'):extra?Date.parse('2025-09-01T00:00:00+08:00'):unseen?Date.parse('2025-11-01T00:00:00+08:00'):to;
+ const nov1=Date.parse('2025-11-01T00:00:00+08:00'),dec1=Date.parse('2025-12-01T00:00:00+08:00');
+-const chunks=unseen?[[begin,until,hold?'../../../../hold':extra?'../../../fresh':'../../hold']]:[[nov1,dec1,'../nov'],[dec1,date('01-01'),'../new'],[date('01-01'),date('03-01'),'hold'],[date('03-01'),date('04-01'),'archive/frozen/march'],[date('04-01'),date('05-01'),'archive/frozen/april'],[date('05-01'),date('06-01'),'may'],[date('06-01'),from,'archive/frozen/core/holdout']];
++const chunks=unseen?[[begin,until,oos?'../../../../../march':hold?'../../../../hold':extra?'../../../fresh':'../../hold']]:[[nov1,dec1,'../nov'],[dec1,date('01-01'),'../new'],[date('01-01'),date('03-01'),'hold'],[date('03-01'),date('04-01'),'archive/frozen/march'],[date('04-01'),date('05-01'),'archive/frozen/april'],[date('05-01'),date('06-01'),'may'],[date('06-01'),from,'archive/frozen/core/holdout']];
+ if(join){
+  const j=Date.parse('2025-07-01T00:00:00+08:00'),p=Date.parse('2025-09-01T00:00:00+08:00');
+- chunks.unshift([begin,j,'../../../../hold'],[j,p,'../../../fresh'],[p,nov1,'../../hold']);
++ const may1=Date.parse('2025-05-01T00:00:00+08:00');
++ chunks.unshift([may1,j,'../../../../hold'],[j,p,'../../../fresh'],[p,nov1,'../../hold']);
+ }
++if(full)chunks.unshift([begin,Date.parse('2025-05-01T00:00:00+08:00'),'../../../../../march']);
+ let overlap=0;
+ for(const [begin,end,folder] of chunks)for(const s of pairs){
+  const b=x[s],file=path.join(home,folder,s.slice(0,3)+'.json');
