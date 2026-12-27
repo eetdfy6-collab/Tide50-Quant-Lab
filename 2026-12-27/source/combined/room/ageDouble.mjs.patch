@@ -1,0 +1,13 @@
+--- waves/ageDouble.mjs
++++ room/ageDouble.mjs
+@@ -89,6 +89,10 @@
+  const stop=rounded(entry*(1-dir*dist),r.tick,dir>0),take=rounded(entry*(1+dir*dist*2),r.tick,dir<0);
+  const margin=N/LEVERAGE,fee=N*F,goal=Math.max(4,.8*margin);
+  ok(margin<=.05*eq+1e-7&&dir*(entry-stop)>0&&dir*(take-entry)>0&&q*dir>0&&(i.passPrice!=null||Math.abs(px/entry-1)<.01));
++ if(kind==='tap'&&d.judge){
++  const veto=d.judge(d,{t,q,entry,margin,goal,take,eq,F,SL,tick:r.tick,step:r.step});
++  if(veto)return veto;
++ }
+  const n=++d.entries;
+  d.positions[s]={n,s,q,d:dir,entry,stop,initialStop:stop,take,dist,margin,notional:N,fee,fund:0,since:t,kind,goal,protected:false,tick:r.tick,signal:i.bar,setup:i.start.B};
+  d.ledger.push({n,t,s,action:dir>0?'开多':'开空',q,fill:entry,net:null,fee,eqBefore:eq,margin,notional:N,reason:kind,signal:i.bar,setup:i.start.B,edge,ratio:i.v,er:i.er,goal,stop,take});

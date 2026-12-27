@@ -1,0 +1,105 @@
+--- A2/engineR.mjs
++++ A2/p0engine.mjs
+@@ -48,6 +48,10 @@
+  if(!q.trade)d.fallback++;
+  d.cash+=v.pnl;d.fees+=v.fee;d.realized+=v.net;d.closed++;d.wins+=+(v.net>0);
+  d.ledger.push({n:p.n,t,s,action:p.d>0?'平多':'平空',q:p.q,fill:v.fill,fee:v.fee,fund:p.fund,net:v.net,reason,proxy:!q.trade});
++
++ if((d.variant==='H'&&reason==='主动止盈')||(d.variant==='G'&&reason==='提前止盈')){
++  d.cool[s+'_'+p.d]=t;
++ }
+  delete d.positions[s];note(d,t,s+' · '+reason);
+ }
+ export function settle(d,{s,t,rate,price}){
+@@ -74,6 +78,13 @@
+  if(Object.keys(d.positions).length>=2)return '已有两仓';
+  if(!quote.trade)return '等待成交行情';
+  if(r.maxLever<LEVERAGE)return '合约杠杆不足';
++
++ const stamp=d.cool[s+'_'+dir];
++ if(stamp&&i.bar-SPAN<stamp){
++  ok(['G','H'].includes(d.variant));
++  d.blocks[s+'_'+i.bar]={s,dir,stamp,signal:i.bar,at:t,kind};
++  return '旧确认线';
++ }
+  if((kind==='breakout'||kind==='fast')&&(dir*(px-edge)<=0||dir*(px-i.close)>.5*i.atr))return '复核未通过';
+  if(Math.abs(px/i.close-1)>.005)return '价格偏离';
+  if(kind==='retest'&&d.passive)return d.passive(d,s,t,i,r,mark(d,t).eq);
+@@ -121,17 +132,19 @@
+   else if(dir*(px-p.take)>=0&&quotes[s].trade&&fillExit(p,quotes[s].trade).net>=p.goal)exit(d,s,t,'主动止盈');
+   else if(i&&i.bar>p.since&&dir*i.trend<0)exit(d,s,t,'小时区间反向');
+   else if(t-p.since>=12*H)exit(d,s,t,'持仓超时');
+-  else if(p.kind==='fast'&&['X','S','D'].includes(d.variant)){
++
++  else if(p.kind==='fast'&&['X','G','T','M'].includes(d.variant)){
+    if(!p.firstR&&dir*(px/p.entry-1)>=p.dist){
+-    p.firstR=t;p.weak=t-p.since>H||dir*d.peerChange(s,t)<=0;
+-   }
+-   if(p.firstR&&t>p.firstR&&(d.variant==='X'||p.weak)){
+-    if(d.variant==='D'){
+-     const protect=rounded(p.entry*(1+dir*.5*p.dist),p.tick,dir>0);
+-     if(dir*(px-protect)>0&&dir*(protect-p.stop)>0){
+-      p.stop=protect;p.changed=t;p.protected=true;
+-     }
+-    }else if(quotes[s].trade&&fillExit(p,quotes[s].trade).net>=p.goal){
++     p.firstR=t;
++     p.decision=['T','M'].includes(d.variant)?Math.ceil(t/(5*M))*5*M+5*M+M:t+M;
++   }
++   if(p.firstR&&t>=p.decision){
++    if(t===p.decision){
++     const test=['T','M'].includes(d.variant);
++     p.weak=!test||d.testWeak(s,p,t);
++     d.decisions.push({s,entry:p.since,signal:p.signal,first:p.firstR,at:t,weak:p.weak});
++    }
++    if((d.variant!=='M'||p.weak)&&quotes[s].trade&&fillExit(p,quotes[s].trade).net>=p.goal){
+      exit(d,s,t,'提前止盈');
+     }
+    }
+@@ -152,13 +165,45 @@
+  for(const s of pairs){
+   const i=inds?.[s];
+   d.status[s]=d.positions[s]?'管理持仓':d.queue[s]?'等待 BTC 反弹':!ready?'等待完整行情':bar<=d.start?'等待新收盘':d.waiting[s]?'等待回踩':i.code.B?(d.used[s]===bar?'信号已用':t-bar<M?'等待确认时间':t-bar>=5*M?'信号已过期':'等待执行'):i.reason||'等待信号';
+-  if(offers.has(s)&&!d.positions[s])d.status[s]=enter(d,s,t,offers.get(s),rules[s]);
++
++  const w=d.deferred[s];
++  if(w&&t===w.due){
++   const a=w.i,dir=a.code.B,edge=a.edges.B;
++   const last=d.closedPrice(s,t-M),px=quotes[s].price;
++   const floor=d.variant==='L'?edge:a.extreme;
++   const held=dir*(last-edge)>0;
++   const event={s,signal:a.bar,at:t,level:floor,dir,edge,close:last,px};
++   delete d.deferred[s];
++   if((i.bar>a.bar&&i.code.B)||d.positions[s]||offers.has(s)||queue.has(s))event.reason='conflict';
++   else if(!held)event.reason='lost';
++   else if(dir*(last-floor)<=0){
++    if(t<a.bar+SPAN+M){
++     d.deferred[s]={i:a,due:t+5*M};event.reason='watch';
++    }else event.reason='expired';
++   }
++   else if(dir*(px-floor)<=0||dir*(px-last)>.5*a.atr)event.reason='drift';
++   else{
++    event.reason=enter(d,s,t,{...a,close:last,reference:last},rules[s]);
++    if(event.reason==='管理持仓')event.reason='fill';
++   }
++   d.delayLog.push(event);
++  }
++  if(offers.has(s)&&!d.positions[s]){
++   const a=offers.get(s);
++   if(['L','Y'].includes(d.variant)&&a.type.B==='retest'&&a.origin==='fast'){
++    if(!d.deferred[s]){
++     ok(t<=a.bar+4*M&&a.extreme>0);
++     d.deferred[s]={i:a,due:a.bar+6*M};
++    }
++   }else d.status[s]=enter(d,s,t,a,rules[s]);
++  }
++
+  }
+  mark(d,t);
+  if(!d.curve.length||Math.floor(d.curve.at(-1)[0]/SPAN)!==bar)d.curve.push([t,+d.eq.toFixed(8)]);
+ }
+ export function check(d){
+- ok(d.mode==='paper'&&d.venue==='OKX'&&d.version===RUN&&d.end-d.start===d.span&&[15,28,29,30,31].includes(d.span/DAY)&&d.last>=d.start&&d.last<=d.end);
++ ok(d.mode==='paper'&&d.venue==='OKX'&&d.version===RUN&&d.end-d.start===d.span&&[10,15,28,29,30,31].includes(d.span/DAY)&&d.last>=d.start&&d.last<=d.end);
+  if(d.leverageChange){
+   const a=d.leverageChange;
+   ok(a.from===30&&a.to===LEVERAGE&&Number.isSafeInteger(a.through)&&a.through>=0&&a.through<=d.entries&&a.at>=d.start);

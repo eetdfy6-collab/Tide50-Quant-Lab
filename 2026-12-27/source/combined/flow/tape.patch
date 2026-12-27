@@ -1,0 +1,15 @@
+--- flow/tape.original
++++ flow/tape.py
+@@ -45,10 +45,10 @@
+   assert len(z.infolist())==1 and z.infolist()[0].file_size<900000000
+   with z.open(z.infolist()[0]) as f:
+    head=f.readline().decode('utf-8-sig').strip()
+-   assert head=='instrument_name,trade_id,side,price,size,created_time',head
++   assert head.split(',')[:6]==['instrument_name','trade_id','side','price','size','created_time'],head
+    start=last=None;rows=0
+    for line in f:
+-    at=int(line.rsplit(b',',1)[1]);end=(at//300000+1)*300000
++    at=int(line.split(b',',6)[5]);end=(at//300000+1)*300000
+     if start is None:start=at
+     last=at;rows+=1
+     if end in target:target[end].append(line)

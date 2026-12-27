@@ -1,0 +1,53 @@
+--- study.mjs
++++ extra.mjs
+@@ -3,8 +3,8 @@
+ import assert from 'node:assert/strict';
+ import {pricePlan,resolveSignal} from '../reference/origin.mjs';
+ import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from './input.mjs';
+-import * as standard from './reference.mjs';
+-import * as stress from './A2.mjs';
++import * as standard from './extraBase.mjs';
++import * as stress from './extraDouble.mjs';
+ const label=['holdOct','hold23','janfeb','march24','april24','may24','june24','july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
+ const dt=s=>Date.parse(s+'T00:00:00+08:00'),key=(s,t)=>s+'_'+cn(t),map=f=>Object.fromEntries(pairs.map(s=>[s,f(s)]));
+ const rules=map(s=>({...lots[s],minqty:lots[s].min,maxqty:lots[s].max,maxLever:+tiers[s].maxLever,unit:lots[s].step/lots[s].contractStep}));
+@@ -28,7 +28,7 @@
+   assert(until>=dt('2026-12-26'));
+   intervals.push(['last',dt('2026-12-16'),dt('2026-12-26')]);
+  }
+- const runs=['H','N','D','G','L','E','V','W','B'].flatMap(n=>[n,n+'2']);
++ const runs=['H','B','J','U','X','Y'].flatMap(n=>[n,n+'2']);
+ const band=x=>x>=.01?'high':x<=.004?'low':'mid';
+ const direct=(s,i)=>i.type.B==='fast'&&!(s==='BTCUSDT'&&i.code.B<0);
+ const stamp=s=>Date.parse(s.replace(' ','T')+':00+08:00');
+@@ -329,7 +329,7 @@
+   let quotes,candles;
+   for(const st of accounts){
+    const {d,e,v}=st;
+-   if(first&&((probe.pre&&v==='B')||(!probe.pre&&(v==='E'||(v==='V'&&probe.ratio>=3)))))d.probe=probe;
++   if(first&&((probe.pre&&(v==='B'||('JU'.includes(v)&&v===([1,2,3,4,5,6].some(j=>x.BTCUSDT.m.get(t-j*M)[2]>=probe.edge)?'J':'U'))))||(!probe.pre&&(v==='E'||(v==='V'&&probe.ratio>=3)))))d.probe=probe;
+    if(later&&v==='W')d.probe=later;
+    if(!maybe&&!d.probe&&!Object.keys(d.test).length&&!Object.keys(d.orders).length&&!Object.keys(d.deferred).length&&!Object.keys(d.positions).length&&!Object.keys(d.queue).length&&!rates.length){
+     d.last=t;d.count++;continue;
+@@ -359,9 +359,9 @@
+ 
+ 
+ assert(!data.choices.length&&!data.blocks.length);
+-if(label!=='holdOct'){
+- const old=read('momentum/out/'+label+'.json');
+- for(const n of ['H','H2']){
++{
++ const old=read('edgeLong/out/'+label+'.json');
++ for(const n of ['H','H2','B','B2']){
+   const test=r=>r.n===n;
+   assert.deepEqual(data.accounts.filter(test),old.accounts.filter(test));
+   assert.deepEqual(data.trades.filter(test),old.trades.filter(test));
+@@ -370,7 +370,7 @@
+  }
+ }
+ assert(!data.orders.length);const output={probes:data.probes,directs:data.directs,diag:data.diag,accounts:data.accounts,trades:data.trades,orders:data.orders,matched:data.matched,matchedTrades:data.matchedTrades};
+-const raw=JSON.stringify(output),path='edgeLong/out/'+label+'.json';
++const raw=JSON.stringify(output),path='edgeLong/extra/'+label+'.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+ console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');

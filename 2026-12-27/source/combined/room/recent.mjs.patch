@@ -1,0 +1,65 @@
+--- room/sim.mjs
++++ room/recent.mjs
+@@ -3,8 +3,8 @@
+ import assert from 'node:assert/strict';
+ import {pricePlan,resolveSignal} from '../reference/origin.mjs';
+ import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from './input.mjs';
+-import * as standard from './ageBase.mjs';
+-import * as stress from './ageDouble.mjs';
++import * as standard from './recentBase.mjs';
++import * as stress from './recentDouble.mjs';
+ const label=['jan','early','holdMay','holdNew','holdOct','hold23','janfeb','march24','april24','may24','june24','july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
+ const dt=s=>Date.parse(s+'T00:00:00+08:00'),key=(s,t)=>s+'_'+cn(t),map=f=>Object.fromEntries(pairs.map(s=>[s,f(s)]));
+ const rules=map(s=>({...lots[s],minqty:lots[s].min,maxqty:lots[s].max,maxLever:+tiers[s].maxLever,unit:lots[s].step/lots[s].contractStep}));
+@@ -15,19 +15,8 @@
+ const prior=compare?read('ref/'+label+'.json'):{accounts:[],trades:[]};
+ const data={trials:[],events:[],attempts:[],probes:[],directs:[],diag:[],features:[],orders:[],quality:[],blocks:[],delayed:[],choices:[],mom:[],accounts:[],trades:[],gates:[],regimes:[],matched:0,matchedTrades:0};
+ const intervals=[];
+-if(label==='month'){
+- for(let j=0;j<23;j++){
+-  const u=i=>Date.UTC(2025,i,1)-8*H;
+-  intervals.push(['month',u(j),u(j+1)]);
+- }
+-}else{
+- const periods=label==='main'?[['dev',begin,dt('2026-01-01')],['check',dt('2026-01-01'),dt('2026-12-01')],['recent',dt('2026-12-01'),until]]:[[label,begin,until]];
+- for(const [g,a,b] of periods)for(let t=a;t+15*DAY<=b;t+=15*DAY)intervals.push([g,t,t+15*DAY]);
+-}
+-if(label==='main'){
+-  assert(until>=dt('2026-12-26'));
+-  intervals.push(['last',dt('2026-12-16'),dt('2026-12-26')]);
+- }
++assert(label==='main'&&until>=dt('2026-12-26'));
++intervals.push(['recent',dt('2026-12-01'),dt('2026-12-26')]);
+ const micro=process.argv.includes('--micro'),tape=micro?read('flow/book.json'):{};
+ const runs=Array.from('DEVABCFLMQabcf lmq'.replace(' ','')).flatMap(n=>[n,n+'2']);
+ const band=x=>x>=.01?'high':x<=.004?'low':'mid';
+@@ -220,7 +209,7 @@
+  resolve(st,hi,null,map(s=>x[s].m.get(hi-M)),null,true);assert(!Object.keys(d.orders).length);
+  d.quotes=map(s=>({price:x[s].m.get(hi-M)[4],trade:x[s].tick.get(hi-M)[4],ts:hi}));
+  for(const r of funds.get(hi)||[])e.settle(d,{...r,t:hi});
+- e.finish(d,hi,meta.g==='last'?'10 天到期':label==='month'?'月末结算':'15 天到期');e.check(d);
++ e.finish(d,hi,'25 天到期');e.check(d);
+  assert(d.closed===d.entries&&!d.gaps&&!d.fallback);
+  const local=[];
+  for(const z of d.ledger.filter(r=>r.net!==null)){
+@@ -473,19 +462,8 @@
+ 
+ 
+ assert(!data.choices.length&&!data.blocks.length);
+-if(label!=='jan'){
+- const old=read('flow/out/'+label+'.json');
+- for(const n of runs.filter(n=>'DEV'.includes(n[0]))){
+-  const test=r=>r.n===n;
+-  for(const item of ['accounts','trades'])assert.deepEqual(data[item].filter(test),old[item].filter(test));
+-  const att=old.attempts.filter(test);
+-  assert.deepEqual(data.attempts.filter(test).map((i,k)=>Object.fromEntries(Object.keys(att[k]).map(x=>[x,i[x]]))),att);
+-  data.matched+=old.accounts.filter(test).length;data.matchedTrades+=old.trades.filter(test).length;
+- }
+- assert.deepEqual(data.trials,old.trials);
+-}
+ assert(!data.orders.length);const output={trials:data.trials,attempts:data.attempts,accounts:data.accounts,trades:data.trades,matched:data.matched,matchedTrades:data.matchedTrades};
+-const raw=JSON.stringify(output),path='room/out/'+label+'.json';
++const raw=JSON.stringify(output),path='room/out/recent.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+ console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');

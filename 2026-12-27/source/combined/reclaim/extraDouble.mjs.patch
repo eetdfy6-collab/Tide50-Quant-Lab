@@ -1,0 +1,29 @@
+--- reclaim/shortDouble.mjs
++++ reclaim/extraDouble.mjs
+@@ -110,6 +110,9 @@
+   const scale=d.burst(s,i.bar);
+   d.logVol(i,t,scale);
+   if(!scale||scale[0]>scale[1]){d.used[s]=i.bar;return '波动过滤';}
++ }
++ if(s==='ETHUSDT'&&dir===-1&&(kind==='fast'||kind==='breakout')&&d.banned.includes(i.bar)){
++  d.used[s]=i.bar;return '未成交';
+  }
+  const n=++d.entries;
+  d.positions[s]={n,s,q,d:dir,entry,stop,initialStop:stop,edge,take,dist,margin,notional:N,fee,fund:0,since:t,kind,goal,protected:false,tick:r.tick,signal:i.bar,setup:i.start.B};
+@@ -209,11 +212,14 @@
+   else if(i&&i.bar>p.since&&dir*i.trend<0)exit(d,s,t,'小时区间反向');
+   else if(s==='BTCUSDT'&&dir>0&&t-p.since>=H&&(d.arm==='X'||d.arm==='Y'&&p.kind==='breakout'))exit(d,s,t,'一小时退出');
+   else if(t-p.since>=12*H)exit(d,s,t,'持仓超时');
+-  else if(s==='ETHUSDT'&&dir===-1&&p.kind==='fast'&&'MU'.includes(d.path)&&
++  else if(p.due===t)exit(d,s,t,'延后退出');
++  else if(s==='ETHUSDT'&&dir===-1&&p.kind==='fast'&&'MU'.includes(d.path)&&p.signal!==d.ignore&&
+    (t===p.signal+6*M||d.path==='M'&&(t===p.signal+11*M||t===p.signal+16*M))){
+    const lastClose=d.closedPrice(s,t-M);
+    ok(p.edge>0&&p.since<=p.signal+4*M);
+-   if(lastClose>=p.edge&&px>=p.edge)exit(d,s,t,'收回前低');
++   if(lastClose>=p.edge&&px>=p.edge){
++    if(d.late)p.due=t+M;else exit(d,s,t,'收回前低');
++   }
+   }
+   else if(d.allGuard||p.kind==='tap'&&'PGB'.includes(d.method)){
+    const net=fillExit(p,quotes[s].trade).net;

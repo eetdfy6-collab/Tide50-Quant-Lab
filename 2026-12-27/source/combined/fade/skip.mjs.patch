@@ -1,0 +1,71 @@
+--- fade/sim.mjs
++++ fade/skip.mjs
+@@ -121,7 +121,7 @@
+  }
+ const micro=process.argv.includes('--micro'),tape=micro?read('flow/book.json'):{};
+ const observations=[];
+-const runs=['U','L'].flatMap(w=>['','A','T','V','P','D','B'].flatMap(y=>[w+y,w+y+'2']));
++const runs=['U','L'].flatMap(w=>['','C','G'].flatMap(y=>[w+y,w+y+'2']));
+ function five(ctx,id,n,y,t,edge,at,now,phase,net){
+  assert(at===t+6*M&&Math.abs(x.ETHUSDT.m.get(at)[1]-now)<1e-7);
+  const s=x.ETHUSDT,c=s.m.get(t-M)[4],half=(edge+c)/2;
+@@ -162,10 +162,29 @@
+  const f={h:cn(h),d24:both(24),d72:both(72),d96:both(96),self:side(r,24),eff,current,median};
+  memo.set(k,f);return f;
+ }
++let pool=[];
++function refresh(lo,hi){
++ pool=[];
++ const m=x.ETHUSDT.m;
++ for(let j=lo+315*M;j+180*M<hi;j+=Q){
++  if(pool.length&&j-pool.at(-1).j<180*M)continue;
++  let low=Infinity;
++  for(let k=j-315*M;k<j-15*M;k+=M)low=Math.min(low,m.get(k)[3]);
++  if(m.get(j-M)[4]>=low)continue;
++  pool.push({j,down:Number(m.get(j+180*M)[1]<m.get(j+6*M)[1])});
++ }
++}
+ function pass(ctx,id,n,s,t,when,dir,kind){
+  assert(when>t);
+- const z=environment(s,t),v=n[0],normal=z.current>=z.median;
+- const yes=v==='U'||normal&&z.d96*dir>=0;
++ let z=environment(s,t),v=n[0],normal=z.current>=z.median;
++ let yes=v==='U'||normal&&z.d96*dir>=0;
++ if(kind==='fast'){
++  assert(dir===-1&&s==='ETHUSDT');
++  const hist=pool.filter(p=>p.j+180*M<t&&p.j>=t-43200*M);
++  const lower=hist.reduce((s,p)=>s+p.down,0);
++  if(n[1]==='C'||n[1]==='G'&&hist.length>=10&&2*lower<=hist.length)yes=false;
++  Object.assign(z={...z},{priorN:hist.length,lower});
++ }
+  assert(typeof yes==='boolean');
+  decisions.push({...ctx,id,n,s,signal:cn(t),when:cn(when),dir,kind,...z,yes});
+  return yes;
+@@ -564,6 +583,7 @@
+  if(arms)return {at,time:at,tap:true,wave:true,edge,atr,close,ratio:null,arms,floorPrice:Math.min(...lows)};
+ }
+ function trial(g,lo,hi){
++ refresh(lo,hi);
+  const ctx={g,start:cn(lo),end:cn(hi)},accounts=runs.map(n=>build(n,ctx,lo,hi));
+  let wave=null,w={},probe=null,tap=null,priorTap=-Infinity,plan,waiting={};const registry=new Map(),table=new Map(),regime=map(s=>({low:0,mid:0,high:0}));
+  for(let t=lo;t<hi;t+=M){
+@@ -604,8 +624,8 @@
+ 
+ 
+ assert(!data.choices.length&&!data.blocks.length);
+-if(label!=='winter'){
+- const old=read('regime/stress/'+label+'.json');
++{
++ const old=read('fade/out/'+label+'.json');
+  for(const n of ['U','U2','L','L2']){
+   for(const item of ['accounts','trades']){
+    const x=data[item].filter(i=>i.n===n),y=old[item].filter(i=>i.n===n);
+@@ -615,7 +635,7 @@
+  }
+ }
+ assert(!data.orders.length);const output={observations,decisions,accounts:data.accounts,trades:data.trades};
+-const raw=JSON.stringify(output),path='fade/out/'+label+'.json';
++const raw=JSON.stringify(output),path='fade/skip/'+label+'.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+ console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');

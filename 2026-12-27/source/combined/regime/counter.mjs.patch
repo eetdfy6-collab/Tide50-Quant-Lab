@@ -1,0 +1,40 @@
+--- regime/checksim.mjs
++++ regime/counter.mjs
+@@ -120,7 +120,7 @@
+   intervals.push(['last',dt('2026-12-16'),dt('2026-12-26')]);
+  }
+ const micro=process.argv.includes('--micro'),tape=micro?read('flow/book.json'):{};
+-const runs=Array.from('UPALKRSF').flatMap(n=>[n,n+'2']);
++const runs=Array.from('UPLKS').flatMap(n=>[n,n+'2']);
+ const memo=new Map(),decisions=[];
+ function environment(s,t,span){
+  const h=Math.floor(t/H)*H,k=key(s,h)+"/"+span;
+@@ -145,7 +145,7 @@
+  assert(when>t);
+  const v=n[0],z=environment(s,v==='K'?t-H:t,v==='R'?12:v==='S'?18:24),normal=z.current>=z.median;
+  const yes=({U:true,P:normal&&z.d72*dir>=0,A:normal&&z.d24*dir>=0,L:normal&&z.d96*dir>=0,
+-   K:normal&&z.d72*dir>=0,R:normal&&z.d72*dir>=0,S:normal&&z.d72*dir>=0,F:normal&&z.d72*dir>0})[v];
++   K:normal&&z.d96*dir>=0,R:normal&&z.d72*dir>=0,S:normal&&z.d96*dir>=0,F:normal&&z.d72*dir>0})[v];
+  assert(typeof yes==='boolean');
+  decisions.push({...ctx,id,n,s,signal:cn(t),when:cn(when),dir,kind,...z,yes});
+  return yes;
+@@ -583,8 +583,8 @@
+ 
+ assert(!data.choices.length&&!data.blocks.length);
+ {
+- const old=read('regime/out/'+label+'.json');
+- for(const n of ['U','U2','P','P2']){
++ const old=read('regime/stress/'+label+'.json');
++ for(const n of ['U','U2','P','P2','L','L2']){
+   for(const item of ['accounts','trades']){
+    const x=data[item].filter(i=>i.n===n),y=old[item].filter(i=>i.n===n);
+    assert.deepEqual(x,y);
+@@ -593,7 +593,7 @@
+  }
+ }
+ assert(!data.orders.length);const output={decisions,accounts:data.accounts,trades:data.trades};
+-const raw=JSON.stringify(output),path='regime/stress/'+label+'.json';
++const raw=JSON.stringify(output),path='regime/counter/'+label+'.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+ console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');

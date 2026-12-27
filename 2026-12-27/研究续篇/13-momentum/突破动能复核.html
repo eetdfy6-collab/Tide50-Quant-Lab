@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>前高前低附近，等确认还来得及吗</title>
+<style>body{background:#f2f5f7;color:#13293b;font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif;margin:0}main{max-width:940px;margin:auto;padding:4vw;background:white}header{background:#103042;color:white;padding:24px;border-radius:14px}h1{font-size:clamp(24px,4vw,34px);line-height:1.35}small{color:#b3dedb}h2{font-size:21px;color:#12665e;margin-top:36px}b{color:#a23b2c}div{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}td,th{text-align:right;border-bottom:1px solid #d9e5e8;padding:9px}th{background:#edf4f4}td:first-child,th:first-child{text-align:left}code{word-break:break-all}aside{border-left:4px solid #bb583f;padding:12px;background:#fff6ed}a{color:#09665f}li{margin:8px 0}</style>
+<main><header><small>本地历史研究 · 2026 年 12 月 27 日 · BTC / ETH 永续 · 北京时间</small>
+<h1>前高前低附近，等确认还来得及吗？</h1>这轮不切换策略。确认后再买或卖，历史上能吃到的波动已经很小。七套规则的平均月末余额都低于本金，最好的一套也只有 94.29 U。</header>
+<h2>01　先看那 20 笔到底能不能赚</h2>
+<p>原双确认策略 O 在 23 个自然月中有 69 笔直接突破，开仓时离前方高低点不到 2R。按开仓前已知的连续三根推进筛选，21 笔里只赢 8 笔，合计亏 47.10 U。按另一币同向筛选，51 笔赢 30 笔，合计仍亏 9.35 U。两组有重叠。</p>
+<div><table><tr><th>信号后 60 分钟的走势</th><th>笔数</th><th>原单盈利笔数</th><th>原单净盈亏 U</th></tr>
+<tr><td>连续两次 5 分钟收在关口外</td><td>22</td><td>20</td><td>+61.30</td></tr>
+<tr><td>有收盘越界，未连续</td><td>7</td><td>4</td><td>−0.37</td></tr>
+<tr><td>仅盘中触及</td><td>9</td><td>2</td><td>−20.47</td></tr>
+<tr><td>没有触及</td><td>31</td><td>10</td><td>−82.40</td></tr>
+</table></div>
+<p>上表沿用原单真实回测退出时点，分组用到了未来一小时，开仓时看不到。22 笔中的 20 胜只能用于解释过去。为检查确认之后还剩多少波动，另作探索性对照。等到第一对连续越界收盘出现后，再过一分钟按标记价复核，1 笔已退回，1 笔偏离过大，余下 20 笔距原信号的等待时间中位数为 23.5 分钟。</p>
+<div><table><tr><th>同一批信号，各持 60 分钟</th><th>样本数</th><th>原时点入场</th><th>确认后入场</th><th>确认后双倍成本</th></tr>
+<tr><td>2025.01 至 2026.11</td><td>20</td><td>14 胜 / +61.88 U</td><td>9 胜 / −19.36 U</td><td>5 胜 / −41.36 U</td></tr>
+<tr><td>2024 分期</td><td>20</td><td>12 胜 / +26.45 U</td><td>8 胜 / −40.12 U</td><td>5 胜 / −62.07 U</td></tr>
+<tr><td>新增 2023 年 60 天</td><td>0</td><td colspan="3">9 笔遇到关口，均未确认，无法验证</td></tr></table></div>
+<p>按入场前成交价固定 500 U 名义敞口，允许小数数量，分别在各自入场 60 分钟后退出。以分钟成交开盘价加减滑点，计算双边手续费与资金费。自然月组确认后毛收益仅 +2.66 U，手续费约 10.00 U，滑点 12.00 U，资金费 −0.02 U。即使把手续费返还 65%，仍约亏 12.86 U。</p>
+<aside>这项追加检查在看见分组结果后设计。原时点组是事后挑选的同批单，不能提前挑中。固定时长测试不模拟账户占用、逐笔止损、仓位取整或复利，不能直接当账户收益。2024 有 1 笔后续时间不足，已剔除。完整策略 T 仅等一根，和这项两根确认的检查分开。</aside>
+<h2>02　完整账户重跑</h2>
+<p>每期从 100 U 开始，多空合并，BTC 和 ETH 同币不重复，最多两仓。100 倍全仓模型，每单按当时权益的 5% 预算向下取整。主动止盈须净赚至少 max(4 U, 0.8 × 实际初始保证金)。止损、保护或到期平仓可低于该值。每侧手续费 0.05%，每侧滑点 0.06%，双倍组同时翻倍并重跑。历史资金费另计。以下为 23 个自然月，每月重新开始，不是连续复利。</p>
+<div><table><tr><th>规则</th><th>月均期末 U</th><th>净胜率</th><th>总笔数</th><th>单月最多</th><th>最深月内回撤</th><th>双倍成本期末 U</th><th>假设返 65% U</th></tr>
+<tr><td>O 原双确认</td><td>92.55</td><td>43.45%</td><td>504</td><td>32</td><td>63.05%</td><td>76.38</td><td>99.49</td></tr>
+<tr><td>H 关口前跳过</td><td>94.29</td><td>42.38%</td><td>446</td><td>28</td><td>58.36%</td><td>78.93</td><td>100.52</td></tr>
+<tr><td>M 连续三根推进放行</td><td>92.63</td><td>42.24%</td><td>464</td><td>29</td><td>58.53%</td><td>77.39</td><td>99.06</td></tr>
+<tr><td>P 另一币同向放行</td><td>93.86</td><td>43.74%</td><td>487</td><td>31</td><td>60.49%</td><td>77.53</td><td>100.61</td></tr>
+<tr><td>C 两项都满足放行</td><td>92.83</td><td>42.33%</td><td>463</td><td>29</td><td>58.53%</td><td>77.59</td><td>99.25</td></tr>
+<tr><td>T 等一根越界再复核</td><td>92.83</td><td>42.35%</td><td>451</td><td>28</td><td>58.36%</td><td>77.47</td><td>99.09</td></tr>
+<tr><td>S 所有直接单要求推进</td><td>92.18</td><td>39.93%</td><td>283</td><td>22</td><td>50.19%</td><td>83.07</td><td>96.17</td></tr>
+</table></div>
+<p>七套方案没有一个月能做到合并 40 笔，也没有一个月达到 75% 净胜率。H 共 189 胜，9 个月盈利，月末余额中位数 93.89 U。2025 年 4 月最低到 48.24 U，收在 48.80 U。H 比 O 月均多留 1.75 U，按月配对重采样 5,000 次，差额的 95% 百分位区间约为 −2.83 至 +6.34 U。区间跨零，月份也可能相关，不能确定 H 持续更好。</p>
+<p>返还只按期末手续费估算，不参与中途仓位计算，未核验真实到账。H 假设返 60% 时月均 100.04 U，返 65% 时 100.52 U，删掉返后最佳月仅 97.96 U。P 返 65% 时为 100.61 U，删掉最佳月也只有 97.96 U。2026 年 12 月 7 日 10:30 的两笔突破，P 和 O 都抓到约 39.59 U，但单次成功不能抵消较长样本的亏损。</p>
+<h2>03　换一段行情再看</h2>
+<div><table><tr><th>每期平均余额 U</th><th>O</th><th>H</th><th>M</th><th>P</th><th>C</th><th>T</th><th>S</th></tr>
+<tr><td>新增 2023 年 4 期</td><td>79.15</td><td>81.68</td><td>80.40</td><td>80.01</td><td>80.40</td><td>81.68</td><td>85.37</td></tr>
+<tr><td>2024 年 24 期</td><td>94.75</td><td>95.44</td><td>96.39</td><td>95.31</td><td>96.39</td><td>93.76</td><td>92.63</td></tr>
+<tr><td>2025 至 2026 年 46 期</td><td>97.52</td><td>98.50</td><td>97.83</td><td>98.45</td><td>97.92</td><td>97.70</td><td>96.48</td></tr>
+<tr><td>2026 年 12 月 1 至 15 日</td><td>138.34</td><td>103.01</td><td>103.01</td><td>138.34</td><td>103.01</td><td>103.01</td><td>136.11</td></tr>
+<tr><td>2026 年 12 月 16 至 25 日</td><td>109.49</td><td>95.50</td><td>95.50</td><td>109.49</td><td>95.50</td><td>95.50</td><td>118.47</td></tr></table></div>
+<p>前三行每期 15 天。自然月和分期有重叠，不能相加。新增历史留出为北京时间 2023 年 11 月 1 日至 12 月 31 日零点前，只有四期，不能替代未来验证。S 在新增样本损失最小，仍亏 14.63 U，且交易更少。</p>
+<h2>04　亏损集中在哪里</h2>
+<p>H 的 446 笔合计毛收益 355.52 U，手续费 220.45 U，滑点 264.54 U，资金费 −1.82 U，最终净亏 131.28 U。分项四舍五入会略有差异。按策略分，快速突破亏 59.94 U，直接通道突破亏 95.32 U，等待分支赚 35.03 U。</p>
+<div><table><tr><th>H 自然月</th><th>笔数</th><th>净盈亏 U</th><th>2024 分期 U</th><th>新增 2023 U</th></tr>
+<tr><td>BTC 多</td><td>117</td><td>−161.69</td><td>−54.59</td><td>−16.42</td></tr>
+<tr><td>BTC 空</td><td>61</td><td>+35.03</td><td>−37.21</td><td>−16.27</td></tr>
+<tr><td>ETH 多</td><td>149</td><td>−67.95</td><td>−90.40</td><td>−22.54</td></tr>
+<tr><td>ETH 空</td><td>119</td><td>+63.32</td><td>+72.67</td><td>−18.04</td></tr></table></div>
+<p><b>下一轮优先查 BTC 多单。</b>拆分顺势和逆势，核对开仓后 15、30、60 分钟的顺向空间与实际往返成本。用开仓前已经收盘的数据制定规则，再从头重跑账户。不能把删去 117 笔的账面差值直接当成改善，空单在新增四期也亏损。</p>
+<h2>05　规则、数据及复核</h2>
+<ul><li>只处理 fast 和 breakout 直接单。R = min(2%, max(0.8%, 2 × 15 分钟 ATR14 / 信号收盘价))。取信号 K 线开始前最近 24 个完整小时的最高或最低标记价作关口。若 0 &lt; 方向 × (关口 / 信号收盘价 − 1) &lt; 2R，则 H 跳过。做多方向 +1，做空 −1。</li>
+<li>M 看本币最近 3 个 5 分钟收盘变化，P 看另一币最近 15 分钟收盘变化，均需严格顺向。T 等 5 分钟收盘越界后，在第 6 分钟复核，仍在关口外且顺向偏移不超过 0.5 ATR、绝对偏移不超过 0.5%，再执行原有检查。账本中的标记价用于判断，模拟成交另用成交行情。</li>
+<li>新增 OKX 公开数据来自 market/history-candles、market/history-mark-price-candles 与月度资金费文件。每币含预热共 86,880 根分钟标记价和成交线、17,376 根五分钟线、182 个资金费时点。逐页检查连续性，用分钟成交重建五分钟 OHLC 和成交量。ETH 有 51 个时间戳迟 1 秒、4 个迟 2 秒，归入同一分钟，未遇到同分钟开平仓。资金费计价沿用上一分钟标记收盘价，无法还原秒级撮合。</li>
+<li>新旧 O、H 在原 95 个窗口的 380 条账户结果和 5,151 条交易逐条相同。独立 Python 从行情重算 1,386 个账户窗口的成交、手续费、滑点、资金费、权益、最低权益和回撤，核对 17,312 条回测交易与 17,478 条直接开仓判断。数量包含不同方案、成本和重叠窗口，不能解释为独立样本数。入场基准信号沿用旧引擎，未另写一套完整信号与退出引擎。分钟线不能验证逐笔成交、订单簿冲击或真实强平。</li></ul>
+<p>查看 <a href="各方案对照.csv">各方案对照</a> · <a href="逐期余额.csv">逐期余额</a> · <a href="障碍路径.csv">原单路径</a> · <a href="确认后固定一小时.csv">确认后对照</a> · <a href="方向拆分.csv">方向拆分</a> · <a href="交易账本.csv">逐笔账本</a>。CSV 中后缀 2 表示双倍成本，month 表示自然月，hold23 表示新增四期。只看单一规则和一个时间分组，避免重复计数。</p>
+<p>解压完整包，在根目录用 Python 3.11 以上、NumPy 和 Node.js 运行 <code>python -B -X utf8 momentum/check.py</code>，加 <code>--all</code> 可逐组重放 JS。原件校验值在三份 SHA256SUMS 中，脚本变化在 momentum 目录的 patch 文件。旧版未改，回退时使用 followup 目录的原版脚本与结果。本轮不涉及部署、云端账户或真实资金。</p></main></html>

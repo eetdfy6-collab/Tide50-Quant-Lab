@@ -1,0 +1,469 @@
+// Local history only. One independent cash ledger per experiment and time window.
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {pricePlan,resolveSignal} from '../reference/origin.mjs';
+import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from './input.mjs';
+import * as standard from './recentBase.mjs';
+import * as stress from './recentDouble.mjs';
+const label=['jan','early','holdMay','holdNew','holdOct','hold23','janfeb','march24','april24','may24','june24','july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
+const dt=s=>Date.parse(s+'T00:00:00+08:00'),key=(s,t)=>s+'_'+cn(t),map=f=>Object.fromEntries(pairs.map(s=>[s,f(s)]));
+const rules=map(s=>({...lots[s],minqty:lots[s].min,maxqty:lots[s].max,maxLever:+tiers[s].maxLever,unit:lots[s].step/lots[s].contractStep}));
+
+const rounded=(p,tick,up)=>Number(((up?Math.ceil:Math.floor)(p/tick)*tick).toPrecision(13));
+const read=f=>JSON.parse(fs.readFileSync(f)),near=(a,b)=>assert(Math.abs(a-b)<1e-7,[a,b]);
+const compare=false;
+const prior=compare?read('ref/'+label+'.json'):{accounts:[],trades:[]};
+const data={trials:[],events:[],attempts:[],probes:[],directs:[],diag:[],features:[],orders:[],quality:[],blocks:[],delayed:[],choices:[],mom:[],accounts:[],trades:[],gates:[],regimes:[],matched:0,matchedTrades:0};
+const intervals=[];
+assert(label==='main'&&until>=dt('2026-12-26'));
+intervals.push(['recent',dt('2026-12-01'),dt('2026-12-26')]);
+const micro=process.argv.includes('--micro'),tape=micro?read('flow/book.json'):{};
+const runs=Array.from('DEVABCFLMQabcf lmq'.replace(' ','')).flatMap(n=>[n,n+'2']);
+const band=x=>x>=.01?'high':x<=.004?'low':'mid';
+const direct=(s,i)=>i.type.B==='fast'&&!(s==='BTCUSDT'&&i.code.B<0);
+const stamp=s=>Date.parse(s.replace(' ','T')+':00+08:00');
+function calculate(t,lo,waiting,ctx,registry,regime){
+ const hr=map(s=>Array.from({length:100},(_,j)=>x[s].hour.get(Math.floor(t/H)*H-(100-j)*H)));
+ const plans=map(s=>pricePlan(bars(x[s],t,Q,32),hr[s]));
+ const orig=map(s=>{
+   const peer=pairs.find(v=>s!==v);
+   assert(hr[s].at(-1)[0]+H<=t&&plans[s].rows.at(-1)[0]+Q===t);
+   const vol=plans[s].needed&&t>lo?Array.from({length:21},(_,j)=>{const u=t-(21-j)*Q;return [u,[0,5,10].reduce((a,k)=>a+x[s].v.get(u+k*M)[5],0)];}):null;
+   return resolveSignal(s,plans[s],hr[s],vol,plans[peer].trend,waiting,t>lo);
+ });
+ for(const s of pairs) {
+  const i=orig[s],d=i.code.B,a=i.atr/i.close,group=band(a);
+   if(i.type.B==='retest'&&i.origin==='breakout')i.extreme=plans[s].rows.at(-1)[d>0?2:3];
+  if(t>lo)regime[s][group]++;
+  if((i.type.B==='fast'||i.type.B==='breakout')&&!(s==='BTCUSDT'&&d<0)){
+   const cut=Math.floor((t-Q)/H)*H;
+   const window=hr[s].filter(x=>x[0]+H<=cut).slice(-24);
+   assert(window.length===24&&window.at(-1)[0]+H===cut);
+   if(s==='BTCUSDT'&&d===1)data.directs.push({...ctx,signal:cn(t),ratio:i.v,edge:i.edges.B,close:i.close,atr:i.atr,er:i.er});
+   i.high=Math.max(...window.map(x=>x[2]));i.low=Math.min(...window.map(x=>x[3]));
+   i.risk=Math.min(.02,Math.max(.008,2*i.atr/i.close));
+   const room=d*((d>0?i.high:i.low)/i.close-1);
+   i.crowded=room>0&&room<2*i.risk;
+   const other=pairs.find(v=>v!==s);
+   const cl=(coin,u)=>x[coin].m.get(u-M)[4];
+   i.mom=[0,5,10].every(j=>d*(cl(s,t-j*M)-cl(s,t-(j+5)*M))>0);
+   i.peer=d*(cl(other,t)-cl(other,t-Q))>0;
+  }
+
+  if(i.origin==='fast'&&i.type.B==='retest'){
+   const edge=i.edges.B,from=i.start.B;
+   let a=0,b=0,vol=0,kept=0,avg=0,count=0;
+   assert(from<t&&from>=lo&&t-from<=4*Q);
+   for(let u=from;u<t;u+=M){
+    const m=x[s].m.get(u),c=x[s].tick.get(u);assert(m[0]===u&&c[0]===u&&m[0]+M<=t&&c[5]>=0);
+    const keep=d*(m[4]-edge)>0;
+    a+=c[5]*m[4];b+=m[4];vol+=c[5];kept+=keep?c[5]:0;avg+=+keep;count++;
+   }
+   assert(vol>0);
+   const last=plans[s].rows.at(-1);
+   i.extreme=last[d>0?2:3];
+   const origRow=plans[s].rows.findIndex(r=>r[0]+Q===from),rows=plans[s].rows;
+   assert(origRow>=14&&origRow<31);
+   const first=rows[origRow],atr0=rows.slice(origRow-13,origRow+1).reduce((u,r,j)=>u+Math.max(r[2],rows[origRow-14+j][4])-Math.min(r[3],rows[origRow-14+j][4]),0)/14;
+   const size=at=>[1,2,3].reduce((u,j)=>u+x[s].v.get(at-j*5*M)[5],0);
+   const impulse=d*(first[4]-edge)/atr0,stay=(last[4]-edge)/(first[4]-edge),volume=size(t)/size(from);
+   assert(impulse>=.25-1e-8&&stay>0&&Number.isFinite(volume)&&last[0]+Q===t);
+   i.power=impulse>=.5&&stay>=.5;i.dry=volume<=.5;
+   data.features.push({...ctx,s,d,from:cn(from),signal:cn(t),edge,first:first[4],atr0,close:last[4],extreme:i.extreme,impulse,stay,volume,power:i.power,dry:i.dry});
+   i.passQ=3*kept>=2*vol&&d*(i.close-a/vol)>0;
+   i.passU=3*avg>=2*count&&d*(i.close-b/count)>0;
+   data.quality.push({...ctx,k:key(s,t),s,d,from:cn(from),signal:cn(t),edge,atr:i.atr,extreme:i.extreme,close:i.close,minutes:count,kept:kept/vol,clock:avg/count,weighted:a/vol,flat:b/count,passQ:i.passQ,passU:i.passU});
+  }
+  if(!direct(s,i))continue;
+  const r=plans[s].rows,last=r.at(-1),b=r.slice(-21,-1),edge=d>0?Math.max(...b.map(p=>p[2])):Math.min(...b.map(p=>p[3]));
+  const atr=r.slice(-14).reduce((n,p,j)=>n+Math.max(p[2],r[j+17][4])-Math.min(p[3],r[j+17][4]),0)/14;
+  near(edge,i.edges.B);near(atr,i.atr);
+  assert(i.er>=.3&&i.v>=3&&i.trend===d&&d*(i.close-edge)>=.25*atr&&a>=.0025&&a<=.015&&t===i.bar);
+  const k=key(s,t),item={...ctx,k,s,d,signal:cn(t),C:i.close,A:i.atr,atrPct:100*a,band:group,edge,advance:d*(i.close-edge)/i.atr,previous:d*(i.close-r.at(-5)[4])/i.atr,range:(last[2]-last[3])/i.atr,er:i.er,ratio:i.v};
+
+  const risk=Math.min(.02,Math.max(.008,2*a));
+  const h=hr[s].slice(-96);
+  const spans=Array.from({length:8},(_,j)=>{
+   const rows=h.slice(12*j,12*j+12);
+   assert(rows.length===12&&rows.at(-1)[0]+H<=t);
+   return (Math.max(...rows.map(v=>v[2]))-Math.min(...rows.map(v=>v[3])))/rows[0][1];
+  }).sort((u,v)=>u-v);
+  const med=(spans[3]+spans[4])/2;
+  // 96 completed quarters up to (and excluding) the signal quarter.
+  const slab=Array.from({length:288},(_,j)=>x[s].five.get(t-Q-(288-j)*5*M));
+  let barrier=null,clear=null;
+  if(slab.every(Boolean)){
+   assert(slab.at(-1)[0]+5*M===t-Q);
+   const level=d>0?Math.max(...slab.map(row=>row[2])):Math.min(...slab.map(row=>row[3]));
+   barrier=d*(level/i.close-1)/(risk*2);clear=!(barrier>0&&barrier<1);
+  }
+  Object.assign(item,{risk,capacity:med/(2*risk),room:med>=2*risk,barrier,clear});
+  i.room=item.room;i.clear=item.clear;i.advance=item.advance;
+  assert(!registry.has(k));registry.set(k,item);data.gates.push(item);
+ }
+ return {orig,signal:pairs.some(s=>orig[s].code.B)};
+}
+function select(v,orig,quotes){
+ if(v==='K')return map(s=>{const i=orig[s];return i.type.B==='retest'&&i.origin==='breakout'?{...i,code:{}}:i;});
+ if(v==='G')return map(s=>{const i=orig[s];return direct(s,i)&&i.advance<.5?{...i,code:{}}:i;});
+ if(['Q','U'].includes(v))return map(s=>{
+   const i=orig[s];return i.type.B==='retest'&&i.origin==='fast'&&!i['pass'+v]?{...i,code:{}}:i;
+ });
+ if(!['F','R'].includes(v))return orig;
+ if(['F','C','R'].includes(v))return map(s=>{
+  const i=orig[s];
+  if(i.type.B!=='retest')return i;
+  assert(['fast','breakout'].includes(i.origin));
+  return v==='R'||(v==='F')===(i.origin==='fast')?{...i,code:{}}:i;
+ });
+ return map(s=>{
+   const i=orig[s];
+   if(!direct(s,i))return i;
+   const d=i.code.B;
+   const pass=v==='B'?i.room:i.clear!==false;
+   return pass?i:{...i,code:{}};
+ });
+}
+
+const closed=(s,t)=>{const row=x[s].m.get(t-M);assert(row&&row[0]+M===t);return row[4]};
+function testWeak(s,p,t){
+ const c=t-M,start=c-5*M;
+ assert(start%(5*M)===0&&start>=p.firstR&&start-p.firstR<5*M);
+ const close=closed(s,c),open=x[s].m.get(start)[1];
+ return p.d*(close-open)<=0||p.d*(close/p.entry-1)<p.dist;
+}
+function build(n,ctx,lo,hi){
+ const v=n[0],e=n.endsWith('2')?stress:standard,d=e.create(lo,hi-lo),id=ctx.g+'_'+ctx.start.slice(0,10)+'_'+n;
+ Object.assign(d,{orders:{},orderLog:[],unit:s=>rules[s].unit,deals:(s,t)=>x[s].tick.get(t),variant:'O',arm:'D',attempts:[],test:{},lastFlat:{},diag:[],peerChange,cool:{},deferred:{},decisions:[],closedPrice:closed,testWeak,blocks:{},delayLog:[]});
+ return {n,v,e,d,meta:{...ctx,n,id},minutes:0,both:0,lever:0};
+}
+
+function peerChange(s,t){
+ const peer=pairs.find(v=>v!==s),a=x[peer].m;
+ return a.get(t-M)[4]/a.get(t-Q)[1]-1;
+}
+function audit(o,z,g,hi,e){
+ const a=x[o.s],t=o.t,dir=g.d;
+ const netAt=(u,fund)=>{
+  const raw=u===hi?a.tick.get(u-M)[4]:a.tick.get(u)[1],fill=raw*(1-dir*e.SL);
+  return o.q*(fill-o.fill)-o.fee-Math.abs(o.q)*fill*e.F+fund;
+ };
+ const r={...g,first:null,firstGoal:null,earlier:null,stay:null,goalNow:false,weak:null,peerBP:null,speed:null,hitAtExit:false};
+ let fund=0,first=0,chosen=false,peak=0;
+ for(let u=t+M;u<=z.t;u+=M){
+  for(const f of funds.get(u)||[])if(f.s===o.s)fund-=o.q*f.rate*f.price;
+  const mark=u===hi?a.m.get(u-M)[4]:a.m.get(u)[1];
+  const move=dir*(mark/o.fill-1)/g.risk;
+  const v=netAt(u,fund);
+  peak=Math.max(move,peak);
+  if(!first&&move>=1){
+   first=u;r.first=cn(u);r.speed=(u-t)/M;r.peerBP=dir*peerChange(o.s,u)*1e4;
+   r.weak=r.speed>60||r.peerBP<=0;r.goalNow=v>=o.goal;
+   r.firstNet=v;r.stay=(z.t-u)/M;r.hitAtExit=u===z.t;
+  }
+  if(first&&u<z.t&&v>=o.goal&&!r.firstGoal)r.firstGoal=cn(u);
+  if(first&&u===first+M&&u<z.t)r.nextNet=v;
+  if(first&&u>first&&u<z.t&&v>=o.goal&&!chosen){
+   chosen=true;r.earlier=cn(u);r.early=v;
+  }
+ }
+ near(netAt(z.t,fund),z.net);near(fund,z.fund);
+ r.peakR=peak;r.early??=z.net;r.weakCash=r.weak?r.early:z.net;
+
+ const deltas={first:r.first,weak5:null,at5:null,atNet:null,canT:null,onT:z.net,onM:z.net};
+ if(first){
+  const at=Math.ceil(first/(5*M))*5*M+6*M;
+  if(at<z.t){
+   const weak=testWeak(o.s,{d:dir,firstR:first,dist:g.risk,entry:o.fill},at);
+   deltas.at5=cn(at);deltas.weak5=weak;
+   let fd=0;
+   for(let u=t+M;u<z.t;u+=M){
+    for(const f of funds.get(u)||[])if(f.s===o.s)fd-=o.q*f.rate*f.price;
+    if(u<at)continue;
+    const cash=netAt(u,fd);
+    if(u===at)deltas.atNet=cash;
+    if(cash>=o.goal){
+     deltas.canT=cn(u);deltas.onT=cash;if(weak)deltas.onM=cash;break;
+    }
+   }
+  }
+ }
+ data.mom.push({g:g.g,start:g.start,n:e.F===.0005?'A':'A2',k:g.k,...deltas,net:z.net,why:z.reason,onX:r.early});
+ r.earlyDelta=r.early-z.net;r.weakDelta=r.weakCash-z.net;
+ return r;
+}
+
+function resolve(st,t,quotes,candles,inds,final=false){
+ const {d,e}=st,before=Object.keys(d.positions).length;
+ const hits=e.matchOrders(d,t,quotes,candles,inds,final);
+ if(hits){
+  assert(before+hits<=2);
+  if(!before)st.minutes++;
+  if(before+hits===2)st.both++;
+ }
+}
+
+function record(st,hi,table,registry){
+ const {d,e,n,meta,v}=st;
+ assert(!d.complete&&d.count===(hi-d.start)/M);
+ resolve(st,hi,null,map(s=>x[s].m.get(hi-M)),null,true);assert(!Object.keys(d.orders).length);
+ d.quotes=map(s=>({price:x[s].m.get(hi-M)[4],trade:x[s].tick.get(hi-M)[4],ts:hi}));
+ for(const r of funds.get(hi)||[])e.settle(d,{...r,t:hi});
+ e.finish(d,hi,'25 天到期');e.check(d);
+ assert(d.closed===d.entries&&!d.gaps&&!d.fallback);
+ const local=[];
+ for(const z of d.ledger.filter(r=>r.net!==null)){
+  const o=d.ledger.find(a=>a.net===null&&a.n===z.n);
+  
+  assert(o.t>=o.signal+M&&o.margin<=.05*o.eqBefore+1e-7);
+  const k=key(o.s,o.signal);
+  if(z.reason==='主动止盈'||z.reason==='提前止盈')assert(z.net>=o.goal-1e-7);
+  const posted=d.orderLog.find(a=>a.s===o.s&&a.fillMinute===o.t&&a.signal===o.signal);
+  const entryRaw=posted?posted.limit:x[o.s].tick.get(o.t)[1],exitRaw=z.t===hi?x[o.s].tick.get(hi-M)[4]:x[o.s].tick.get(z.t)[1];
+  const gross=o.q*(exitRaw-entryRaw),slip=gross-o.q*(z.fill-o.fill);
+  const f=x[o.s].f.filter(([t])=>t>o.t&&t<=z.t).reduce((u,[t,r])=>u-o.q*r*x[o.s].m.get(t-M)[4],0);
+  near(z.fund,f);near(z.net,gross-slip-z.fee-o.fee+z.fund);
+  assert(z.t>o.t);
+  const fact=registry.get(k);
+  if(o.reason==='fast'){
+   assert(fact);
+  }
+  const extra=o.reason==='fast'&&(v==='unused')?audit(o,z,fact,hi,e):{};
+  if(o.reason==='retest'){
+   extra.origin=table.get(o.signal)[o.s].origin;
+   assert(['fast','breakout'].includes(extra.origin));
+  }
+  local.push({...meta,...extra,k,s:o.s,d:Math.sign(o.q),q:o.q,setup:cn(o.setup),signal:cn(o.signal),entry:cn(o.t),exit:cn(z.t),type:o.reason,why:z.reason,entryPrice:o.fill,exitPrice:z.fill,entryRaw,exitRaw,stop:o.stop,take:o.take,goal:o.goal,eq:o.eqBefore,margin:o.margin,gross,slip,fee:o.fee+z.fee,fund:z.fund,net:z.net,fixed:5*z.net/o.margin});
+ }
+ if(compare&&v==='A'){
+  const {id}=meta;
+  const a=prior.accounts.find(v=>v.id===id),prev=prior.trades.filter(r=>r.id===id);
+  near(a.net,d.eq-100);near(a.dd,d.dd*100);assert.equal(prev.length,local.length);
+  prev.forEach((r,i)=>{
+   const z=local[i];
+   for(const j of ['s','k','d','entry','exit','type','why'])assert.equal(r[j],z[j]);
+   for(const j of ['entryPrice','exitPrice','net','slip','fund','fee','margin'])near(r[j],z[j]);
+   data.matchedTrades++;
+  });
+  data.matched++;
+ }
+ const ret=local.filter(z=>z.type==='fast'),sum=(a,k)=>a.reduce((b,z)=>b+z[k],0);
+ near(sum(local,'net'),d.eq-100);
+ data.accounts.push({...meta,count:d.entries,win:d.wins,net:d.eq-100,eq:d.eq,dd:d.dd*100,low:d.low,fee:d.fees,slip:sum(local,'slip'),fund:d.funding,reb:d.eq+.65*d.fees,tp:local.filter(z=>z.why==='主动止盈').length,earlier:local.filter(z=>z.why==='提前止盈').length,fast:ret.length,fastWins:ret.filter(z=>z.net>0).length,fastNet:sum(ret,'net'),fastFee:sum(ret,'fee'),fastSlip:sum(ret,'slip'),fastFund:sum(ret,'fund'),held:st.minutes,dual:st.both,samples:d.count,maxLev:st.lever});
+ data.trades.push(...local);
+ for(const p of d.attempts)data.attempts.push({...meta,...p,at:cn(p.at),t:cn(p.t)});
+ for(const r of d.diag)data.diag.push({...meta,...r,at:cn(r.at),signal:cn(r.signal),stamp:r.stamp?cn(r.stamp):null});
+ for(const a of d.orderLog){
+  assert(a.status!=='pending'&&a.endAt>=a.post&&a.endAt<=a.expiry);
+  const z=local.find(z=>z.s===a.s&&z.signal===cn(a.signal)&&z.type==='retest');
+  assert(!!z===(a.status==='fill'));
+  if(z){
+   assert(z.entry===cn(a.fillMinute)&&z.entryPrice===a.limit&&z.q===a.q&&z.exit>=cn(a.endAt));
+   near(z.margin,a.margin);
+   if(a.overlap&&a.endAt<hi)assert(z.why==='止损'&&z.exit===cn(a.endAt));
+  }
+  const row={...meta,...a};
+  for(const j of ['post','signal','endAt','firstTouch','expiry','fillMinute'])if(row[j])row[j]=cn(row[j]);
+  data.orders.push(row);
+ }
+
+ for(const r of Object.values(d.blocks))data.blocks.push({...meta,...r,stamp:cn(r.stamp),at:cn(r.at),signal:cn(r.signal)});
+ for(const r of d.delayLog){
+  if(r.reason==='fill')assert(local.some(z=>z.s===r.s&&z.signal===cn(r.signal)&&z.entry===cn(r.at)&&z.type==='retest'));
+  data.delayed.push({...meta,...r,at:cn(r.at),signal:cn(r.signal)});
+ }
+ for(const r of d.decisions)data.choices.push({...meta,...r,entry:cn(r.entry),first:cn(r.first),at:cn(r.at),signal:cn(r.signal)});
+
+}
+// Called only when the first 5m candle has fully closed. No future-bar filter.
+function inspect(at,ctx,register){
+ const t=at-5*M,a=x.BTCUSDT,hour=Math.floor(t/H)*H;
+ const hr=Array.from({length:100},(_,j)=>a.hour.get(hour-(100-j)*H));
+ const h=hr.slice(-24),hi=Math.max(...h.map(p=>p[2])),lo=Math.min(...h.map(p=>p[3])),cl=hr.at(-1)[4];
+ if(cl<=lo+.65*(hi-lo))return;
+ const ema=[hr[0][4]];
+ for(const p of hr.slice(1))ema.push(ema.at(-1)+2/21*(p[4]-ema.at(-1)));
+ if(cl<=ema.at(-1)||ema.at(-1)<=ema.at(-4))return;
+ const r=bars(a,t,Q,20);
+ assert(r.length===20&&r.at(-1)[0]+Q===t&&hr.at(-1)[0]+H<=t);
+ const atr=r.slice(-14).reduce((u,p,j)=>u+Math.max(p[2],r[j+5][4])-Math.min(p[3],r[j+5][4]),0)/14;
+ const edge=Math.max(...r.map(p=>p[2])),z=a.five.get(t),close=z[4],range=z[2]-z[3],pre=close<=edge;
+ assert(z[0]+5*M===at);
+ const prev=r.at(-1)[4];
+ if(prev<edge&&z[1]<edge&&z[2]>=edge&&close<=edge&&close>=edge-atr&&atr/prev>=.0033&&atr/prev<=.015)
+  register({tap:true,at,time:at,close,initial:close,edge,atr,shallow:close>=edge-.25*atr,vol:a.v.get(t)[5],ratio:null});
+ if(atr/close<.0033||atr/close>.015||range<=0||range>3*atr||z[2]-close>.25*range||close<edge-.25*atr||close>edge+atr)return;
+ const risk=Math.min(.02,Math.max(.008,2*atr/close));
+ if(hi>close&&hi/close-1<2*risk)return;
+ const volumes=r.map(p=>[0,5,10].reduce((n,k)=>n+a.v.get(p[0]+k*M)[5],0)).sort((a,b)=>a-b);
+ const med=(volumes[9]+volumes[10])/2,ratio=3*a.v.get(t)[5]/med;
+ assert(med>0&&Number.isFinite(ratio));
+ if(ratio<1.5)return;
+ data.probes.push({...ctx,time:cn(at),pre,edge,atr,close,ratio,touch:z[2]>=edge});
+ return {at,time:at,edge,atr,close,ratio,pre};
+}
+// Walk forward. A level belongs to one episode and cannot change on a later test.
+const btc=x.BTCUSDT,trendCache=new Map();
+function bullish(t){
+ const end=Math.floor(t/H)*H;
+ if(trendCache.has(end))return trendCache.get(end);
+ const r=Array.from({length:100},(_,j)=>btc.hour.get(end-(100-j)*H)),h=r.slice(-24);
+ assert(r.at(-1)[0]+H===end);
+ const hi=Math.max(...h.map(v=>v[2])),lo=Math.min(...h.map(v=>v[3])),cl=h.at(-1)[4];
+ const ema=[r[0][4]];
+ for(const p of r.slice(1))ema.push(ema.at(-1)+2/21*(p[4]-ema.at(-1)));
+ const up=cl>lo+.65*(hi-lo)&&cl>ema.at(-1)&&ema.at(-1)>ema.at(-4);
+ trendCache.set(end,up);return up;
+}
+function step(w,at,ctx){
+ const t=at-5*M,z=btc.five.get(t),close=z[4];
+ assert(z[0]===t&&t% (5*M)===0);
+ if(!w.p){
+  if(!bullish(t))return;
+  const edge=Math.max(...Array.from({length:60},(_,j)=>btc.five.get(t-(j+1)*5*M)[2]));
+  if(z[1]>=edge||z[2]<edge)return;
+  const u=Math.floor(t/Q)*Q,rows=bars(btc,u,Q,15);
+  assert(rows.length===15&&rows.at(-1)[0]+Q===u);
+  const atr=rows.slice(1).reduce((a,p,j)=>a+Math.max(p[2],rows[j][4])-Math.min(p[3],rows[j][4]),0)/14;
+  const v=atr/rows.at(-1)[4];
+  if(v<.0033||v>.015||close<edge-atr||close>edge+.25*atr)return;
+  let formed=t-M;
+  while(formed>=t-300*M&&btc.m.get(formed)[2]!==edge)formed-=M;
+  assert(formed>=t-300*M);
+  w.p={edge,atr,formed,first:at,last:at,min:close,armed:false,depths:[],count:1};
+ }else{
+  const p=w.p;
+  if(at>p.first+3*H||close<p.edge-2*p.atr||close>p.edge+.5*p.atr){w.p=null;return}
+  if(!p.armed||z[2]<p.edge-.1*p.atr){
+   p.min=Math.min(p.min,close);if(close<=p.edge-.25*p.atr)p.armed=true;
+   return;
+  }
+  p.depths.push((p.edge-p.min)/p.atr);
+  p.last=at;p.min=close;p.armed=false;p.count++;
+ }
+ const {edge,atr,formed,first,depths,count}=w.p,age=(at-formed)/M,old=age>=120;
+ const narrow=count>=3&&depths.at(-1)<depths.at(-2);
+ const active=count>=2&&bullish(t)&&close>=edge-.25*atr&&close<=edge+.25*atr;
+ if(!active||count!==2)return;
+ const past=Array.from({length:20},(_,j)=>btc.v.get(t-(j+1)*5*M)[5]).sort((a,b)=>a-b);
+ const med=(past[9]+past[10])/2,vol=btc.v.get(t)[5];
+ const R=vol/med,P=(close-btc.m.get(t-M)[4])/atr;
+ assert(med>0&&vol>0);
+ let arms='E'+(R>=1?'J':'')+(P>=.25?'G':'')+(R>=1&&P>=.25?'C':'')+(R>=1?(P/R>=.25?'V':'W'):'');
+ let buy=null;
+ if(micro){
+   const b=tape[at];arms='E';
+   if(b){
+    near(vol,b.buy+b.sell);buy=b.buy/vol;
+    const weak=b.buy>b.sell&&P<.25,catching=b.buy<b.sell&&P>=0;
+    arms+='O'+(weak?'A':'F')+(catching?'B':'')+(b.buy>b.sell&&P>=.25?'T':'')+(b.buy>=b.sell&&P>=0?'K':'');
+   }
+ }
+ data.trials.push({...ctx,at:cn(at),first:cn(first),formed:cn(formed),age,count,edge,atr,close,vol,med,R,P,eff:P/R,buy,arms});
+ if(arms)return {at,time:at,tap:true,wave:true,edge,atr,close,ratio:null,arms};
+}
+function room(p,r,m){
+ const end=Math.floor((p.at-5*M)/H)*H;
+ const bars=Array.from({length:96},(_,j)=>btc.hour.get(end-(96-j)*H));
+ assert(bars.every(Boolean)&&bars.at(-1)[0]+H===end);
+ const h24=Math.max(...bars.slice(-24).map(i=>i[2]));
+ const inc=Array.from({length:8},(_,k)=>{const z=bars.slice(k*12,k*12+12);return Math.max(...z.map(i=>i[2]))/z[0][1]-1}).sort((a,b)=>a-b);
+ const budget=m*(1+(inc[3]+inc[4])/2);
+ const minExit=(r.entry*(1+r.F)+r.goal/r.q)/((1-r.SL)*(1-r.F));
+ const full=Math.max(minExit,r.take),known=h24>Math.max(p.edge,m);
+ return {...r,t:r.t,h24,budget,minExit,full,known,passNet:!known||h24>=minExit,passFull:!known||h24>=full,passRange:budget>=full};
+}
+function trial(g,lo,hi){
+ const ctx={g,start:cn(lo),end:cn(hi)},accounts=runs.map(n=>build(n,ctx,lo,hi));
+ let wave=null,w={},probe=null,tap=null,priorTap=-Infinity,plan,waiting={};const registry=new Map(),table=new Map(),regime=map(s=>({low:0,mid:0,high:0}));
+ for(let t=lo;t<hi;t+=M){
+  if(t%Q===0){plan=calculate(t,lo,waiting,ctx,registry,regime);table.set(t,plan.orig);}
+  if(t>lo&&t%(5*M)===0)wave=step(w,t,ctx);
+  if(t%Q===5*M){
+   tap=null;
+   probe=inspect(t,ctx,p=>{
+    if(t-priorTap>=H){
+     priorTap=t;tap=p;
+     const old=Array.from({length:300},(_,j)=>x.BTCUSDT.m.get(t-5*M-(j+1)*M)[2]);
+     tap.age=1+old.findIndex(px=>px===p.edge);assert(tap.age>0);data.events.push({...ctx,time:cn(t),close:p.close,edge:p.edge,atr:p.atr,shallow:p.shallow,vol:p.vol});
+    }
+   });
+  }
+  let later=null;
+  if(tap&&t===tap.at+6*M&&tap.shallow){
+    const cl=closed('BTCUSDT',t-M),vol=x.BTCUSDT.v.get(tap.at)[5];
+    if(cl>tap.close)later={...tap,late:true,time:t-M,close:cl,dry:vol<tap.vol};
+  }
+  const maybe=plan.signal&&t%Q>=M&&t%Q<5*M;
+  const rates=(funds.get(t)||[]).map(r=>({...r,t}));
+  let quotes,candles;
+  for(const st of accounts){
+   const {d,e,v}=st;
+  
+   const mode=v.toUpperCase(),isV=v==='V'||v!==mode;
+   let proposed=null;
+   if(d.again&&d.again.at+6*M===t){
+     const prev=d.again;d.again=null;
+     assert(!(wave&&t===wave.at+M));
+     const log=d.attempts.find(a=>a.at===prev.at);
+     const cl=closed('BTCUSDT',t-M),m=btc.m.get(t)[1];
+     const trend=bullish(t-M),recover=cl>prev.edge&&cl<=prev.edge+.25*prev.atr&&m>prev.edge&&trend;
+     const busy=d.ledger.some(a=>a.s==='BTCUSDT'&&a.net===null&&a.t>prev.at&&a.t<t);
+     Object.assign(log,{cl,lateMark:m,trend,recover,intervening:busy});
+     if(!busy&&(mode==='B'||recover))proposed={...prev,time:t-M};
+   }
+   if(wave&&t===wave.at+M&&v!=='D'&&(!isV||wave.arms.includes('V')))proposed=wave;
+   if(proposed){
+    d.probe=proposed;
+    d.judge=(a,r)=>{
+      const log=a.attempts.at(-1),p=proposed;
+      assert(p.at===log.at&&t===log.t&&r.t===t);
+      const drop=p.close>p.edge&&log.px<=p.edge;
+      const info=room(p,r,log.px);
+      Object.assign(log,{drop,...info});
+      if(p.time!==p.at)return '';
+      if(drop&&'AQ'.includes(mode))return 'cancel';
+      if(drop&&'BC'.includes(mode)){
+       assert(!a.again);
+       if(t+5*M>=hi)return 'expired';
+       a.again=p;return 'wait'
+      }
+      if(mode==='F'&&!info.passNet)return 'net';
+      if('LQ'.includes(mode)&&!info.passFull)return 'full';
+      if(mode==='M'&&!info.passRange)return 'range';
+      return '';
+    };
+   }
+   if(!maybe&&!d.probe&&!Object.keys(d.test).length&&!Object.keys(d.orders).length&&!Object.keys(d.deferred).length&&!Object.keys(d.positions).length&&!Object.keys(d.queue).length&&!rates.length){
+    d.last=t;d.count++;continue;
+   }
+   if(!quotes){
+    quotes=map(s=>({price:x[s].m.get(t)[1],trade:x[s].tick.get(t)[1],ts:t}));
+    candles=map(s=>x[s].m.get(t-M));
+   }
+   const inds=plan.orig;
+   if(Object.keys(d.orders).length)resolve(st,t,quotes,candles,inds);
+   e.tick(d,{t,quotes,candles,inds,rules,rates});
+   assert(!d.complete);
+   const ps=Object.values(d.positions);
+   if(ps.length){
+    st.minutes++;if(ps.length===2)st.both++;
+    st.lever=Math.max(st.lever,ps.reduce((a,p)=>a+Math.abs(p.q)*quotes[p.s].price,0)/d.eq);
+   }
+
+  }
+ }
+ for(const st of accounts)record(st,hi,table,registry);
+ for(const s of pairs)data.regimes.push({...ctx,s,...regime[s]});
+}
+for(const batch of intervals)trial(...batch);
+
+if(compare)assert(data.matched===prior.accounts.length&&data.matchedTrades===prior.trades.length);
+
+
+assert(!data.choices.length&&!data.blocks.length);
+assert(!data.orders.length);const output={trials:data.trials,attempts:data.attempts,accounts:data.accounts,trades:data.trades,matched:data.matched,matchedTrades:data.matchedTrades};
+const raw=JSON.stringify(output),path='room/out/recent.json';
+if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+assert(fs.readFileSync(path,'utf8')===raw);
+console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');

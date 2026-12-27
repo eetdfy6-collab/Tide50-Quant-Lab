@@ -1,0 +1,75 @@
+--- followup/study.mjs
++++ study.mjs
+@@ -2,10 +2,10 @@
+ import fs from 'node:fs';
+ import assert from 'node:assert/strict';
+ import {pricePlan,resolveSignal} from '../reference/origin.mjs';
+-import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from '../lab/src/strengthinput.mjs';
++import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from './input.mjs';
+ import * as standard from './reference.mjs';
+ import * as stress from './A2.mjs';
+-const label=['janfeb','march24','april24','may24','june24','july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
++const label=['hold23','janfeb','march24','april24','may24','june24','july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
+ const dt=s=>Date.parse(s+'T00:00:00+08:00'),key=(s,t)=>s+'_'+cn(t),map=f=>Object.fromEntries(pairs.map(s=>[s,f(s)]));
+ const rules=map(s=>({...lots[s],minqty:lots[s].min,maxqty:lots[s].max,maxLever:+tiers[s].maxLever,unit:lots[s].step/lots[s].contractStep}));
+ 
+@@ -28,7 +28,7 @@
+   assert(until>=dt('2026-12-26'));
+   intervals.push(['last',dt('2026-12-16'),dt('2026-12-26')]);
+  }
+- const runs=['O','D','H','F','B'].flatMap(n=>[n,n+'2']);
++ const runs=['O','H','M','P','C','T','S'].flatMap(n=>[n,n+'2']);
+ const band=x=>x>=.01?'high':x<=.004?'low':'mid';
+ const direct=(s,i)=>i.type.B==='fast'&&!(s==='BTCUSDT'&&i.code.B<0);
+ const stamp=s=>Date.parse(s.replace(' ','T')+':00+08:00');
+@@ -53,6 +53,10 @@
+    i.risk=Math.min(.02,Math.max(.008,2*i.atr/i.close));
+    const room=d*((d>0?i.high:i.low)/i.close-1);
+    i.crowded=room>0&&room<2*i.risk;
++   const other=pairs.find(v=>v!==s);
++   const cl=(coin,u)=>x[coin].m.get(u-M)[4];
++   i.mom=[0,5,10].every(j=>d*(cl(s,t-j*M)-cl(s,t-(j+5)*M))>0);
++   i.peer=d*(cl(other,t)-cl(other,t-Q))>0;
+   }
+ 
+   if(i.origin==='fast'&&i.type.B==='retest'){
+@@ -139,7 +143,7 @@
+ }
+ function build(n,ctx,lo,hi){
+  const v=n[0],e=n.endsWith('2')?stress:standard,d=e.create(lo,hi-lo),id=ctx.g+'_'+ctx.start.slice(0,10)+'_'+n;
+- Object.assign(d,{orders:{},orderLog:[],unit:s=>rules[s].unit,deals:(s,t)=>x[s].tick.get(t),variant:'O',arm:v,lastFlat:{},diag:[],peerChange,cool:{},deferred:{},decisions:[],closedPrice:closed,testWeak,blocks:{},delayLog:[]});
++ Object.assign(d,{orders:{},orderLog:[],unit:s=>rules[s].unit,deals:(s,t)=>x[s].tick.get(t),variant:'O',arm:v,test:{},lastFlat:{},diag:[],peerChange,cool:{},deferred:{},decisions:[],closedPrice:closed,testWeak,blocks:{},delayLog:[]});
+  return {n,v,e,d,meta:{...ctx,n,id},minutes:0,both:0,lever:0};
+ }
+ 
+@@ -289,7 +293,7 @@
+   let quotes,candles;
+   for(const st of accounts){
+    const {d,e,v}=st;
+-   if(!maybe&&!Object.keys(d.orders).length&&!Object.keys(d.deferred).length&&!Object.keys(d.positions).length&&!Object.keys(d.queue).length&&!rates.length){
++   if(!maybe&&!Object.keys(d.test).length&&!Object.keys(d.orders).length&&!Object.keys(d.deferred).length&&!Object.keys(d.positions).length&&!Object.keys(d.queue).length&&!rates.length){
+     d.last=t;d.count++;continue;
+    }
+    if(!quotes){
+@@ -317,9 +321,9 @@
+ 
+ 
+ assert(!data.choices.length&&!data.blocks.length);
+-{
+- const old=read('out/extra_'+label+'.json');
+- for(const n of ['O','O2']){
++if(label!=='hold23'){
++ const old=read('followup/out/'+label+'.json');
++ for(const n of ['O','O2','H','H2']){
+   const test=r=>r.n===n;
+   assert.deepEqual(data.accounts.filter(test),old.accounts.filter(test));
+   assert.deepEqual(data.trades.filter(test),old.trades.filter(test));
+@@ -328,7 +332,7 @@
+  }
+ }
+ assert(!data.orders.length);const output={diag:data.diag,accounts:data.accounts,trades:data.trades,orders:data.orders,matched:data.matched,matchedTrades:data.matchedTrades};
+-const raw=JSON.stringify(output),path='followup/out/'+label+'.json';
++const raw=JSON.stringify(output),path='momentum/out/'+label+'.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+ console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');

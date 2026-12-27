@@ -1,0 +1,158 @@
+--- p0.mjs
++++ limit.mjs
+@@ -2,10 +2,10 @@
+ import fs from 'node:fs';
+ import assert from 'node:assert/strict';
+ import {pricePlan,resolveSignal} from './reference/origin.mjs';
+-import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from './lab/src/p0input.mjs';
+-import * as standard from './reference/p0engine.mjs';
+-import * as stress from './A2/p0engine.mjs';
+-const label=['may24','june24','july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
++import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from './lab/src/limitinput.mjs';
++import * as standard from './reference/limitengine.mjs';
++import * as stress from './A2/limitengine.mjs';
++const label=['march24','april24','may24','june24','july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
+ const dt=s=>Date.parse(s+'T00:00:00+08:00'),key=(s,t)=>s+'_'+cn(t),map=f=>Object.fromEntries(pairs.map(s=>[s,f(s)]));
+ const rules=map(s=>({...lots[s],minqty:lots[s].min,maxqty:lots[s].max,maxLever:+tiers[s].maxLever,unit:lots[s].step/lots[s].contractStep}));
+ 
+@@ -13,7 +13,7 @@
+ const read=f=>JSON.parse(fs.readFileSync(f)),near=(a,b)=>assert(Math.abs(a-b)<1e-7,[a,b]);
+ const compare=false;
+ const prior=compare?read('ref/'+label+'.json'):{accounts:[],trades:[]};
+-const data={quality:[],blocks:[],delayed:[],choices:[],mom:[],accounts:[],trades:[],gates:[],regimes:[],matched:0,matchedTrades:0};
++const data={orders:[],quality:[],blocks:[],delayed:[],choices:[],mom:[],accounts:[],trades:[],gates:[],regimes:[],matched:0,matchedTrades:0};
+ const intervals=[];
+ if(label==='month'){
+  for(let j=0;j<23;j++){
+@@ -28,7 +28,7 @@
+   assert(until>=dt('2026-12-26'));
+   intervals.push(['last',dt('2026-12-16'),dt('2026-12-26')]);
+  }
+- const runs=['A','F','R','X','Q','U','L','Y','H','G','T','M'].flatMap(n=>[n,n+'2']);
++ const runs=['A','F','Y','Z','P','S','B','D','T','W','H'].flatMap(n=>[n,n+'2']);
+ const band=x=>x>=.01?'high':x<=.004?'low':'mid';
+ const direct=(s,i)=>i.type.B==='fast'&&!(s==='BTCUSDT'&&i.code.B<0);
+ const stamp=s=>Date.parse(s.replace(' ','T')+':00+08:00');
+@@ -119,7 +119,7 @@
+ }
+ function build(n,ctx,lo,hi){
+  const v=n[0],e=n.endsWith('2')?stress:standard,d=e.create(lo,hi-lo),id=ctx.g+'_'+ctx.start.slice(0,10)+'_'+n;
+- Object.assign(d,{variant:v,peerChange,cool:{},deferred:{},decisions:[],closedPrice:closed,testWeak,blocks:{},delayLog:[]});
++ Object.assign(d,{orders:{},orderLog:[],unit:s=>rules[s].unit,deals:(s,t)=>x[s].tick.get(t),variant:v,peerChange,cool:{},deferred:{},decisions:[],closedPrice:closed,testWeak,blocks:{},delayLog:[]});
+  return {n,v,e,d,meta:{...ctx,n,id},minutes:0,both:0,lever:0};
+ }
+ 
+@@ -177,9 +177,21 @@
+  r.earlyDelta=r.early-z.net;r.weakDelta=r.weakCash-z.net;
+  return r;
+ }
++
++function resolve(st,t,quotes,candles,inds,final=false){
++ const {d,e}=st,before=Object.keys(d.positions).length;
++ const hits=e.matchOrders(d,t,quotes,candles,inds,final);
++ if(hits){
++  assert(before+hits<=2);
++  if(!before)st.minutes++;
++  if(before+hits===2)st.both++;
++ }
++}
++
+ function record(st,hi,table,registry){
+  const {d,e,n,meta,v}=st;
+  assert(!d.complete&&d.count===(hi-d.start)/M);
++ resolve(st,hi,null,map(s=>x[s].m.get(hi-M)),null,true);assert(!Object.keys(d.orders).length);
+  d.quotes=map(s=>({price:x[s].m.get(hi-M)[4],trade:x[s].tick.get(hi-M)[4],ts:hi}));
+  for(const r of funds.get(hi)||[])e.settle(d,{...r,t:hi});
+  e.finish(d,hi,meta.g==='last'?'10 天到期':label==='month'?'月末结算':'15 天到期');e.check(d);
+@@ -191,14 +203,15 @@
+   assert(o.t>=o.signal+M&&o.margin<=.05*o.eqBefore+1e-7);
+   const k=key(o.s,o.signal);
+   if(z.reason==='主动止盈'||z.reason==='提前止盈')assert(z.net>=o.goal-1e-7);
+-  const entryRaw=x[o.s].tick.get(o.t)[1],exitRaw=z.t===hi?x[o.s].tick.get(hi-M)[4]:x[o.s].tick.get(z.t)[1];
++  const posted=d.orderLog.find(a=>a.s===o.s&&a.fillMinute===o.t&&a.signal===o.signal);
++  const entryRaw=posted?posted.limit:x[o.s].tick.get(o.t)[1],exitRaw=z.t===hi?x[o.s].tick.get(hi-M)[4]:x[o.s].tick.get(z.t)[1];
+   const gross=o.q*(exitRaw-entryRaw),slip=gross-o.q*(z.fill-o.fill);
+   const f=x[o.s].f.filter(([t])=>t>o.t&&t<=z.t).reduce((u,[t,r])=>u-o.q*r*x[o.s].m.get(t-M)[4],0);
+   near(z.fund,f);near(z.net,gross-slip-z.fee-o.fee+z.fund);
+   assert(z.t>o.t);
+   const fact=registry.get(k);
+   if(o.reason==='fast'){
+-   assert(fact&&(v!=='B'||fact.room)&&(v!=='K'||fact.clear!==false));
++   assert(fact);
+   }
+   const extra=o.reason==='fast'&&(v==='A')?audit(o,z,fact,hi,e):{};
+   if(o.reason==='retest'){
+@@ -223,6 +236,20 @@
+  near(sum(local,'net'),d.eq-100);
+  data.accounts.push({...meta,count:d.entries,win:d.wins,net:d.eq-100,eq:d.eq,dd:d.dd*100,low:d.low,fee:d.fees,slip:sum(local,'slip'),fund:d.funding,reb:d.eq+.65*d.fees,tp:local.filter(z=>z.why==='主动止盈').length,earlier:local.filter(z=>z.why==='提前止盈').length,fast:ret.length,fastWins:ret.filter(z=>z.net>0).length,fastNet:sum(ret,'net'),fastFee:sum(ret,'fee'),fastSlip:sum(ret,'slip'),fastFund:sum(ret,'fund'),held:st.minutes,dual:st.both,samples:d.count,maxLev:st.lever});
+  data.trades.push(...local);
++ for(const a of d.orderLog){
++  assert(a.status!=='pending'&&a.endAt>=a.post&&a.endAt<=a.expiry);
++  const z=local.find(z=>z.s===a.s&&z.signal===cn(a.signal)&&z.type==='retest');
++  assert(!!z===(a.status==='fill'));
++  if(z){
++   assert(z.entry===cn(a.fillMinute)&&z.entryPrice===a.limit&&z.q===a.q&&z.exit>=cn(a.endAt));
++   near(z.margin,a.margin);
++   if(a.overlap&&a.endAt<hi)assert(z.why==='止损'&&z.exit===cn(a.endAt));
++  }
++  const row={...meta,...a};
++  for(const j of ['post','signal','endAt','firstTouch','expiry','fillMinute'])if(row[j])row[j]=cn(row[j]);
++  data.orders.push(row);
++ }
++
+  for(const r of Object.values(d.blocks))data.blocks.push({...meta,...r,stamp:cn(r.stamp),at:cn(r.at),signal:cn(r.signal)});
+  for(const r of d.delayLog){
+   if(r.reason==='fill')assert(local.some(z=>z.s===r.s&&z.signal===cn(r.signal)&&z.entry===cn(r.at)&&z.origin==='fast'));
+@@ -241,7 +268,7 @@
+   let quotes,candles;
+   for(const st of accounts){
+    const {d,e,v}=st;
+-   if(!maybe&&!Object.keys(d.deferred).length&&!Object.keys(d.positions).length&&!Object.keys(d.queue).length&&!rates.length){
++   if(!maybe&&!Object.keys(d.orders).length&&!Object.keys(d.deferred).length&&!Object.keys(d.positions).length&&!Object.keys(d.queue).length&&!rates.length){
+     d.last=t;d.count++;continue;
+    }
+    if(!quotes){
+@@ -249,6 +276,7 @@
+     candles=map(s=>x[s].m.get(t-M));
+    }
+    const inds=maybe?select(v,plan.orig,quotes):plan.orig;
++   if(Object.keys(d.orders).length)resolve(st,t,quotes,candles,inds);
+    e.tick(d,{t,quotes,candles,inds,rules,rates});
+    assert(!d.complete);
+    const ps=Object.values(d.positions);
+@@ -266,20 +294,20 @@
+ 
+ if(compare)assert(data.matched===prior.accounts.length&&data.matchedTrades===prior.trades.length);
+ 
+-if(label!=='may24'){
+- const b=read('ref/branch-'+label+'.json'),old=read('ref/'+label+'.json');
+- for(const n of ['A','F','R','X','A2','F2','R2','X2']){
+-  const ref=n.startsWith('X')?old:b;
+-  const pick=r=>r.n===n&&r.g!=='last';
+-  const slim=r=>n.startsWith('X')?(({origin,...left})=>left)(r):r;
+-  assert.deepEqual(data.accounts.filter(pick),ref.accounts.filter(pick));
+-  assert.deepEqual(data.trades.filter(pick).map(slim),ref.trades.filter(pick));
+-  data.matched+=ref.accounts.filter(pick).length;
+-  data.matchedTrades+=ref.trades.filter(pick).length;
+- }
+-}
+-delete data.regimes;delete data.gates;
+-const raw=JSON.stringify(data),path='runs/'+label+'.json';
++
++assert(!data.choices.length&&!data.blocks.length);
++if(!['april24','march24'].includes(label)){
++ const old=read('ref/'+label+'.json');
++ for(const n of ['A','F','Y','A2','F2','Y2']){
++  const test=r=>r.n===n;
++  assert.deepEqual(data.accounts.filter(test),old.accounts.filter(test));
++  assert.deepEqual(data.trades.filter(test),old.trades.filter(test));
++  assert.deepEqual(data.delayed.filter(test),old.delayed.filter(test));
++  data.matched+=old.accounts.filter(test).length;data.matchedTrades+=old.trades.filter(test).length;
++ }
++}
++const output={accounts:data.accounts,trades:data.trades,orders:data.orders,matched:data.matched,matchedTrades:data.matchedTrades};
++const raw=JSON.stringify(output),path='runs/'+label+'.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+-console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.quality.length,'fast retest candidates',data.matched,'baselines',data.matchedTrades,'matched trades');
++console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');

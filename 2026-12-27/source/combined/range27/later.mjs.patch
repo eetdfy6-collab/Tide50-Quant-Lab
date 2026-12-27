@@ -1,0 +1,40 @@
+--- range27/skip.mjs
++++ range27/later.mjs
+@@ -3,8 +3,8 @@
+ import assert from 'node:assert/strict';
+ import {pricePlan,resolveSignal} from '../reference/origin.mjs';
+ import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from '../fade/valid.mjs';
+-import * as standard from './shortBase.mjs';
+-import * as stress from './shortDouble.mjs';
++import * as standard from './laterBase.mjs';
++import * as stress from './laterDouble.mjs';
+ const label=['years','miss','y23','y24','carry','next','winter','recent','jan','early','holdMay','holdNew','holdOct','hold23','janfeb','march24','april24','may24','june24','july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
+ const dt=s=>Date.parse(s+'T00:00:00+08:00'),key=(s,t)=>s+'_'+cn(t),map=f=>Object.fromEntries(pairs.map(s=>[s,f(s)]));
+ const rules=map(s=>({...lots[s],minqty:lots[s].min,maxqty:lots[s].max,maxLever:+tiers[s].maxLever,unit:lots[s].step/lots[s].contractStep}));
+@@ -121,7 +121,7 @@
+  }
+ const micro=process.argv.includes('--micro'),tape=micro?read('flow/book.json'):{};
+ const observations=[];
+-const runs=['LG','LGB','LGR','LGM','LGD','LGN'].flatMap(n=>[n,n+'2']);
++const runs=['LG','LGW','LGF'].flatMap(n=>[n,n+'2']);
+ const records=[],candidates=[];
+ function boxes(t,lo,g,roll){
+  const out={};
+@@ -626,7 +626,7 @@
+   for(const st of accounts){
+    const {d,e,v}=st;
+    d.box=box;
+-   const testBox=d.rangeMode&&t%Q===(d.rangeMode==='D'?2:1)*M&&Object.keys(box).length;
++   const testBox=d.rangeMode&&t%Q===6*M&&Object.keys(box).length;
+    if(!testBox&&!maybe&&!d.watch&&!d.probe&&!Object.keys(d.test).length&&!Object.keys(d.orders).length&&!Object.keys(d.deferred).length&&!Object.keys(d.positions).length&&!Object.keys(d.queue).length&&!rates.length){
+     d.last=t;d.count++;continue;
+    }
+@@ -669,7 +669,7 @@
+  }
+ }
+ assert(!data.orders.length);const output={candidates,records,rules,accounts:data.accounts,trades:data.trades};
+-const raw=JSON.stringify(output),path='range27/out/'+label+'.json';
++const raw=JSON.stringify(output),path='range27/confirm/'+label+'.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+ console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');

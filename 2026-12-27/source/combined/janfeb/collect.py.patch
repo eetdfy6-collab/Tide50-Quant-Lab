@@ -1,0 +1,23 @@
+--- pull.py
++++ collect.py
+@@ -98,7 +98,8 @@
+  raise SystemExit()
+ allrows={s:{k:[] for k in [*paths,"f"]} for s in S}
+ errors=[]
+-for sym,rs in archives.rows():
++import pre,itertools
++for sym,rs in itertools.chain(archives.rows(),(v for v in pre.rows() if int(v[1][1][-1])<BEGIN)):
+  ck(rs[0]==['instrument_name','funding_rate','funding_time'],"unexpected archive format")
+  for token,value,ts in rs[1:]:
+   ck(token==sym+'-SWAP' and math.isfinite(float(value)), "funding data")
+@@ -124,6 +125,10 @@
+  warm=sorted(a["w"],key=lambda r:int(r[0]))
+  ck([int(r[0]) for r in warm]==list(range(BEGIN-100*60*M,BEGIN,60*M)),"warm gap")
+  rates=sorted([int(q["fundingTime"]),float(q["realizedRate"])] for q in a["f"] if START<=int(q["fundingTime"])<=END)
++ offsets=[t for t,r in rates if t%M]
++ ck(all(s=='ETH' and t%M==1000 for t in offsets),(s,'non-minute timestamps'))
++ print('offset',s,len(offsets))
++ rates=[[t-t%M,r] for t,r in rates]
+  ck([p[0] for p in rates]==[t for t in range(START,END+M,M) if t%(8*60*M)==0],(s,"funding timestamps require review"))
+  for j in range(8):
+   h=warm[-8+j]

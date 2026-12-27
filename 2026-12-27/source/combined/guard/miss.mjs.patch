@@ -1,0 +1,44 @@
+--- guard/chain.mjs
++++ guard/miss.mjs
+@@ -3,8 +3,8 @@
+ import assert from 'node:assert/strict';
+ import {pricePlan,resolveSignal} from '../reference/origin.mjs';
+ import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from './valid.mjs';
+-import * as standard from './longabcleanageBase.mjs';
+-import * as stress from './longabcleanageDouble.mjs';
++import * as standard from './misslongabcleanageBase.mjs';
++import * as stress from './misslongabcleanageDouble.mjs';
+ const label=['winter','recent','jan','early','holdMay','holdNew','holdOct','hold23','janfeb','march24','april24','may24','june24','july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
+ const dt=s=>Date.parse(s+'T00:00:00+08:00'),key=(s,t)=>s+'_'+cn(t),map=f=>Object.fromEntries(pairs.map(s=>[s,f(s)]));
+ const rules=map(s=>({...lots[s],minqty:lots[s].min,maxqty:lots[s].max,maxLever:+tiers[s].maxLever,unit:lots[s].step/lots[s].contractStep}));
+@@ -17,7 +17,7 @@
+ assert(label==='month'&&begin===dt('2025-01-01')&&until>=dt('2026-12-01'));
+ const intervals=[['carry',begin,dt('2026-12-01')]];
+ const micro=process.argv.includes('--micro'),tape=micro?read('flow/book.json'):{};
+-const runs=Array.from('DVAT').flatMap(n=>[n,n+'2']);
++const runs=Array.from('AXJO').flatMap(n=>[n,n+'2']);
+ const band=x=>x>=.01?'high':x<=.004?'low':'mid';
+ const direct=(s,i)=>i.type.B==='fast'&&!(s==='BTCUSDT'&&i.code.B<0);
+ const stamp=s=>Date.parse(s.replace(' ','T')+':00+08:00');
+@@ -133,7 +133,7 @@
+ }
+ function build(n,ctx,lo,hi){
+  const v=n[0],e=n.endsWith('2')?stress:standard,d=e.create(lo,hi-lo),id=ctx.g+'_'+ctx.start.slice(0,10)+'_'+n;
+- Object.assign(d,{orders:{},orderLog:[],unit:s=>rules[s].unit,deals:(s,t)=>x[s].tick.get(t),variant:'O',arm:'D',method:v.toUpperCase(),allGuard:v==='U'||v==='Z',attempts:[],test:{},lastFlat:{},diag:[],peerChange,cool:{},deferred:{},decisions:[],closedPrice:closed,testWeak,blocks:{},delayLog:[]});
++ Object.assign(d,{orders:{},orderLog:[],unit:s=>rules[s].unit,deals:(s,t)=>x[s].tick.get(t),variant:'O',arm:'D',method:'A',miss:'AXJO'.indexOf(v),allGuard:v==='U'||v==='Z',attempts:[],test:{},lastFlat:{},diag:[],peerChange,cool:{},deferred:{},decisions:[],closedPrice:closed,testWeak,blocks:{},delayLog:[]});
+  return {n,v,e,d,meta:{...ctx,n,id},minutes:0,both:0,lever:0};
+ }
+ 
+@@ -421,8 +421,11 @@
+ 
+ 
+ assert(!data.choices.length&&!data.blocks.length);
++const old=read('guard/carry/month.json');
++for(const k of ['accounts','trades'])assert.deepEqual(data[k].filter(i=>i.n[0]==='A'),old[k].filter(i=>i.n[0]==='A'));
++assert.deepEqual(old.trials,data.trials);
+ assert(!data.orders.length);const output={trials:data.trials,attempts:data.attempts,accounts:data.accounts,trades:data.trades,matched:data.matched,matchedTrades:data.matchedTrades};
+-const raw=JSON.stringify(output),path='guard/carry/'+label+'.json';
++const raw=JSON.stringify(output),path='guard/missed-'+label+'.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+ console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');

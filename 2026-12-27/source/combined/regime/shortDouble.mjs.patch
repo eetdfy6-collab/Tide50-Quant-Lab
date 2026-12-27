@@ -1,0 +1,19 @@
+--- reclaim/shortDouble.mjs
++++ regime/shortDouble.mjs
+@@ -111,6 +111,7 @@
+   d.logVol(i,t,scale);
+   if(!scale||scale[0]>scale[1]){d.used[s]=i.bar;return '波动过滤';}
+  }
++ if(!d.pass(s,i.bar,t,dir,kind)){d.used[s]=i.bar;return '环境过滤';}
+  const n=++d.entries;
+  d.positions[s]={n,s,q,d:dir,entry,stop,initialStop:stop,edge,take,dist,margin,notional:N,fee,fund:0,since:t,kind,goal,protected:false,tick:r.tick,signal:i.bar,setup:i.start.B};
+  d.ledger.push({n,t,s,action:dir>0?'开多':'开空',q,fill:entry,net:null,fee,eqBefore:eq,margin,notional:N,reason:kind,signal:i.bar,setup:i.start.B,edge,ratio:i.v,er:i.er,goal,stop,take});
+@@ -339,7 +340,7 @@
+  if(!d.curve.length||Math.floor(d.curve.at(-1)[0]/SPAN)!==bar)d.curve.push([t,+d.eq.toFixed(8)]);
+ }
+ export function check(d){
+- ok(d.mode==='paper'&&d.venue==='OKX'&&d.version===RUN&&d.end-d.start===d.span&&[360,366,699,15,25,28,29,30,31,22/24].includes(d.span/DAY)&&d.last>=d.start&&d.last<=d.end);
++ ok(d.mode==='paper'&&d.venue==='OKX'&&d.version===RUN&&d.end-d.start===d.span&&(Number.isInteger(d.span/DAY)&&d.span>=DAY&&d.span<=699*DAY||d.span===22*H)&&d.last>=d.start&&d.last<=d.end);
+  if(d.leverageChange){
+   const a=d.leverageChange;
+   ok(a.from===30&&a.to===LEVERAGE&&Number.isSafeInteger(a.through)&&a.through>=0&&a.through<=d.entries&&a.at>=d.start);

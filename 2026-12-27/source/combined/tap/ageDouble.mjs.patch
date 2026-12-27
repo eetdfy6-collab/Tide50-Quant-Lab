@@ -1,0 +1,11 @@
+--- extraDouble.mjs
++++ ageDouble.mjs
+@@ -201,7 +201,7 @@
+   if(s!=='BTCUSDT'||a.code.B!==1)return true;
+   if(v==='N')return false;
+   if(!['breakout','fast'].includes(a.type.B))return true;
+-  return !'DJRSFPVC'.includes(v)&&(v!=='G'||a.v>=3);
++  return !'DJRSFPVCABI'.includes(v)&&(v!=='G'||a.v>=3);
+  });
+  let offers=new Map();
+  if(ready&&(!queue.size||(candles.BTCUSDT&&candles.BTCUSDT[0]===minute-M))){

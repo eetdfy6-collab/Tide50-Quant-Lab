@@ -1,0 +1,55 @@
+--- A2/engineR.mjs
++++ A2/variant.mjs
+@@ -108,6 +108,23 @@
+  for(const r of rates)if(r.t<=t)settle(d,r);
+  const risk=mark(d,t);
+  if(risk.eq<=risk.need){finish(d,t,'模拟维持保证金压力线');return}
++
++ // A separate virtual position consumes no equity. No exit time is looked up.
++ d.locks??={};
++ for(const [s,p] of Object.entries(d.locks)){
++  ok(!d.positions[s]&&p.left<t);
++  for(const a of rates)if(a.s===s&&a.t===t)p.fund-=p.q*a.rate*a.price;
++  const i=inds[s],dir=p.d,px=quotes[s].price,last=candles[s];
++  const pierce=last&&last[0]>=Math.max(p.since,p.changed||0)&&dir*(last[dir>0?3:2]-p.stop)<=0;
++  const trigger=dir>0?px:i.bar>p.since?i.close:null;
++  if(!pierce&&!p.protected&&trigger!=null&&dir*(trigger/p.entry-1)>=p.dist){
++   p.stop=rounded(p.entry*(1+dir*.0025),p.tick,dir>0);p.protected=true;p.changed=t;
++  }
++  if(pierce||dir*(px-p.stop)<=0||dir*(px-p.take)>=0&&quotes[s].trade&&fillExit(p,quotes[s].trade).net>=p.goal||
++    i.bar>p.since&&dir*i.trend<0||t-p.since>=12*H){
++   d.historyLocks.push([s,p.since,p.left,t]);delete d.locks[s];
++  }
++ }
+  const minute=Math.floor(t/M)*M;
+  for(const [s,p] of Object.entries(d.positions)){
+   const i=inds?.[s],dir=p.d,px=quotes[s].price,last=candles[s];
+@@ -121,24 +138,24 @@
+   else if(dir*(px-p.take)>=0&&quotes[s].trade&&fillExit(p,quotes[s].trade).net>=p.goal)exit(d,s,t,'主动止盈');
+   else if(i&&i.bar>p.since&&dir*i.trend<0)exit(d,s,t,'小时区间反向');
+   else if(t-p.since>=12*H)exit(d,s,t,'持仓超时');
+-  else if(p.kind==='fast'&&['X','S','D'].includes(d.variant)){
++  else if(p.kind==='fast'&&d.variant==='V'){
+    if(!p.firstR&&dir*(px/p.entry-1)>=p.dist){
+     p.firstR=t;p.weak=t-p.since>H||dir*d.peerChange(s,t)<=0;
+    }
+-   if(p.firstR&&t>p.firstR&&(d.variant==='X'||p.weak)){
++   if(p.firstR&&t>p.firstR){
+     if(d.variant==='D'){
+      const protect=rounded(p.entry*(1+dir*.5*p.dist),p.tick,dir>0);
+      if(dir*(px-protect)>0&&dir*(protect-p.stop)>0){
+       p.stop=protect;p.changed=t;p.protected=true;
+      }
+     }else if(quotes[s].trade&&fillExit(p,quotes[s].trade).net>=p.goal){
+-     exit(d,s,t,'提前止盈');
++     d.locks[s]={...p,left:t};exit(d,s,t,'提前止盈');
+     }
+    }
+   }
+  }
+  mark(d,t);
+- const queue=new Map(Object.entries(d.queue)),held=new Map(Object.entries(d.positions));
++ const queue=new Map(Object.entries(d.queue)),held=new Map(Object.entries({...d.positions,...d.locks}));
+  for(const [s,p] of queue)if(t-p.bar>=H)queue.delete(s);
+  const bar=Math.floor(t/SPAN)*SPAN;
+  const ready=allow&&inds&&pairs.every(s=>inds[s]?.bar===bar);

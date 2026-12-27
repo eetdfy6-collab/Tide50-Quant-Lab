@@ -1,0 +1,32 @@
+--- peer/testDouble.mjs
++++ peer/shortDouble.mjs
+@@ -99,6 +99,12 @@
+  if(dir===1){
+   const status=d.filter(s,t,i,entry,q,goal,F,SL);
+   if(status!=='pass')return status;
++ }
++ if(dir===-1&&s==='ETHUSDT'&&kind==='fast'&&!i.released&&'FGD'.includes(d.path)){
++  const candidate={i,t,edge,quote:px};
++  d.used[s]=i.bar;
++  if(d.path==='D'){ok(!d.watch);d.watch=candidate;return '等待';}
++  d.logWatch(candidate,t,'过滤');return '过滤';
+  }
+  const n=++d.entries;
+  d.positions[s]={n,s,q,d:dir,entry,stop,initialStop:stop,take,dist,margin,notional:N,fee,fund:0,since:t,kind,goal,protected:false,tick:r.tick,signal:i.bar,setup:i.start.B};
+@@ -236,6 +242,16 @@
+   const i=inds?.[s];
+   d.status[s]=d.positions[s]?'管理持仓':d.queue[s]?'等待 BTC 反弹':!ready?'等待完整行情':bar<=d.start?'等待新收盘':d.waiting[s]?'等待回踩':i.code.B?(d.used[s]===bar?'信号已用':t-bar<M?'等待确认时间':t-bar>=5*M?'信号已过期':'等待执行'):i.reason||'等待信号';
+ 
++  if(s==='ETHUSDT'&&d.watch&&t===d.watch.i.bar+6*M){
++   const p=d.watch,last=d.closedPrice(s,t-M),now=quotes[s].price;
++   const lead=d.closedPrice('BTCUSDT',t-M)<d.closedPrice('BTCUSDT',p.i.bar);
++   const why=d.positions[s]||offers.has(s)?'冲突':
++    last>=p.edge||now>=p.edge?'收回':
++    !lead?'不同步':
++    p.i.close-now>.5*p.i.atr?'追价':
++    enter(d,s,t,{...p.i,released:true},rules[s]);
++   d.logWatch(p,t,why);delete d.watch;
++  }
+   if(s==='BTCUSDT'&&d.probe){
+    const p=d.probe;delete d.probe;
+    const px=quotes[s].price,dir=p.tap?'tap':'pre';

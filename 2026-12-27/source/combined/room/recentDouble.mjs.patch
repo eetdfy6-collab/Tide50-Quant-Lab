@@ -1,0 +1,11 @@
+--- room/ageDouble.mjs
++++ room/recentDouble.mjs
+@@ -293,7 +293,7 @@
+  if(!d.curve.length||Math.floor(d.curve.at(-1)[0]/SPAN)!==bar)d.curve.push([t,+d.eq.toFixed(8)]);
+ }
+ export function check(d){
+- ok(d.mode==='paper'&&d.venue==='OKX'&&d.version===RUN&&d.end-d.start===d.span&&[10,15,28,29,30,31].includes(d.span/DAY)&&d.last>=d.start&&d.last<=d.end);
++ ok(d.mode==='paper'&&d.venue==='OKX'&&d.version===RUN&&d.end-d.start===d.span&&[10,15,25,28,29,30,31].includes(d.span/DAY)&&d.last>=d.start&&d.last<=d.end);
+  if(d.leverageChange){
+   const a=d.leverageChange;
+   ok(a.from===30&&a.to===LEVERAGE&&Number.isSafeInteger(a.through)&&a.through>=0&&a.through<=d.entries&&a.at>=d.start);

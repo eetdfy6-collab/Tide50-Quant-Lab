@@ -1,0 +1,76 @@
+--- fade/shortBase.mjs
++++ range27/shortBase.mjs
+@@ -86,7 +86,7 @@
+  const occupied=Object.entries(d.positions).reduce((n,[k,p])=>n+Math.abs(p.q)*d.quotes[k].price/leverageFor(d,p.n),0);
+  if(!q||q*dir<=0||Math.abs(q)<r.minqty-1e-12||Math.abs(q)>r.maxqty||eq-occupied<N/LEVERAGE+N*F+Math.max(0,q*(entry-px)))return '可用余额或数量受限';
+  const dist=Math.min(.02,Math.max(.008,2*i.atr/(i.reference||i.close)));
+- let stop=rounded(entry*(1-dir*dist),r.tick,dir>0);const take=rounded(entry*(1+dir*dist*2),r.tick,dir<0);
++ let stop=rounded(entry*(1-dir*dist),r.tick,dir>0);let take=rounded(entry*(1+dir*dist*2),r.tick,dir<0);
+  if(kind==='tap'&&'SCKB'.includes(d.method)){
+    const structural=Number(((Math.floor(d.floorPrice/r.tick+1e-7)-1)*r.tick).toFixed(8));
+    const anchored=rounded(i.close*(1-dist),r.tick,true);
+@@ -96,7 +96,17 @@
+  }
+  const margin=N/LEVERAGE,fee=N*F,goal=Math.max(4,.8*margin);
+  ok(margin<=.05*eq+1e-7&&dir*(entry-stop)>0&&dir*(take-entry)>0&&q*dir>0&&(i.passPrice!=null||Math.abs(px/entry-1)<.01));
+- if(dir===1){
++ if(kind==='range'){
++  const b=i.box;
++  if(dir*(px-edge)<=0||dir*(b.mid-px)<=0)return '离开半区';
++  const far=dir>0?b.low-.25*i.atr:b.high+.25*i.atr;
++  const structural=dir>0?Math.min(far,entry*.996):Math.max(far,entry*1.004);
++  stop=rounded(structural,r.tick,dir>0);
++  if(dir*(entry-stop)/entry>.012)return '止损太宽';
++  const target=fillExit({d:dir,entry,q,fee,fund:0},b.mid).net;
++  if(target<goal)return '中线空间不足';
++  take=b.mid;
++ }else if(dir===1){
+   const status=d.filter(s,t,i,entry,q,goal,F,SL);
+   if(status!=='pass')return status;
+  }
+@@ -111,7 +121,7 @@
+   d.logVol(i,t,scale);
+   if(!scale||scale[0]>scale[1]){d.used[s]=i.bar;return '波动过滤';}
+  }
+- if(!d.pass(s,i.bar,t,dir,kind)){d.used[s]=i.bar;return '环境过滤';}
++ if(kind!=='range'&&!d.pass(s,i.bar,t,dir,kind)){d.used[s]=i.bar;return '环境过滤';}
+  if(kind==='fast'&&s==='ETHUSDT'&&dir===-1&&d.mode2==='B'&&!i.released){
+   ok(!d.watch);d.used[s]=i.bar;d.watch={i,t,edge,quote:px};return '观察五分钟'
+  }
+@@ -204,6 +214,12 @@
+   const i=inds?.[s],dir=p.d,px=quotes[s].price,last=candles[s];
+   // A closed minute from before entry or from before the last stop update may not trigger a fill.
+   const pierced=p.forced||last&&last[0]>=Math.max(p.since,p.changed||0)&&dir*(last[dir>0?3:2]-p.stop)<=0;
++  if(p.kind==='range'){
++   if(pierced||dir*(px-p.stop)<=0)exit(d,s,t,'止损');
++   else if(dir*(px-p.take)>=0&&fillExit(p,quotes[s].trade).net>=p.goal)exit(d,s,t,'主动止盈');
++   else if(t-p.since>=6*H)exit(d,s,t,'震荡超时');
++   continue;
++  }
+   const trigger=(dir>0&&!(s==='BTCUSDT'&&d.arm==='L'))?px:i&&i.bar>p.since?i.close:null;
+   if(!(d.noTrail&&p.kind==="fast")&&!pierced&&!p.protected&&trigger!=null&&dir*(trigger/p.entry-1)>=p.dist){
+    p.stop=rounded(p.entry*(1+dir*.0025),p.tick,dir>0);p.protected=true;p.changed=t;
+@@ -244,6 +260,7 @@
+  const bar=Math.floor(t/SPAN)*SPAN;
+  const ready=allow&&inds&&pairs.every(s=>inds[s]?.bar===bar);
+  let list=ready&&bar>d.start&&t-bar>=M&&t-bar<5*M?pairs.filter(s=>inds[s].code.B&&inds[s].start.B>d.start):[];
++ if(d.rangeMode==='R')list=[];
+  list=list.filter(s=>{
+   const a=inds[s],v=d.arm;
+   if(a.code.B===1&&d.skip!=null&&a.bar>=d.skip&&a.bar<d.skip+DAY)return false;
+@@ -321,6 +338,15 @@
+     if(event.reason==='管理持仓')event.reason='fill';
+    }
+    d.delayLog.push(event);
++  }
++  const box=d.box?.[s];
++  if(box&&t===box.t+(d.rangeMode==='D'?2:1)*M){
++   const use=box.range?['M','D','B','R'].includes(d.rangeMode):['N','B'].includes(d.rangeMode);
++   if(use){
++    const i={bar:box.t,close:box.close,box,atr:box.atr,code:{B:box.dir},type:{B:'range'},edges:{B:box.edge},start:{B:box.t}};
++    const why=d.positions[s]?'持仓':offers.has(s)||d.queue[s]||d.deferred[s]?'趋势优先':enter(d,s,t,i,rules[s]);
++    d.recordRange(box,t,why);
++   }
+   }
+   if(offers.has(s)&&!d.positions[s]){
+    const a=offers.get(s);

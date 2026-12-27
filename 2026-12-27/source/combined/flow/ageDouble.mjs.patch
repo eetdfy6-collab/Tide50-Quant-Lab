@@ -1,0 +1,14 @@
+--- waves/ageDouble.mjs
++++ flow/ageDouble.mjs
+@@ -187,6 +187,11 @@
+   else if(i&&i.bar>p.since&&dir*i.trend<0)exit(d,s,t,'小时区间反向');
+   else if(s==='BTCUSDT'&&dir>0&&t-p.since>=H&&(d.arm==='X'||d.arm==='Y'&&p.kind==='breakout'))exit(d,s,t,'一小时退出');
+   else if(t-p.since>=12*H)exit(d,s,t,'持仓超时');
++  else if(s==='BTCUSDT'&&dir===1&&p.kind==='tap'&&['R','S'].includes(d.arm)){
++    const elapsed=t-p.since;
++    if(elapsed===H)p.negative60=fillExit(p,quotes[s].trade).net<0;
++    if(elapsed===H+M&&p.negative60&&fillExit(p,quotes[s].trade).net<0)exit(d,s,t,'一小时亏损复核');
++  }
+ 
+ 
+  }

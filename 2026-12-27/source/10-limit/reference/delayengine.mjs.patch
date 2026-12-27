@@ -1,0 +1,11 @@
+--- reference/limitengine.mjs
++++ reference/delayengine.mjs
+@@ -103,7 +103,7 @@
+  if(v==='Y')return enter(d,s,t,i,r);
+  if(v==='Z')return enter(d,s,t,{...i,passPrice:market},r);
+  ok(pendingSet.includes(v)&&!d.orders[s]&&!d.positions[s]&&i.origin==='fast');
+- const tick=r.tick,limit=snap(v==='B'?(market+i.extreme)/2:v==='D'?trigger:i.extreme,tick,dir);
++ const tick=r.tick,limit=snap((v==='B'||v==='W')?(market+i.extreme)/2:v==='D'?trigger:i.extreme,tick,dir);
+  const log={s,signal:i.bar,post:t,expiry:t+M*(v==='S'?5:15),dir,market,tick,limit,extreme:i.extreme,trigger,edge:i.edges.B,status:'pending',firstTouch:null};
+  d.orderLog.push(log);
+  if(dir*(market-limit)<=tick*1e-6){log.status='marketable';log.endAt=t;return 'cross'}

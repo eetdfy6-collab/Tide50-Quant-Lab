@@ -1,0 +1,19 @@
+--- A2.mjs
++++ extraDouble.mjs
+@@ -185,6 +185,7 @@
+   if(pierced||dir*(px-p.stop)<=0)exit(d,s,t,p.protected?'移动保护':'止损');
+   else if(dir*(px-p.take)>=0&&quotes[s].trade&&fillExit(p,quotes[s].trade).net>=p.goal)exit(d,s,t,'主动止盈');
+   else if(i&&i.bar>p.since&&dir*i.trend<0)exit(d,s,t,'小时区间反向');
++  else if(s==='BTCUSDT'&&dir>0&&t-p.since>=H&&(d.arm==='X'||d.arm==='Y'&&p.kind==='breakout'))exit(d,s,t,'一小时退出');
+   else if(t-p.since>=12*H)exit(d,s,t,'持仓超时');
+ 
+ 
+@@ -200,7 +201,7 @@
+   if(s!=='BTCUSDT'||a.code.B!==1)return true;
+   if(v==='N')return false;
+   if(!['breakout','fast'].includes(a.type.B))return true;
+-  return !'DEVBW'.includes(v)&&(v!=='G'||a.v>=3);
++  return !'DEVBWJU'.includes(v)&&(v!=='G'||a.v>=3);
+  });
+  let offers=new Map();
+  if(ready&&(!queue.size||(candles.BTCUSDT&&candles.BTCUSDT[0]===minute-M))){

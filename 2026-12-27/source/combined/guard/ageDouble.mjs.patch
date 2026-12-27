@@ -1,0 +1,41 @@
+--- waves/ageDouble.mjs
++++ guard/ageDouble.mjs
+@@ -86,7 +86,14 @@
+  const occupied=Object.entries(d.positions).reduce((n,[k,p])=>n+Math.abs(p.q)*d.quotes[k].price/leverageFor(d,p.n),0);
+  if(!q||q*dir<=0||Math.abs(q)<r.minqty-1e-12||Math.abs(q)>r.maxqty||eq-occupied<N/LEVERAGE+N*F+Math.max(0,q*(entry-px)))return '可用余额或数量受限';
+  const dist=Math.min(.02,Math.max(.008,2*i.atr/(i.reference||i.close)));
+- const stop=rounded(entry*(1-dir*dist),r.tick,dir>0),take=rounded(entry*(1+dir*dist*2),r.tick,dir<0);
++ let stop=rounded(entry*(1-dir*dist),r.tick,dir>0);const take=rounded(entry*(1+dir*dist*2),r.tick,dir<0);
++ if(kind==='tap'&&'SCKB'.includes(d.method)){
++   const structural=Number(((Math.floor(d.floorPrice/r.tick+1e-7)-1)*r.tick).toFixed(8));
++   const anchored=rounded(i.close*(1-dist),r.tick,true);
++   stop=d.method==='K'?anchored:d.method==='C'?Math.max(stop,structural):structural;
++   if(stop>=Math.min(px,entry))return 'invalid';
++   if(stop<entry*.98-1e-7)return 'wide';
++ }
+  const margin=N/LEVERAGE,fee=N*F,goal=Math.max(4,.8*margin);
+  ok(margin<=.05*eq+1e-7&&dir*(entry-stop)>0&&dir*(take-entry)>0&&q*dir>0&&(i.passPrice!=null||Math.abs(px/entry-1)<.01));
+  const n=++d.entries;
+@@ -187,6 +194,13 @@
+   else if(i&&i.bar>p.since&&dir*i.trend<0)exit(d,s,t,'小时区间反向');
+   else if(s==='BTCUSDT'&&dir>0&&t-p.since>=H&&(d.arm==='X'||d.arm==='Y'&&p.kind==='breakout'))exit(d,s,t,'一小时退出');
+   else if(t-p.since>=12*H)exit(d,s,t,'持仓超时');
++  else if(d.allGuard||p.kind==='tap'&&'PGB'.includes(d.method)){
++   const net=fillExit(p,quotes[s].trade).net;
++   p.best=Math.max(p.best??-Infinity,net);
++   const qualify=net>=p.goal&&(d.method==='P'||p.best-net>=.25*p.goal);
++   if(qualify&&p.ready===t-M)exit(d,s,t,'提前止盈');
++   else p.ready=qualify?t:null;
++  }
+ 
+ 
+  }
+@@ -289,7 +303,7 @@
+  if(!d.curve.length||Math.floor(d.curve.at(-1)[0]/SPAN)!==bar)d.curve.push([t,+d.eq.toFixed(8)]);
+ }
+ export function check(d){
+- ok(d.mode==='paper'&&d.venue==='OKX'&&d.version===RUN&&d.end-d.start===d.span&&[10,15,28,29,30,31].includes(d.span/DAY)&&d.last>=d.start&&d.last<=d.end);
++ ok(d.mode==='paper'&&d.venue==='OKX'&&d.version===RUN&&d.end-d.start===d.span&&[10,15,25,28,29,30,31].includes(d.span/DAY)&&d.last>=d.start&&d.last<=d.end);
+  if(d.leverageChange){
+   const a=d.leverageChange;
+   ok(a.from===30&&a.to===LEVERAGE&&Number.isSafeInteger(a.through)&&a.through>=0&&a.through<=d.entries&&a.at>=d.start);

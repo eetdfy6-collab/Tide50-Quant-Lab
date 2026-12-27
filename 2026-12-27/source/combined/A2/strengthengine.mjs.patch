@@ -1,0 +1,30 @@
+--- A2/limitengine.mjs
++++ A2/strengthengine.mjs
+@@ -100,7 +100,7 @@
+ const snap=(x,tick,dir)=>Number(((dir>0?Math.floor(x/tick+1e-8):Math.ceil(x/tick-1e-8))*tick).toPrecision(13));
+ function submit(d,s,t,i,r,trigger){
+  const v=d.variant,dir=i.code.B,market=d.quotes[s].trade;
+- if(v==='Y')return enter(d,s,t,i,r);
++ if('YCVXNG'.includes(v))return enter(d,s,t,i,r);
+  if(v==='Z')return enter(d,s,t,{...i,passPrice:market},r);
+  ok(pendingSet.includes(v)&&!d.orders[s]&&!d.positions[s]&&i.origin==='fast');
+  const tick=r.tick,limit=snap(v==='B'?(market+i.extreme)/2:v==='D'?trigger:i.extreme,tick,dir);
+@@ -208,7 +208,7 @@
+   if(w&&t===w.due){
+    const a=w.i,dir=a.code.B,edge=a.edges.B;
+    const last=d.closedPrice(s,t-M),px=quotes[s].price;
+-   const floor=d.variant==='L'?edge:a.extreme;
++   const floor=d.variant==='N'?(edge+a.extreme)/2:a.extreme;
+    const held=dir*(last-edge)>0;
+    const event={s,signal:a.bar,at:t,level:floor,dir,edge,close:last,px};
+    delete d.deferred[s];
+@@ -228,7 +228,8 @@
+   }
+   if(offers.has(s)&&!d.positions[s]){
+    const a=offers.get(s);
+-   if(('LYZ'+pendingSet).includes(d.variant)&&a.type.B==='retest'&&a.origin==='fast'){
++   const bypass=d.variant==='C'?a.power&&a.dry:d.variant==='V'?a.dry:d.variant==='X'?a.power:false;
++   if(!bypass&&'YCVXNG'.includes(d.variant)&&a.type.B==='retest'&&a.origin==='fast'){
+     if(!d.deferred[s]){
+      ok(t<=a.bar+4*M&&a.extreme>0);
+      d.deferred[s]={i:a,due:a.bar+6*M};

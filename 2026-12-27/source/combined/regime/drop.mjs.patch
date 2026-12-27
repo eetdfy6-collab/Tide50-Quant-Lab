@@ -1,0 +1,45 @@
+--- regime/checksim.mjs
++++ regime/drop.mjs
+@@ -120,8 +120,8 @@
+   intervals.push(['last',dt('2026-12-16'),dt('2026-12-26')]);
+  }
+ const micro=process.argv.includes('--micro'),tape=micro?read('flow/book.json'):{};
+-const runs=Array.from('UPALKRSF').flatMap(n=>[n,n+'2']);
+-const memo=new Map(),decisions=[];
++const runs=Array.from('UPL').flatMap(n=>[n,n+'2',n+'O',n+'O2']);
++const readDrop=read('regime/remove.json');const memo=new Map(),decisions=[];
+ function environment(s,t,span){
+  const h=Math.floor(t/H)*H,k=key(s,h)+"/"+span;
+  if(memo.has(k))return memo.get(k);
+@@ -307,7 +307,10 @@
+  const v=n[0],e=n.endsWith('2')?stress:standard,d=e.create(lo,hi-lo),id=ctx.g+'_'+ctx.start.slice(0,10)+'_'+n;
+  Object.assign(d,{orders:{},orderLog:[],unit:s=>rules[s].unit,deals:(s,t)=>x[s].tick.get(t),variant:'O',arm:'D',method:'A',allGuard:false,attempts:[],test:{},lastFlat:{},diag:[],peerChange,cool:{},deferred:{},decisions:[],closedPrice:closed,testWeak,blocks:{},delayLog:[]});
+  if(label==='miss'){const day=days[+n.split('_')[1]];if(day)d.skip=dt(day);}
+- d.path=v==='B'?'B':'U';d.burst=burst;d.pass=(...args)=>pass(ctx,id,n,...args);
++ d.path=v==='B'?'B':'U';d.burst=burst;d.pass=(s,bar,...args)=>{
++  if(n.includes('O')&&cn(bar).slice(0,10)===readDrop[v])return false;
++  return pass(ctx,id,n,s,bar,...args);
++ };
+  d.logVol=(i,t,scale)=>vols.push({...ctx,n,id,signal:cn(i.bar),initial:cn(t),edge:i.edges.B,scale});
+  d.filter=(...args)=>filter(ctx,id,'B'+n.slice(1),...args);
+  d.logWatch=(p,t,why)=>history.push({...ctx,n,id,signal:cn(p.i.bar),initial:cn(p.t),finish:cn(t),edge:p.edge,initialPx:p.quote,close:p.i.close,atr:p.i.atr,why});
+@@ -583,8 +586,8 @@
+ 
+ assert(!data.choices.length&&!data.blocks.length);
+ {
+- const old=read('regime/out/'+label+'.json');
+- for(const n of ['U','U2','P','P2']){
++ const old=read('regime/stress/'+label+'.json');
++ for(const n of ['U','U2','P','P2','L','L2']){
+   for(const item of ['accounts','trades']){
+    const x=data[item].filter(i=>i.n===n),y=old[item].filter(i=>i.n===n);
+    assert.deepEqual(x,y);
+@@ -593,7 +596,7 @@
+  }
+ }
+ assert(!data.orders.length);const output={decisions,accounts:data.accounts,trades:data.trades};
+-const raw=JSON.stringify(output),path='regime/stress/'+label+'.json';
++const raw=JSON.stringify(output),path='regime/drop.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+ console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');

@@ -1,0 +1,89 @@
+--- regime/sim.mjs
++++ fade/sim.mjs
+@@ -102,8 +102,8 @@
+  }
+  intervals.push(['next',lo,hi]);
+ }else if(label==='winter'){
+- intervals.push(['y22',begin,until]);
+- for(const [lo,hi] of read('regime/warm.json').dates){
++ intervals.push(['early22',begin,until]);
++ for(const [lo,hi] of read('fade/warm.json').dates){
+   assert(lo>=begin&&hi<=until&&lo<hi);intervals.push(['winter',lo,hi])
+  }
+ }else if(label==='recent'){assert(until>=dt('2026-12-26'));intervals.push(['recent',dt('2026-12-01'),dt('2026-12-26')]);}else if(label==='month'){
+@@ -120,7 +120,28 @@
+   intervals.push(['last',dt('2026-12-16'),dt('2026-12-26')]);
+  }
+ const micro=process.argv.includes('--micro'),tape=micro?read('flow/book.json'):{};
+-const runs=Array.from('BUVTHLQNPJXZ').flatMap(n=>[n,n+'2']);
++const observations=[];
++const runs=['U','L'].flatMap(w=>['','A','T','V','P','D','B'].flatMap(y=>[w+y,w+y+'2']));
++function five(ctx,id,n,y,t,edge,at,now,phase,net){
++ assert(at===t+6*M&&Math.abs(x.ETHUSDT.m.get(at)[1]-now)<1e-7);
++ const s=x.ETHUSDT,c=s.m.get(t-M)[4],half=(edge+c)/2;
++ assert(edge>c);
++ const levels=[],volumes=[];
++ for(let j=0;j<5;j++){
++  const u=t+j*M,r=s.m.get(u),v=s.tick.get(u);
++  assert(r[0]===u&&v[0]===u&&u+M<=at-M&&v[5]>=0);
++  levels.push(r[4]);volumes.push(v[5]);
++ }
++ const mask=levels.map(p=>p>=half),num=mask.filter(Boolean).length;
++ const sum=a=>a.reduce((m,r)=>m+r,0);
++ const all=sum(volumes),share=all?sum(volumes.filter((_,i)=>mask[i]))/all:null;
++ const valid=volumes.every(v=>v>0);
++ const price=levels[4]>=half&&now>=half;
++ const alert=valid&&price&&(y==='P'||y==='T'&&num>=3||y==='V'&&share>=.5||!['V','T','P'].includes(y)&&num>=3&&share>=.5);
++ const follow=valid&&levels[4]<half&&now<half&&num<3&&share<.5;
++ const rec={...ctx,id,n,signal:cn(t),time:cn(at),phase,c,edge,half,num,share,last:levels[4],now,net,valid,price,alert,follow};
++ observations.push(rec);return rec;
++}
+ const memo=new Map(),decisions=[];
+ function environment(s,t){
+  const h=Math.floor(t/H)*H,k=key(s,h);
+@@ -144,8 +165,7 @@
+ function pass(ctx,id,n,s,t,when,dir,kind){
+  assert(when>t);
+  const z=environment(s,t),v=n[0],normal=z.current>=z.median;
+- const yes=({B:true,U:true,V:z.d72*dir>=0,T:z.d72*dir>0,H:z.d24*dir>=0,L:z.d96*dir>=0,
+-   Q:z.eff>=.30&&z.self===dir,N:normal,P:normal&&z.d72*dir>=0,J:!(dir<0&&z.d72>0),X:dir>0,Z:dir<0})[v];
++ const yes=v==='U'||normal&&z.d96*dir>=0;
+  assert(typeof yes==='boolean');
+  decisions.push({...ctx,id,n,s,signal:cn(t),when:cn(when),dir,kind,...z,yes});
+  return yes;
+@@ -307,7 +327,9 @@
+  const v=n[0],e=n.endsWith('2')?stress:standard,d=e.create(lo,hi-lo),id=ctx.g+'_'+ctx.start.slice(0,10)+'_'+n;
+  Object.assign(d,{orders:{},orderLog:[],unit:s=>rules[s].unit,deals:(s,t)=>x[s].tick.get(t),variant:'O',arm:'D',method:'A',allGuard:false,attempts:[],test:{},lastFlat:{},diag:[],peerChange,cool:{},deferred:{},decisions:[],closedPrice:closed,testWeak,blocks:{},delayLog:[]});
+  if(label==='miss'){const day=days[+n.split('_')[1]];if(day)d.skip=dt(day);}
+- d.path=v==='B'?'B':'U';d.burst=burst;d.pass=(...args)=>pass(ctx,id,n,...args);
++ d.mode2=n.slice(1).replace('2','')||'O';
++ d.five=(...args)=>five(ctx,id,n,d.mode2,...args);
++ d.path='U';d.burst=burst;d.pass=(...args)=>pass(ctx,id,n,...args);
+  d.logVol=(i,t,scale)=>vols.push({...ctx,n,id,signal:cn(i.bar),initial:cn(t),edge:i.edges.B,scale});
+  d.filter=(...args)=>filter(ctx,id,'B'+n.slice(1),...args);
+  d.logWatch=(p,t,why)=>history.push({...ctx,n,id,signal:cn(p.i.bar),initial:cn(p.t),finish:cn(t),edge:p.edge,initialPx:p.quote,close:p.i.close,atr:p.i.atr,why});
+@@ -582,18 +604,18 @@
+ 
+ 
+ assert(!data.choices.length&&!data.blocks.length);
+-if(!['years','winter'].includes(label)){
+- const old=read('reclaim/out/'+label+'.json');
+- for(const n of ['B','B2','U','U2']){
++if(label!=='winter'){
++ const old=read('regime/stress/'+label+'.json');
++ for(const n of ['U','U2','L','L2']){
+   for(const item of ['accounts','trades']){
+-   const x=data[item].filter(i=>i.n===n&&i.g===label),y=old[item].filter(i=>i.n===n);
++   const x=data[item].filter(i=>i.n===n),y=old[item].filter(i=>i.n===n);
+    assert.deepEqual(x,y);
+    if(item==='accounts')data.matched+=x.length;else data.matchedTrades+=x.length;
+   }
+  }
+ }
+-assert(!data.orders.length);const output={decisions,accounts:data.accounts,trades:data.trades};
+-const raw=JSON.stringify(output),path='regime/out/'+label+'.json';
++assert(!data.orders.length);const output={observations,decisions,accounts:data.accounts,trades:data.trades};
++const raw=JSON.stringify(output),path='fade/out/'+label+'.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+ console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');

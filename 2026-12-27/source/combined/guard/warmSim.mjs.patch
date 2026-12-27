@@ -1,0 +1,11 @@
+--- guard/cleanSim.mjs
++++ guard/warmSim.mjs
+@@ -16,7 +16,7 @@
+ const data={trials:[],events:[],attempts:[],probes:[],directs:[],diag:[],features:[],orders:[],quality:[],blocks:[],delayed:[],choices:[],mom:[],accounts:[],trades:[],gates:[],regimes:[],matched:0,matchedTrades:0};
+ const intervals=[];
+ if(label==='winter'){
+- for(const [lo,hi] of read('guard/nov/clean.json').dates){
++ for(const [lo,hi] of read('guard/nov/warm.json').dates){
+   assert(lo>=begin&&hi<=until&&lo<hi);intervals.push(['winter',lo,hi])
+  }
+ }else if(label==='recent'){assert(until>=dt('2026-12-26'));intervals.push(['recent',dt('2026-12-01'),dt('2026-12-26')]);}else if(label==='month'){

@@ -1,0 +1,22 @@
+--- guard/longabcleanageDouble.mjs
++++ peer/ruleDouble.mjs
+@@ -96,6 +96,10 @@
+  }
+  const margin=N/LEVERAGE,fee=N*F,goal=Math.max(4,.8*margin);
+  ok(margin<=.05*eq+1e-7&&dir*(entry-stop)>0&&dir*(take-entry)>0&&q*dir>0&&(i.passPrice!=null||Math.abs(px/entry-1)<.01));
++ if(dir===1){
++  const status=d.filter(s,t,i,entry,q,goal,F,SL);
++  if(status!=='pass')return status;
++ }
+  const n=++d.entries;
+  d.positions[s]={n,s,q,d:dir,entry,stop,initialStop:stop,take,dist,margin,notional:N,fee,fund:0,since:t,kind,goal,protected:false,tick:r.tick,signal:i.bar,setup:i.start.B};
+  d.ledger.push({n,t,s,action:dir>0?'开多':'开空',q,fill:entry,net:null,fee,eqBefore:eq,margin,notional:N,reason:kind,signal:i.bar,setup:i.start.B,edge,ratio:i.v,er:i.er,goal,stop,take});
+@@ -307,7 +311,7 @@
+  if(!d.curve.length||Math.floor(d.curve.at(-1)[0]/SPAN)!==bar)d.curve.push([t,+d.eq.toFixed(8)]);
+ }
+ export function check(d){
+- ok(d.mode==='paper'&&d.venue==='OKX'&&d.version===RUN&&d.end-d.start===d.span&&[699].includes(d.span/DAY)&&d.last>=d.start&&d.last<=d.end);
++ ok(d.mode==='paper'&&d.venue==='OKX'&&d.version===RUN&&d.end-d.start===d.span&&[699,15,25,28,29,30,31,22/24].includes(d.span/DAY)&&d.last>=d.start&&d.last<=d.end);
+  if(d.leverageChange){
+   const a=d.leverageChange;
+   ok(a.from===30&&a.to===LEVERAGE&&Number.isSafeInteger(a.through)&&a.through>=0&&a.through<=d.entries&&a.at>=d.start);

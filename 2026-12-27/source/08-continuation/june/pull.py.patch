@@ -1,0 +1,13 @@
+--- july/pull.py
++++ june/pull.py
+@@ -10,8 +10,8 @@
+ RAW.mkdir(exist_ok=True)
+ import email.utils as eu, archives
+ DAY=86400000; M=60000
+-BEGIN=int(datetime.fromisoformat("2024-07-01T00:00:00+08:00").timestamp()*1000)
+-END=int(datetime.fromisoformat("2024-08-01T00:00:00+08:00").timestamp()*1000)
++BEGIN=int(datetime.fromisoformat("2024-06-01T00:00:00+08:00").timestamp()*1000)
++END=int(datetime.fromisoformat("2024-07-01T00:00:00+08:00").timestamp()*1000)
+ START=BEGIN-8*60*M
+ PART=False
+ if PART:END=BEGIN+30*DAY

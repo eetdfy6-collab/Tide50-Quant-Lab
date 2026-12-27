@@ -1,0 +1,63 @@
+--- guard\nov\verify.py
++++ peer/next.py
+@@ -8,11 +8,11 @@
+ ROOT=Path(__file__).absolute().parent
+ RAW=ROOT/"raw"
+ RAW.mkdir(exist_ok=True)
+-import email.utils as eu, archives
++import email.utils as eu
+ DAY=86400000; M=60000
+-BEGIN=int(datetime.fromisoformat("2022-11-06T00:00:00+08:00").timestamp()*1000)
+-END=int(datetime.fromisoformat("2023-01-05T00:00:00+08:00").timestamp()*1000)
+-START=BEGIN-8*60*M
++BEGIN=int(datetime.fromisoformat("2026-12-26T20:00:00+08:00").timestamp()*1000)
++END=int(datetime.fromisoformat("2026-12-27T18:00:00+08:00").timestamp()*1000)
++START=BEGIN-20*60*M
+ PART=False
+ if PART:END=BEGIN+30*DAY
+ S=("BTC","ETH")
+@@ -82,7 +82,7 @@
+ def jobs():
+  for s in S:
+   yield(s,"w",BEGIN,100)
+- for low,high in [(START,BEGIN+30*DAY),(BEGIN+30*DAY,END)]:
++ for low,high in [(START,END)]:
+   ordered=[]
+   for k,n in [("v",300),("d",300),("m",100)]:
+    step=5*M if k=="v" else M
+@@ -99,11 +99,15 @@
+ allrows={s:{k:[] for k in [*paths,"f"]} for s in S}
+ errors=[]
+ 
+-for sym,rs in archives.rows():
+- ck(rs[0]==['instrument_name','funding_rate','funding_time'],"unexpected archive format")
+- for token,value,ts in rs[1:]:
+-  ck(token==sym+'-SWAP' and math.isfinite(float(value)), "funding data")
+-  allrows[sym[:3]]["f"].append(dict(fundingTime=ts,realizedRate=value))
++for s in S:
++ f=RAW/(s+'-rates.json')
++ if not f.exists():
++  ck('--verify' not in sys.argv,'fund cache')
++  req=uw.Request('https://www.okx.com/api/v5/public/funding-rate-history?instId='+s+'-USDT-SWAP&limit=20',headers={'User-Agent':'Mozilla/5.0','Accept':'application/json'})
++  with uw.urlopen(req,timeout=10) as rep:store(f,rep.read())
++ raw=json.loads(f.read_bytes())
++ ck(raw['code']=='0' and all(r['instId']==s+'-USDT-SWAP' for r in raw['data']),'rate symbol')
++ allrows[s]['f']=raw['data']
+ with ThreadPoolExecutor(max_workers=7) as pool:
+  tasks={pool.submit(job,*p):p for p in jobs()}
+  for i,f in enumerate(as_completed(tasks),1):
+@@ -134,11 +138,12 @@
+  print('offset',s,len(offsets))
+  rates=[[t-t%M,r] for t,r in rates]
+  ck([p[0] for p in rates]==[t for t in range(START,END+M,M) if t%(8*60*M)==0],(s,"funding timestamps require review"))
+- for j in range(8):
+-  h=warm[-8+j]
++ for j in range(20):
++  h=warm[-20+j]
+   batch=a["m"][j*60:j*60+60]
+   actual=[Decimal(batch[0][1]),max(Decimal(v[2]) for v in batch),min(Decimal(v[3]) for v in batch),Decimal(batch[-1][4])]
+   ck(actual==list(map(Decimal,h[1:5])),(s,"hour warmup mismatch",j))
++ ck(all(float(row[5])>0 for row in a["d"]), "zero volume")
+  z=dict(start=START,end=END,warm=[list(map(float,r[1:5])) for r in warm],m=[list(map(float,r[1:5])) for r in a["m"]],deals=[list(map(float,r[1:6])) for r in a["d"]],f=rates)
+  b=json.dumps(z,separators=(",",":"),allow_nan=False).encode()
+  store(ROOT/(s+("-early" if PART else "")+".json"),b)

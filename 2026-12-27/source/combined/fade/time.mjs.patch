@@ -1,0 +1,54 @@
+--- fade/sim.mjs
++++ fade/time.mjs
+@@ -3,8 +3,8 @@
+ import assert from 'node:assert/strict';
+ import {pricePlan,resolveSignal} from '../reference/origin.mjs';
+ import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from './valid.mjs';
+-import * as standard from './shortBase.mjs';
+-import * as stress from './shortDouble.mjs';
++import * as standard from './timeBase.mjs';
++import * as stress from './timeDouble.mjs';
+ const label=['years','miss','y23','y24','carry','next','winter','recent','jan','early','holdMay','holdNew','holdOct','hold23','janfeb','march24','april24','may24','june24','july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
+ const dt=s=>Date.parse(s+'T00:00:00+08:00'),key=(s,t)=>s+'_'+cn(t),map=f=>Object.fromEntries(pairs.map(s=>[s,f(s)]));
+ const rules=map(s=>({...lots[s],minqty:lots[s].min,maxqty:lots[s].max,maxLever:+tiers[s].maxLever,unit:lots[s].step/lots[s].contractStep}));
+@@ -120,8 +120,8 @@
+   intervals.push(['last',dt('2026-12-16'),dt('2026-12-26')]);
+  }
+ const micro=process.argv.includes('--micro'),tape=micro?read('flow/book.json'):{};
+-const observations=[];
+-const runs=['U','L'].flatMap(w=>['','A','T','V','P','D','B'].flatMap(y=>[w+y,w+y+'2']));
++const observations=[],checks=[];
++const runs=['U','L'].flatMap(w=>['','H','J','K','X'].flatMap(y=>[w+y,w+y+'2']));
+ function five(ctx,id,n,y,t,edge,at,now,phase,net){
+  assert(at===t+6*M&&Math.abs(x.ETHUSDT.m.get(at)[1]-now)<1e-7);
+  const s=x.ETHUSDT,c=s.m.get(t-M)[4],half=(edge+c)/2;
+@@ -327,6 +327,7 @@
+  const v=n[0],e=n.endsWith('2')?stress:standard,d=e.create(lo,hi-lo),id=ctx.g+'_'+ctx.start.slice(0,10)+'_'+n;
+  Object.assign(d,{orders:{},orderLog:[],unit:s=>rules[s].unit,deals:(s,t)=>x[s].tick.get(t),variant:'O',arm:'D',method:'A',allGuard:false,attempts:[],test:{},lastFlat:{},diag:[],peerChange,cool:{},deferred:{},decisions:[],closedPrice:closed,testWeak,blocks:{},delayLog:[]});
+  if(label==='miss'){const day=days[+n.split('_')[1]];if(day)d.skip=dt(day);}
++ d.clocklog=(signal,t,entry,close,now,net,fail)=>checks.push({...ctx,id,n,signal:cn(signal),at:cn(t),entry,close,now,net,fail});
+  d.mode2=n.slice(1).replace('2','')||'O';
+  d.five=(...args)=>five(ctx,id,n,d.mode2,...args);
+  d.path='U';d.burst=burst;d.pass=(...args)=>pass(ctx,id,n,...args);
+@@ -604,8 +605,8 @@
+ 
+ 
+ assert(!data.choices.length&&!data.blocks.length);
+-if(label!=='winter'){
+- const old=read('regime/stress/'+label+'.json');
++{
++ const old=read('fade/out/'+label+'.json');
+  for(const n of ['U','U2','L','L2']){
+   for(const item of ['accounts','trades']){
+    const x=data[item].filter(i=>i.n===n),y=old[item].filter(i=>i.n===n);
+@@ -614,8 +615,8 @@
+   }
+  }
+ }
+-assert(!data.orders.length);const output={observations,decisions,accounts:data.accounts,trades:data.trades};
+-const raw=JSON.stringify(output),path='fade/out/'+label+'.json';
++assert(!data.orders.length);const output={checks,accounts:data.accounts,trades:data.trades};
++const raw=JSON.stringify(output),path='fade/time/'+label+'.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+ console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');

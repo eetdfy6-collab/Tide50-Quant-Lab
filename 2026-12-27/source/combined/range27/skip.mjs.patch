@@ -1,0 +1,115 @@
+--- fade/skip.mjs
++++ range27/skip.mjs
+@@ -2,7 +2,7 @@
+ import fs from 'node:fs';
+ import assert from 'node:assert/strict';
+ import {pricePlan,resolveSignal} from '../reference/origin.mjs';
+-import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from './valid.mjs';
++import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from '../fade/valid.mjs';
+ import * as standard from './shortBase.mjs';
+ import * as stress from './shortDouble.mjs';
+ const label=['years','miss','y23','y24','carry','next','winter','recent','jan','early','holdMay','holdNew','holdOct','hold23','janfeb','march24','april24','may24','june24','july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
+@@ -121,7 +121,38 @@
+  }
+ const micro=process.argv.includes('--micro'),tape=micro?read('flow/book.json'):{};
+ const observations=[];
+-const runs=['U','L'].flatMap(w=>['','C','G'].flatMap(y=>[w+y,w+y+'2']));
++const runs=['LG','LGB','LGR','LGM','LGD','LGN'].flatMap(n=>[n,n+'2']);
++const records=[],candidates=[];
++function boxes(t,lo,g,roll){
++ const out={};
++ for(const s of pairs){
++  const r=roll[s],b=x[s].m;
++  if(t===lo)continue;
++  let high=-Infinity,low=Infinity;
++  for(let j=t-Q;j<t;j+=M){
++   const k=b.get(j);high=Math.max(high,k[2]);low=Math.min(low,k[3]);
++  }
++  const open=b.get(t-Q)[1],close=b.get(t-M)[4],v={open,high,low,close};
++  if(r.length===96){
++   const H=Math.max(...r.map(y=>y.high)),L=Math.min(...r.map(y=>y.low)),mid=(H+L)/2;
++   const dir=low<L&&high<=H&&L<close&&close<mid?1:high>H&&low>=L&&mid<close&&close<H?-1:0;
++   if(dir){
++    let dist=0,turn=0,prev=r[0].open;
++    for(let k=3;k<96;k+=4){
++     const u=r[k].close;dist+=Math.abs(u-prev);turn+=+((u>=mid)!==(prev>=mid));prev=u;
++    }
++    const er=dist?Math.abs(prev-r[0].open)/dist:0;
++    const arr=r.slice(-14).concat([v]);let atr=0;
++    for(let k=1;k<=14;k++)atr+=Math.max(arr[k].high,arr[k-1].close)-Math.min(arr[k].low,arr[k-1].close);
++    const z={s,t,dir,edge:dir>0?L:H,mid,H,L,low,high,close,atr:atr/14,er,turn,range:er<=.25&&turn>=2};
++    out[s]=z;candidates.push({g,...z,t:cn(t)});
++   }
++   r.shift();
++  }
++  r.push(v);
++ }
++ return out;
++}
+ function five(ctx,id,n,y,t,edge,at,now,phase,net){
+  assert(at===t+6*M&&Math.abs(x.ETHUSDT.m.get(at)[1]-now)<1e-7);
+  const s=x.ETHUSDT,c=s.m.get(t-M)[4],half=(edge+c)/2;
+@@ -346,7 +377,8 @@
+  const v=n[0],e=n.endsWith('2')?stress:standard,d=e.create(lo,hi-lo),id=ctx.g+'_'+ctx.start.slice(0,10)+'_'+n;
+  Object.assign(d,{orders:{},orderLog:[],unit:s=>rules[s].unit,deals:(s,t)=>x[s].tick.get(t),variant:'O',arm:'D',method:'A',allGuard:false,attempts:[],test:{},lastFlat:{},diag:[],peerChange,cool:{},deferred:{},decisions:[],closedPrice:closed,testWeak,blocks:{},delayLog:[]});
+  if(label==='miss'){const day=days[+n.split('_')[1]];if(day)d.skip=dt(day);}
+- d.mode2=n.slice(1).replace('2','')||'O';
++ d.mode2='G';d.rangeMode=n.replace('2','').slice(2);
++ d.recordRange=(z,t,why)=>records.push({g:ctx.g,n,s:z.s,signal:cn(z.t),at:cn(t),why});
+  d.five=(...args)=>five(ctx,id,n,d.mode2,...args);
+  d.path='U';d.burst=burst;d.pass=(...args)=>pass(ctx,id,n,...args);
+  d.logVol=(i,t,scale)=>vols.push({...ctx,n,id,signal:cn(i.bar),initial:cn(t),edge:i.edges.B,scale});
+@@ -583,17 +615,19 @@
+  if(arms)return {at,time:at,tap:true,wave:true,edge,atr,close,ratio:null,arms,floorPrice:Math.min(...lows)};
+ }
+ function trial(g,lo,hi){
+- refresh(lo,hi);
++ refresh(lo,hi);const roll=map(s=>[]);let box;
+  const ctx={g,start:cn(lo),end:cn(hi)},accounts=runs.map(n=>build(n,ctx,lo,hi));
+  let wave=null,w={},probe=null,tap=null,priorTap=-Infinity,plan,waiting={};const registry=new Map(),table=new Map(),regime=map(s=>({low:0,mid:0,high:0}));
+  for(let t=lo;t<hi;t+=M){
+-  if(t%Q===0){plan=calculate(t,lo,waiting,ctx,registry,regime);table.set(t,plan.orig);}
++  if(t%Q===0){box=boxes(t,lo,g,roll);plan=calculate(t,lo,waiting,ctx,registry,regime);table.set(t,plan.orig);}
+   const maybe=plan.signal&&t%Q>=M&&t%Q<5*M;
+   const rates=(funds.get(t)||[]).map(r=>({...r,t}));
+   let quotes,candles;
+   for(const st of accounts){
+    const {d,e,v}=st;
+-   if(!maybe&&!d.watch&&!d.probe&&!Object.keys(d.test).length&&!Object.keys(d.orders).length&&!Object.keys(d.deferred).length&&!Object.keys(d.positions).length&&!Object.keys(d.queue).length&&!rates.length){
++   d.box=box;
++   const testBox=d.rangeMode&&t%Q===(d.rangeMode==='D'?2:1)*M&&Object.keys(box).length;
++   if(!testBox&&!maybe&&!d.watch&&!d.probe&&!Object.keys(d.test).length&&!Object.keys(d.orders).length&&!Object.keys(d.deferred).length&&!Object.keys(d.positions).length&&!Object.keys(d.queue).length&&!rates.length){
+     d.last=t;d.count++;continue;
+    }
+    if(!quotes){
+@@ -618,24 +652,24 @@
+ }
+  for(const s of pairs)data.regimes.push({...ctx,s,...regime[s]});
+ }
+-for(const batch of intervals)trial(...batch);
++for(const batch of intervals)if(['carry','y23','y24','y25','y26','recent','early22','winter'].includes(batch[0]))trial(...batch);
+ 
+ if(compare)assert(data.matched===prior.accounts.length&&data.matchedTrades===prior.trades.length);
+ 
+ 
+ assert(!data.choices.length&&!data.blocks.length);
+ {
+- const old=read('fade/out/'+label+'.json');
+- for(const n of ['U','U2','L','L2']){
++ const old=read('fade/skip/'+label+'.json');
++ for(const n of ['LG','LG2']){
+   for(const item of ['accounts','trades']){
+-   const x=data[item].filter(i=>i.n===n),y=old[item].filter(i=>i.n===n);
++   const x=data[item].filter(i=>i.n===n),y=old[item].filter(i=>i.n===n&&data.accounts.some(k=>k.g===i.g));
+    assert.deepEqual(x,y);
+    if(item==='accounts')data.matched+=x.length;else data.matchedTrades+=x.length;
+   }
+  }
+ }
+-assert(!data.orders.length);const output={observations,decisions,accounts:data.accounts,trades:data.trades};
+-const raw=JSON.stringify(output),path='fade/skip/'+label+'.json';
++assert(!data.orders.length);const output={candidates,records,rules,accounts:data.accounts,trades:data.trades};
++const raw=JSON.stringify(output),path='range27/out/'+label+'.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+ console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');

@@ -1,0 +1,53 @@
+--- momentum/A2.mjs
++++ edgeLong/A2.mjs
+@@ -178,7 +178,7 @@
+   const i=inds?.[s],dir=p.d,px=quotes[s].price,last=candles[s];
+   // A closed minute from before entry or from before the last stop update may not trigger a fill.
+   const pierced=p.forced||last&&last[0]>=Math.max(p.since,p.changed||0)&&dir*(last[dir>0?3:2]-p.stop)<=0;
+-  const trigger=(dir>0)?px:i&&i.bar>p.since?i.close:null;
++  const trigger=(dir>0&&!(s==='BTCUSDT'&&d.arm==='L'))?px:i&&i.bar>p.since?i.close:null;
+   if(!(d.noTrail&&p.kind==="fast")&&!pierced&&!p.protected&&trigger!=null&&dir*(trigger/p.entry-1)>=p.dist){
+    p.stop=rounded(p.entry*(1+dir*.0025),p.tick,dir>0);p.protected=true;p.changed=t;
+   }
+@@ -194,7 +194,14 @@
+  for(const [s,p] of queue)if(t-p.bar>=H)queue.delete(s);
+  const bar=Math.floor(t/SPAN)*SPAN;
+  const ready=allow&&inds&&pairs.every(s=>inds[s]?.bar===bar);
+- const list=ready&&bar>d.start&&t-bar>=M&&t-bar<5*M?pairs.filter(s=>inds[s].code.B&&inds[s].start.B>d.start):[];
++ let list=ready&&bar>d.start&&t-bar>=M&&t-bar<5*M?pairs.filter(s=>inds[s].code.B&&inds[s].start.B>d.start):[];
++ list=list.filter(s=>{
++  const a=inds[s],v=d.arm;
++  if(s!=='BTCUSDT'||a.code.B!==1)return true;
++  if(v==='N')return false;
++  if(!['breakout','fast'].includes(a.type.B))return true;
++  return !'DEVBW'.includes(v)&&(v!=='G'||a.v>=3);
++ });
+  let offers=new Map();
+  if(ready&&(!queue.size||(candles.BTCUSDT&&candles.BTCUSDT[0]===minute-M))){
+   const marks={BTCUSDT:{m:new Map([[minute-M,candles.BTCUSDT]])}};
+@@ -205,6 +212,16 @@
+   const i=inds?.[s];
+   d.status[s]=d.positions[s]?'管理持仓':d.queue[s]?'等待 BTC 反弹':!ready?'等待完整行情':bar<=d.start?'等待新收盘':d.waiting[s]?'等待回踩':i.code.B?(d.used[s]===bar?'信号已用':t-bar<M?'等待确认时间':t-bar>=5*M?'信号已过期':'等待执行'):i.reason||'等待信号';
+ 
++  if(s==='BTCUSDT'&&d.probe){
++   const p=d.probe;delete d.probe;
++   const px=quotes[s].price,dir=p.pre?'pre':'probe';
++   ok(t===p.time+M&&p.time>d.start);
++   if(!d.positions[s]&&!offers.has(s)&&!queue.has(s)&&!d.deferred[s]&&
++      (p.pre?px<=p.edge&&px>=p.edge-.25*p.atr:px>p.edge)&&px-p.close<=.5*p.atr){
++    const obj={bar:p.time,close:p.close,reference:p.close,atr:p.atr,er:null,v:p.ratio,code:{B:1},edges:{B:p.edge},type:{B:dir},start:{B:p.at}};
++    d.status[s]=enter(d,s,t,obj,rules[s]);
++   }
++  }
+   const test=d.test[s];
+   if(test&&test.bar+6*M===t){
+    delete d.test[s];
+@@ -251,7 +268,7 @@
+      const direction=a.code.B,stamp=d.lastFlat[s+direction],v=d.arm;
+      const repeat=stamp!=null&&stamp>=a.bar-H&&stamp<=a.bar;
+      const defer=v==='T'&&a.crowded;
+-     const blocked=(v==='S'&&!a.mom)||(a.crowded&&(v==='H'||(v==='C'&&!(a.mom&&a.peer))||(v==='M'&&!a.mom)||(v==='P'&&!a.peer)));
++     const blocked=a.crowded;
+      if(!d.diag.some(x=>x.signal===a.bar&&x.s===s))d.diag.push({signal:a.bar,s,at:t,d:direction,kind:a.type.B,repeat,blocked,stamp,high:a.high,low:a.low,close:a.close,risk:a.risk,crowded:a.crowded,mom:a.mom,peer:a.peer,atr:a.atr,defer});
+      if(defer){d.test[s]=a;d.used[s]=a.bar;continue}
+      if(blocked){d.used[s]=a.bar;continue}

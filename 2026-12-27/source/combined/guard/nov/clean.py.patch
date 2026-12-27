@@ -1,0 +1,41 @@
+--- guard/nov/flags.py
++++ guard/nov/clean.py
+@@ -112,6 +112,7 @@
+   except Exception as e:print("missing",e,flush=True);errors.append(tasks[f])
+   if i%100==0:print(i,len(tasks),fmt(time.time()*1000),flush=True)
+ ck(not errors,errors)
++flags=[]
+ for s in S:
+  a=allrows[s]
+  for k in ("d","m","v"):
+@@ -120,14 +121,16 @@
+   ck([int(row[0]) for row in a[k]]==list(range(START,END,step)),k+" gap")
+  for j,q in enumerate(a["v"]):
+   d=a["d"][j*5:j*5+5]
+-  ck(sum(Decimal(v[5]) for v in d)==Decimal(q[5]),(s,"5m mismatch",q[0]))
++  for v in d:
++   if Decimal(v[5])==0:flags.append([s,int(v[0]),'zero'])
++  if sum(Decimal(v[5]) for v in d)!=Decimal(q[5]):flags.append([s,int(q[0]),'vol'])
+   valid=[v for v in d if Decimal(v[5])>0]
+   if not valid:
+    ck(Decimal(q[5])==0,"zero-volume mismatch")
+    print("FLAG empty five minutes",s,fmt(int(q[0])))
+    continue
+   prices=[Decimal(valid[0][1]),max(Decimal(v[2]) for v in valid),min(Decimal(v[3]) for v in valid),Decimal(valid[-1][4])]
+-  ck(prices==list(map(Decimal,q[1:5])),(s,"active minute OHLC mismatch",q[0]))
++  if prices!=list(map(Decimal,q[1:5])):flags.append([s,int(q[0]),'ohlc'])
+   if len(valid)<5:print("PASS checked no-trade minutes",s,q[0],5-len(valid))
+  warm=sorted(a["w"],key=lambda r:int(r[0]))
+  ck([int(r[0]) for r in warm]==list(range(BEGIN-100*60*M,BEGIN,60*M)),"warm gap")
+@@ -146,3 +149,11 @@
+  b=json.dumps(z,separators=(",",":"),allow_nan=False).encode()
+  store(ROOT/(s+("-early" if PART else "")+".json"),b)
+  print(s,fmt(START),fmt(END),len(z["m"]),len(z["deals"]),len(a["v"]),len(rates),len(b),hashlib.sha256(b).hexdigest())
++
++dates=[]
++for t in range(BEGIN,END,DAY):
++ if any(t-100*60*M<=k<t+DAY for s,k,why in flags):continue
++ if dates and dates[-1][-1]==t:dates[-1][-1]=t+DAY
++ else:dates.append([t,t+DAY])
++store(ROOT/'clean.json',json.dumps(dict(flags=flags,dates=dates)).encode())
++print('PASS clean',len(flags),[(fmt(t),int((h-t)/DAY)) for t,h in dates])

@@ -1,0 +1,19 @@
+--- range27/shortDouble.mjs
++++ range27/laterDouble.mjs
+@@ -340,11 +340,13 @@
+    d.delayLog.push(event);
+   }
+   const box=d.box?.[s];
+-  if(box&&t===box.t+(d.rangeMode==='D'?2:1)*M){
+-   const use=box.range?['M','D','B','R'].includes(d.rangeMode):['N','B'].includes(d.rangeMode);
++  if(box&&t===box.t+6*M){
++   const use=box.range?['W','F'].includes(d.rangeMode):['N','B'].includes(d.rangeMode);
+    if(use){
+     const i={bar:box.t,close:box.close,box,atr:box.atr,code:{B:box.dir},type:{B:'range'},edges:{B:box.edge},start:{B:box.t}};
+-    const why=d.positions[s]?'持仓':offers.has(s)||d.queue[s]||d.deferred[s]?'趋势优先':enter(d,s,t,i,rules[s]);
++    const qualify=v=>box.dir*(v-box.close)>0&&box.dir*(box.mid-v)>0;
++    const ok5=qualify(d.closedPrice(s,t-M))&&qualify(quotes[s].price);
++    const why=d.positions[s]?'持仓':offers.has(s)||d.queue[s]||d.deferred[s]?'趋势优先':d.rangeMode==='F'&&!ok5?'未确认':enter(d,s,t,i,rules[s]);
+     d.recordRange(box,t,why);
+    }
+   }

@@ -1,0 +1,30 @@
+--- peer/shortBase.mjs
++++ reclaim/shortBase.mjs
+@@ -106,8 +106,13 @@
+   if(d.path==='D'){ok(!d.watch);d.watch=candidate;return '等待';}
+   d.logWatch(candidate,t,'过滤');return '过滤';
+  }
++ if(dir===-1&&s==='ETHUSDT'&&kind==='fast'&&d.path==='S'){
++  const scale=d.burst(s,i.bar);
++  d.logVol(i,t,scale);
++  if(!scale||scale[0]>scale[1]){d.used[s]=i.bar;return '波动过滤';}
++ }
+  const n=++d.entries;
+- d.positions[s]={n,s,q,d:dir,entry,stop,initialStop:stop,take,dist,margin,notional:N,fee,fund:0,since:t,kind,goal,protected:false,tick:r.tick,signal:i.bar,setup:i.start.B};
++ d.positions[s]={n,s,q,d:dir,entry,stop,initialStop:stop,edge,take,dist,margin,notional:N,fee,fund:0,since:t,kind,goal,protected:false,tick:r.tick,signal:i.bar,setup:i.start.B};
+  d.ledger.push({n,t,s,action:dir>0?'开多':'开空',q,fill:entry,net:null,fee,eqBefore:eq,margin,notional:N,reason:kind,signal:i.bar,setup:i.start.B,edge,ratio:i.v,er:i.er,goal,stop,take});
+  d.used[s]=i.bar;d.cash-=fee;d.fees+=fee;mark(d,t);note(d,t,s+(dir>0?' 开多':' 开空'));
+  return '管理持仓';
+@@ -204,6 +209,12 @@
+   else if(i&&i.bar>p.since&&dir*i.trend<0)exit(d,s,t,'小时区间反向');
+   else if(s==='BTCUSDT'&&dir>0&&t-p.since>=H&&(d.arm==='X'||d.arm==='Y'&&p.kind==='breakout'))exit(d,s,t,'一小时退出');
+   else if(t-p.since>=12*H)exit(d,s,t,'持仓超时');
++  else if(s==='ETHUSDT'&&dir===-1&&p.kind==='fast'&&'MU'.includes(d.path)&&
++   (t===p.signal+6*M||d.path==='M'&&(t===p.signal+11*M||t===p.signal+16*M))){
++   const lastClose=d.closedPrice(s,t-M);
++   ok(p.edge>0&&p.since<=p.signal+4*M);
++   if(lastClose>=p.edge&&px>=p.edge)exit(d,s,t,'收回前低');
++  }
+   else if(d.allGuard||p.kind==='tap'&&'PGB'.includes(d.method)){
+    const net=fillExit(p,quotes[s].trade).net;
+    p.best=Math.max(p.best??-Infinity,net);

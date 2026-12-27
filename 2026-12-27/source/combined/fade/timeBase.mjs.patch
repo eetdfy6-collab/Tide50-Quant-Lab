@@ -1,0 +1,18 @@
+--- fade/shortBase.mjs
++++ fade/timeBase.mjs
+@@ -228,6 +228,15 @@
+    }
+   }
+   else if(p.dueExit===t)exit(d,s,t,'延迟失效');
++  else if(s==='ETHUSDT'&&dir===-1&&p.kind==='fast'&&'HJKX'.includes(d.mode2)&&t===p.signal+({H:60,J:180,K:360,X:180}[d.mode2]+1)*M){
++   const end=t-M,close=d.closedPrice(s,end),net=fillExit(p,quotes[s].trade).net;
++   const fail=close>=p.entry&&px>=p.entry&&net<0;
++   d.clocklog(p.signal,t,p.entry,close,px,net,fail);
++   if(fail){
++    if(d.mode2==='X')p.dueExit=t+M;
++    else exit(d,s,t,'时间失效');
++   }
++  }
+   else if(d.allGuard||p.kind==='tap'&&'PGB'.includes(d.method)){
+    const net=fillExit(p,quotes[s].trade).net;
+    p.best=Math.max(p.best??-Infinity,net);

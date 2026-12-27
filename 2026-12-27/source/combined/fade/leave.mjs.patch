@@ -1,0 +1,47 @@
+--- fade/skip.mjs
++++ fade/leave.mjs
+@@ -121,7 +121,7 @@
+  }
+ const micro=process.argv.includes('--micro'),tape=micro?read('flow/book.json'):{};
+ const observations=[];
+-const runs=['U','L'].flatMap(w=>['','C','G'].flatMap(y=>[w+y,w+y+'2']));
++const runs=['U','L'].flatMap(w=>['','G','O','GO'].flatMap(y=>[w+y,w+y+'2']));
+ function five(ctx,id,n,y,t,edge,at,now,phase,net){
+  assert(at===t+6*M&&Math.abs(x.ETHUSDT.m.get(at)[1]-now)<1e-7);
+  const s=x.ETHUSDT,c=s.m.get(t-M)[4],half=(edge+c)/2;
+@@ -162,6 +162,7 @@
+  const f={h:cn(h),d24:both(24),d72:both(72),d96:both(96),self:side(r,24),eff,current,median};
+  memo.set(k,f);return f;
+ }
++const omitted={"U": "2026-03-27", "L": "2026-11-21"};
+ let pool=[];
+ function refresh(lo,hi){
+  pool=[];
+@@ -185,6 +186,7 @@
+   if(n[1]==='C'||n[1]==='G'&&hist.length>=10&&2*lower<=hist.length)yes=false;
+   Object.assign(z={...z},{priorN:hist.length,lower});
+  }
++ if(n.includes('O')&&cn(t).slice(0,10)===omitted[v])yes=false;
+  assert(typeof yes==='boolean');
+  decisions.push({...ctx,id,n,s,signal:cn(t),when:cn(when),dir,kind,...z,yes});
+  return yes;
+@@ -625,8 +627,8 @@
+ 
+ assert(!data.choices.length&&!data.blocks.length);
+ {
+- const old=read('fade/out/'+label+'.json');
+- for(const n of ['U','U2','L','L2']){
++ const old=read('fade/skip/'+label+'.json');
++ for(const n of ['U','U2','L','L2','UG','UG2','LG','LG2']){
+   for(const item of ['accounts','trades']){
+    const x=data[item].filter(i=>i.n===n),y=old[item].filter(i=>i.n===n);
+    assert.deepEqual(x,y);
+@@ -635,7 +637,7 @@
+  }
+ }
+ assert(!data.orders.length);const output={observations,decisions,accounts:data.accounts,trades:data.trades};
+-const raw=JSON.stringify(output),path='fade/skip/'+label+'.json';
++const raw=JSON.stringify(output),path='fade/leave.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+ console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');

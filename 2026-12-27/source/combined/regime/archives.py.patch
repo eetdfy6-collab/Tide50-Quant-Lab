@@ -1,0 +1,11 @@
+--- guard/nov/archives.py
++++ regime/archives.py
+@@ -17,7 +17,7 @@
+     time.sleep(max(2,int(getattr(e,"headers",{}).get("Retry-After",0))))
+  return file.read_bytes()
+ def rows():
+- url="https://www.okx.com/api/v5/public/market-data-history?"+up.urlencode(dict(module=3,instType="SWAP",instFamilyList="BTC-USDT,ETH-USDT",dateAggrType="monthly",begin=1665763200000,end=1673712000000))
++ url="https://www.okx.com/api/v5/public/market-data-history?"+up.urlencode(dict(module=3,instType="SWAP",instFamilyList="BTC-USDT,ETH-USDT",dateAggrType="monthly",begin=1660492800000,end=1665763200000))
+  index=json.loads(grab(url,"monthly-funding.json"))
+  for item in index["data"][0]["details"]:
+   sym=item["instFamily"]

@@ -2,6 +2,12 @@
 
 最近归档于 2026 年 12 月 27 日。此仓库公开，所有测试均为模拟。在线控制凭证、个人查看码与部署地址不在仓库内。
 
+## 12 月 27 日晚间研究
+
+[19 组研究和逐笔表格](2026-12-27/研究续篇/README.md) · [震荡与趋势回测对照](2026-12-27/研究续篇/24-range/最终对照.csv) · [研究源码](2026-12-27/source/combined/range27/) · [下载报告和离线复算包](https://github.com/eetdfy6-collab/Tide50-Quant-Lab/releases/tag/research-20261227-range)
+
+新增的震荡反转规则在四个年段都亏损，保留为反例。此次仅归档研究，没有更改运行中的模拟策略。
+
 ## 12 月 26–27 日更新
 
 [12 月 27 日研究和程序](2026-12-27/README.md) · [12 月 26 日十组研究](2026-12-26/README.md) · [两天的离线资料下载](https://github.com/eetdfy6-collab/Tide50-Quant-Lab/releases/tag/research-20261227)

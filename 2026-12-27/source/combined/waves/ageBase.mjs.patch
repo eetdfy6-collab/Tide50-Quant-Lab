@@ -1,0 +1,29 @@
+--- tap/ageBase.mjs
++++ waves/ageBase.mjs
+@@ -201,7 +201,7 @@
+   if(s!=='BTCUSDT'||a.code.B!==1)return true;
+   if(v==='N')return false;
+   if(!['breakout','fast'].includes(a.type.B))return true;
+-  return !'DJRSFPVCABI'.includes(v)&&(v!=='G'||a.v>=3);
++  return v==='H'&&(v!=='G'||a.v>=3);
+  });
+  let offers=new Map();
+  if(ready&&(!queue.size||(candles.BTCUSDT&&candles.BTCUSDT[0]===minute-M))){
+@@ -218,7 +218,7 @@
+    const px=quotes[s].price,dir=p.tap?'tap':'pre';
+    ok(t===p.time+M&&p.time>d.start);
+    const deep=p.edge-.25*p.atr,wide=p.edge-p.atr;
+-   const priceOK=!p.tap?px<=p.edge&&px>=deep:p.late?
++   const priceOK=p.wave?px>=deep&&px<=p.edge+.25*p.atr:!p.tap?px<=p.edge&&px>=deep:p.late?
+      (px>p.initial&&px<=p.edge+.5*p.atr&&(d.arm!=='C'||px>p.edge)):
+      px<=p.edge&&px>=wide&&(p.shallow?px>=deep:px<deep);
+    const busy=!!(d.positions[s]||offers.has(s)||queue.has(s)||d.deferred[s]);
+@@ -274,7 +274,7 @@
+     if(a.type.B==='breakout'||a.type.B==='fast'){
+      const direction=a.code.B,stamp=d.lastFlat[s+direction],v=d.arm;
+      const repeat=stamp!=null&&stamp>=a.bar-H&&stamp<=a.bar;
+-     const defer=v==='T'&&a.crowded;
++     const defer=false;
+      const blocked=a.crowded;
+      if(!d.diag.some(x=>x.signal===a.bar&&x.s===s))d.diag.push({signal:a.bar,s,at:t,d:direction,kind:a.type.B,repeat,blocked,stamp,high:a.high,low:a.low,close:a.close,risk:a.risk,crowded:a.crowded,mom:a.mom,peer:a.peer,atr:a.atr,defer});
+      if(defer){d.test[s]=a;d.used[s]=a.bar;continue}

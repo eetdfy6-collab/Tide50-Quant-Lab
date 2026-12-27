@@ -1,0 +1,115 @@
+--- april24/verify_april.py
++++ march24/verify_march.py
+@@ -1,9 +1,9 @@
+-"""Check the BTC/ETH April 2024 sample offline, including the adjacent pre-roll.
++"""Check the BTC/ETH March 2024 sample offline, including the adjacent pre-roll.
+ 
+ With --raw, also check every API response and the compact conversion.
+-Use --fresh PATH to point at the existing May directory.
++Use --fresh PATH to point at the existing April directory.
+ When that directory is unavailable, this tool can compare the pre-roll digests
+-captured from the adjacent May data on the research computer.
++captured from the adjacent April data on the research computer.
+ """
+ from argparse import ArgumentParser
+ from datetime import datetime
+@@ -24,8 +24,8 @@
+     return int(datetime.fromisoformat(date + "T00:00:00+08:00").timestamp()) * 1000
+ 
+ 
+-START = iso("2024-04-01") - 8 * H
+-END = iso("2024-05-01")
++START = iso("2024-03-01") - 8 * H
++END = iso("2024-04-01")
+ 
+ 
+ def require(check, label):
+@@ -46,12 +46,12 @@
+     return data
+ 
+ 
+-def may24(directory):
++def april24(directory):
+     data = {}
+     for s in SYM:
+         p = directory / (s + ".json")
+         nxt = json.loads(p.read_bytes())
+-        require(nxt["start"] == END - 8 * H and nxt["end"] == iso("2024-06-01"), str(p))
++        require(nxt["start"] == END - 8 * H and nxt["end"] == iso("2024-05-01"), str(p))
+         data[s] = dict(file=sha256(p.read_bytes()).hexdigest(),
+                        m=digest(nxt["m"][:480]), deals=digest(nxt["deals"][:480]),
+                        warm=digest(nxt["warm"]), f=digest(nxt["f"][:2]))
+@@ -71,7 +71,7 @@
+     data = json.loads(p.read_bytes())
+     require(set(data) == {"start", "end", "warm", "m", "deals", "f"}, s + " unexpected schema")
+     require(data["start"] == START and data["end"] == END, s + " period")
+-    for name, count, width in (("m", 43680, 4), ("deals", 43680, 5), ("warm", 100, 4)):
++    for name, count, width in (("m", 45120, 4), ("deals", 45120, 5), ("warm", 100, 4)):
+         require(len(data[name]) == count, s + " " + name)
+         for i, r in enumerate(data[name]):
+             require(len(r) == width and all(type(n) in (int, float) and isfinite(n) for n in r),
+@@ -81,14 +81,14 @@
+             if width == 5:
+                 require(r[4] >= 0, (s, name, i, "volume"))
+     schedule = list(range(START, END + 1, 8 * H))
+-    require(len(schedule) == 92 and [v[0] for v in data["f"]] == schedule, s + " funding clock")
++    require(len(schedule) == 95 and [v[0] for v in data["f"]] == schedule, s + " funding clock")
+     require(all(len(r) == 2 and isfinite(r[1]) for r in data["f"]), s + " funding values")
+     require(hourly(data["m"][:480]) == data["warm"][-8:], s + " local warmup")
+     require(digest(hourly(data["m"][-6000:])) == ref["warm"], s + " 100 hourly seam")
+     require(digest(data["f"][-2:]) == ref["f"], s + " two funding records at seam")
+     for field in ("m", "deals"):
+         require(digest(data[field][-480:]) == ref[field], s + " 480 minutes at seam " + field)
+-    print("PASS", s, "43680 minute pairs, 92 rates, warmup 100h, May overlap 480m + 100h + 2 rates",
++    print("PASS", s, "45120 minute pairs, 95 rates, warmup 100h, April overlap 480m + 100h + 2 rates",
+           p.stat().st_size, sha256(p.read_bytes()).hexdigest())
+ 
+ 
+@@ -96,37 +96,37 @@
+     parser = ArgumentParser()
+     parser.add_argument("--fresh", type=Path)
+     parser.add_argument("--raw", action="store_true")
+-    parser.add_argument("--capture-adjacent", action="store_true", help="Record the May reference digests once")
++    parser.add_argument("--capture-adjacent", action="store_true", help="Record the April reference digests once")
+     options = parser.parse_args()
+-    dest = HOME / "may24_reference.json"
++    dest = HOME / "april24_reference.json"
+     reference = options.fresh
+     if reference is None:
+-        search = [HOME.parent / "may24"]
++        search = [HOME.parent / "april24"]
+         reference = next((p for p in search if (p / "BTC.json").exists()), None)
+     if options.capture_adjacent:
+         require(reference is not None, "need --fresh PATH to capture references")
+-        record(dest, may24(reference))
++        record(dest, april24(reference))
+         print("PASS reference captured", dest.stat().st_size)
+         return
+     ref = json.loads(dest.read_bytes())
+     if reference is not None:
+-        require(may24(reference) == ref, "May source changed")
+-        print("PASS May compact inputs compared directly")
++        require(april24(reference) == ref, "April source changed")
++        print("PASS April compact inputs compared directly")
+     else:
+-        print("Using archived May pre-roll digests")
++        print("Using archived April pre-roll digests")
+     for s in SYM:
+         compact(s, ref[s])
+     if options.raw:
+         raw = HOME / "raw"
+-        require(len(list(raw.glob("*.json"))) == 1229, "expected 1228 API pages plus funding index")
++        require(len(list(raw.glob("*.json"))) == 1271, "expected 1270 API pages plus funding index")
+         require(len(list(raw.glob("*.zip"))) == 6, "expected six funding archives")
+         for s in SYM:
+-            for month in ("03", "04", "05"):
++            for month in ("02", "03", "04"):
+                 require((raw / f"{s}-USDT-SWAP-fundingrates-2024-{month}.zip").is_file(),
+                         (s, month, "missing rate archive"))
+         subprocess.run([sys.executable, "-B", "-X", "utf8", str(HOME / "pull.py"), "--verify"],
+                        cwd=HOME, check=True)
+-        print("PASS public cache 1228 candle responses + funding index + six monthly archives")
++        print("PASS public cache 1270 candle responses + funding index + six monthly archives")
+ 
+ 
+ if __name__ == "__main__":

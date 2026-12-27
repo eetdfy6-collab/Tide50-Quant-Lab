@@ -1,0 +1,72 @@
+--- study.mjs
++++ age.mjs
+@@ -3,8 +3,8 @@
+ import assert from 'node:assert/strict';
+ import {pricePlan,resolveSignal} from '../reference/origin.mjs';
+ import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from './input.mjs';
+-import * as standard from './extraBase.mjs';
+-import * as stress from './extraDouble.mjs';
++import * as standard from './ageBase.mjs';
++import * as stress from './ageDouble.mjs';
+ const label=['holdNew','holdOct','hold23','janfeb','march24','april24','may24','june24','july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
+ const dt=s=>Date.parse(s+'T00:00:00+08:00'),key=(s,t)=>s+'_'+cn(t),map=f=>Object.fromEntries(pairs.map(s=>[s,f(s)]));
+ const rules=map(s=>({...lots[s],minqty:lots[s].min,maxqty:lots[s].max,maxLever:+tiers[s].maxLever,unit:lots[s].step/lots[s].contractStep}));
+@@ -28,7 +28,7 @@
+   assert(until>=dt('2026-12-26'));
+   intervals.push(['last',dt('2026-12-16'),dt('2026-12-26')]);
+  }
+- const runs=['H','D','J','R','S','F','P','V','C'].flatMap(n=>[n,n+'2']);
++ const runs=['D','F','A','B','I'].flatMap(n=>[n,n+'2']);
+ const band=x=>x>=.01?'high':x<=.004?'low':'mid';
+ const direct=(s,i)=>i.type.B==='fast'&&!(s==='BTCUSDT'&&i.code.B<0);
+ const stamp=s=>Date.parse(s.replace(' ','T')+':00+08:00');
+@@ -238,7 +238,7 @@
+   if(o.reason==='fast'){
+    assert(fact);
+   }
+-  const extra=o.reason==='fast'&&(v==='A')?audit(o,z,fact,hi,e):{};
++  const extra=o.reason==='fast'&&(v==='unused')?audit(o,z,fact,hi,e):{};
+   if(o.reason==='retest'){
+    extra.origin=table.get(o.signal)[o.s].origin;
+    assert(['fast','breakout'].includes(extra.origin));
+@@ -321,7 +321,9 @@
+    tap=null;
+    probe=inspect(t,ctx,p=>{
+     if(t-priorTap>=H){
+-     priorTap=t;tap=p;data.events.push({...ctx,time:cn(t),close:p.close,edge:p.edge,atr:p.atr,shallow:p.shallow,vol:p.vol});
++     priorTap=t;tap=p;
++     const old=Array.from({length:300},(_,j)=>x.BTCUSDT.m.get(t-5*M-(j+1)*M)[2]);
++     tap.age=1+old.findIndex(px=>px===p.edge);assert(tap.age>0);data.events.push({...ctx,time:cn(t),close:p.close,edge:p.edge,atr:p.atr,shallow:p.shallow,vol:p.vol});
+     }
+    });
+   }
+@@ -337,6 +339,7 @@
+    const {d,e,v}=st;
+    if(v==='J'&&t%Q===6*M&&probe?.pre&&[1,2,3,4,5,6].some(j=>x.BTCUSDT.m.get(t-j*M)[2]>=probe.edge))d.probe=probe;
+    if(tap&&t===tap.at+M&&(v==='R'||v===(tap.shallow?'S':'F')))d.probe=tap;
++   if(tap&&t===tap.at+M&&!tap.shallow&&'ABI'.includes(v)&&tap.age>=({A:30,B:60,I:120})[v])d.probe=tap;
+    if(later&&(v==='P'||(v==='V'&&later.dry)||(v==='C'&&later.close>later.edge)))d.probe=later;
+    if(!maybe&&!d.probe&&!Object.keys(d.test).length&&!Object.keys(d.orders).length&&!Object.keys(d.deferred).length&&!Object.keys(d.positions).length&&!Object.keys(d.queue).length&&!rates.length){
+     d.last=t;d.count++;continue;
+@@ -366,9 +369,9 @@
+ 
+ 
+ assert(!data.choices.length&&!data.blocks.length);
+-if(label!=='holdNew'){
+- for(const n of ['H','H2','D','D2','J','J2']){
+-  const old=read('edgeLong/'+(n[0]==='J'?'extra':'out')+'/'+label+'.json');
++{
++ for(const n of ['D','D2','F','F2']){
++  const old=read('tap/out/'+label+'.json');
+   const test=r=>r.n===n;
+   assert.deepEqual(data.accounts.filter(test),old.accounts.filter(test));
+   assert.deepEqual(data.trades.filter(test),old.trades.filter(test));
+@@ -377,7 +380,7 @@
+  }
+ }
+ assert(!data.orders.length);const output={events:data.events,attempts:data.attempts,probes:data.probes,directs:data.directs,diag:data.diag,accounts:data.accounts,trades:data.trades,orders:data.orders,matched:data.matched,matchedTrades:data.matchedTrades};
+-const raw=JSON.stringify(output),path='tap/out/'+label+'.json';
++const raw=JSON.stringify(output),path='tap/age/'+label+'.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+ console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');

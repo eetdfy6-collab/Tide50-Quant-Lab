@@ -1,0 +1,33 @@
+--- momentum/hold23/collect.py
++++ edgeLong/holdOct/collect.py
+@@ -10,8 +10,8 @@
+ RAW.mkdir(exist_ok=True)
+ import email.utils as eu, archives
+ DAY=86400000; M=60000
+-BEGIN=int(datetime.fromisoformat("2023-11-01T00:00:00+08:00").timestamp()*1000)
+-END=int(datetime.fromisoformat("2023-12-31T00:00:00+08:00").timestamp()*1000)
++BEGIN=int(datetime.fromisoformat("2023-09-02T00:00:00+08:00").timestamp()*1000)
++END=int(datetime.fromisoformat("2023-11-01T00:00:00+08:00").timestamp()*1000)
+ START=BEGIN-8*60*M
+ PART=False
+ if PART:END=BEGIN+30*DAY
+@@ -98,8 +98,8 @@
+  raise SystemExit()
+ allrows={s:{k:[] for k in [*paths,"f"]} for s in S}
+ errors=[]
+-import pre,itertools
+-for sym,rs in itertools.chain(archives.rows(),(v for v in pre.rows() if int(v[1][1][-1])<BEGIN)):
++
++for sym,rs in archives.rows():
+  ck(rs[0]==['instrument_name','funding_rate','funding_time'],"unexpected archive format")
+  for token,value,ts in rs[1:]:
+   ck(token==sym+'-SWAP' and math.isfinite(float(value)), "funding data")
+@@ -124,7 +124,7 @@
+   ck([Decimal(d[0][1]),max(Decimal(v[2]) for v in d),min(Decimal(v[3]) for v in d),Decimal(d[-1][4])]==list(map(Decimal,q[1:5])),(s,"ohlc mismatch",q[0]))
+  warm=sorted(a["w"],key=lambda r:int(r[0]))
+  ck([int(r[0]) for r in warm]==list(range(BEGIN-100*60*M,BEGIN,60*M)),"warm gap")
+- rates=sorted([int(q["fundingTime"]),float(q["realizedRate"])] for q in a["f"] if START<=int(q["fundingTime"])<=END)
++ rates=sorted([int(q["fundingTime"]),float(q["realizedRate"])] for q in a["f"] if START<=int(q["fundingTime"])<END+M)
+  offsets=[t for t,r in rates if t%M]
+  ck(all(t%M in (1000,2000) for t in offsets),(s,'non-minute timestamps'))
+  print('offset',s,len(offsets))

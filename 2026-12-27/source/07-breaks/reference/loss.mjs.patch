@@ -1,0 +1,19 @@
+--- reference/analysis.mjs
++++ reference/loss.mjs
+@@ -87,7 +87,7 @@
+  const margin=N/LEVERAGE,fee=N*F,goal=Math.max(4,.8*margin);
+  ok(margin<=.05*eq+1e-7&&dir*(entry-stop)>0&&dir*(take-entry)>0&&q*dir>0&&Math.abs(px/entry-1)<.01);
+  const n=++d.entries;
+- d.positions[s]={n,s,q,d:dir,entry,stop,initialStop:stop,take,dist,margin,notional:N,fee,fund:0,since:t,kind,goal,protected:false,tick:r.tick,signal:i.bar,setup:i.start.B};
++ d.positions[s]={n,s,q,d:dir,entry,stop,initialStop:stop,take,dist,margin,notional:N,fee,fund:0,since:t,edge,kind,goal,protected:false,tick:r.tick,signal:i.bar,setup:i.start.B};
+  d.ledger.push({n,t,s,action:dir>0?'开多':'开空',q,fill:entry,net:null,fee,eqBefore:eq,margin,notional:N,reason:kind,signal:i.bar,setup:i.start.B,edge,ratio:i.v,er:i.er,goal,stop,take});
+  d.used[s]=i.bar;d.cash-=fee;d.fees+=fee;mark(d,t);note(d,t,s+(dir>0?' 开多':' 开空'));
+  return '管理持仓';
+@@ -121,6 +121,7 @@
+   else if(dir*(px-p.take)>=0&&quotes[s].trade&&fillExit(p,quotes[s].trade).net>=p.goal)exit(d,s,t,'主动止盈');
+   else if(i&&i.bar>p.since&&dir*i.trend<0)exit(d,s,t,'小时区间反向');
+   else if(t-p.since>=12*H)exit(d,s,t,'持仓超时');
++  else if(p.kind==='fast'&&i&&i.bar>p.signal&&i.bar<=p.signal+4*SPAN&&t===i.bar+M&&dir*(i.close-p.edge)<=0)exit(d,s,t,'快速突破失守');
+  }
+  mark(d,t);
+  const queue=new Map(Object.entries(d.queue)),held=new Map(Object.entries(d.positions));

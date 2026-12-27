@@ -1,0 +1,39 @@
+--- A2/engine.mjs
++++ A2/study.mjs
+@@ -19,8 +19,8 @@
+ function leverageFor(d,n){
+  return d.leverageChange&&n<=d.leverageChange.through?d.leverageChange.from:LEVERAGE;
+ }
+-export function create(t){
+- return {version:RUN,mode:'paper',venue:'OKX',policy:{...policy},start:t,end:t+LIFE,last:t,count:0,complete:false,
++export function create(t,span=LIFE){
++ return {version:RUN,mode:'paper',venue:'OKX',policy:{...policy},span,start:t,end:t+span,last:t,count:0,complete:false,
+   cash:100,eq:100,peak:100,low:100,dd:0,fees:0,funding:0,realized:0,closed:0,wins:0,entries:0,positions:{},ledger:[],settlements:[],
+   quotes:{},used:{},queue:{},waiting:{},status:{},events:[],curve:[],issues:0,failures:0,message:'',gaps:0,missed:0,signalClose:null,
+   volume:{requests:0,candidates:0,valid:0,expired:0,limited:0,blocked:0},fundLast:{},reasons:{},fallback:0};
+@@ -76,6 +76,7 @@
+  if(r.maxLever<LEVERAGE)return '合约杠杆不足';
+  if((kind==='breakout'||kind==='fast')&&(dir*(px-edge)<=0||dir*(px-i.close)>.5*i.atr))return '复核未通过';
+  if(Math.abs(px/i.close-1)>.005)return '价格偏离';
++ if(kind==='retest'&&d.passive)return d.passive(d,s,t,i,r,mark(d,t).eq);
+  const entry=quote.trade*(1+dir*SL);
+  const {eq}=mark(d,t),budget=.05*eq*LEVERAGE;
+  const q=dir*Math.floor(budget/(entry*r.step)+1e-10)*r.step,N=Math.abs(q)*entry;
+@@ -111,7 +112,7 @@
+  for(const [s,p] of Object.entries(d.positions)){
+   const i=inds?.[s],dir=p.d,px=quotes[s].price,last=candles[s];
+   // A closed minute from before entry or from before the last stop update may not trigger a fill.
+-  const pierced=last&&last[0]>=Math.max(p.since,p.changed||0)&&dir*(last[dir>0?3:2]-p.stop)<=0;
++  const pierced=p.forced||last&&last[0]>=Math.max(p.since,p.changed||0)&&dir*(last[dir>0?3:2]-p.stop)<=0;
+   const trigger=dir>0?px:i&&i.bar>p.since?i.close:null;
+   if(!pierced&&!p.protected&&trigger!=null&&dir*(trigger/p.entry-1)>=p.dist){
+    p.stop=rounded(p.entry*(1+dir*.0025),p.tick,dir>0);p.protected=true;p.changed=t;
+@@ -142,7 +143,7 @@
+  if(!d.curve.length||Math.floor(d.curve.at(-1)[0]/SPAN)!==bar)d.curve.push([t,+d.eq.toFixed(8)]);
+ }
+ export function check(d){
+- ok(d.mode==='paper'&&d.venue==='OKX'&&d.version===RUN&&d.end-d.start===LIFE&&d.last>=d.start&&d.last<=d.end);
++ ok(d.mode==='paper'&&d.venue==='OKX'&&d.version===RUN&&d.end-d.start===d.span&&[15,28,29,30,31].includes(d.span/DAY)&&d.last>=d.start&&d.last<=d.end);
+  if(d.leverageChange){
+   const a=d.leverageChange;
+   ok(a.from===30&&a.to===LEVERAGE&&Number.isSafeInteger(a.through)&&a.through>=0&&a.through<=d.entries&&a.at>=d.start);

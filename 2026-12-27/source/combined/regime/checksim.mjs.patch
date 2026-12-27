@@ -1,0 +1,62 @@
+--- regime/sim.mjs
++++ regime/checksim.mjs
+@@ -120,10 +120,10 @@
+   intervals.push(['last',dt('2026-12-16'),dt('2026-12-26')]);
+  }
+ const micro=process.argv.includes('--micro'),tape=micro?read('flow/book.json'):{};
+-const runs=Array.from('BUVTHLQNPJXZ').flatMap(n=>[n,n+'2']);
++const runs=Array.from('UPALKRSF').flatMap(n=>[n,n+'2']);
+ const memo=new Map(),decisions=[];
+-function environment(s,t){
+- const h=Math.floor(t/H)*H,k=key(s,h);
++function environment(s,t,span){
++ const h=Math.floor(t/H)*H,k=key(s,h)+"/"+span;
+  if(memo.has(k))return memo.get(k);
+  const hist=coin=>Array.from({length:97},(_,j)=>{
+   const r=x[coin].hour.get(h-(97-j)*H);
+@@ -135,7 +135,7 @@
+  const dist=r.slice(-24).reduce((n,p,j)=>n+Math.abs(p[4]-r[j+72][4]),0);
+  const eff=dist?Math.abs(r[96][4]-r[72][4])/dist:0;
+  const amp=Array.from({length:4},(_,j)=>{
+-  const c=r.slice(1+j*24,25+j*24);return (Math.max(...c.map(p=>p[2]))-Math.min(...c.map(p=>p[3])))/c[0][1];
++  const c=r.slice(97-(4-j)*span,97-(3-j)*span);return (Math.max(...c.map(p=>p[2]))-Math.min(...c.map(p=>p[3])))/c[0][1];
+  });
+  const current=amp.pop(),median=amp.sort((a,b)=>a-b)[1];
+  const f={h:cn(h),d24:both(24),d72:both(72),d96:both(96),self:side(r,24),eff,current,median};
+@@ -143,9 +143,9 @@
+ }
+ function pass(ctx,id,n,s,t,when,dir,kind){
+  assert(when>t);
+- const z=environment(s,t),v=n[0],normal=z.current>=z.median;
+- const yes=({B:true,U:true,V:z.d72*dir>=0,T:z.d72*dir>0,H:z.d24*dir>=0,L:z.d96*dir>=0,
+-   Q:z.eff>=.30&&z.self===dir,N:normal,P:normal&&z.d72*dir>=0,J:!(dir<0&&z.d72>0),X:dir>0,Z:dir<0})[v];
++ const v=n[0],z=environment(s,v==='K'?t-H:t,v==='R'?12:v==='S'?18:24),normal=z.current>=z.median;
++ const yes=({U:true,P:normal&&z.d72*dir>=0,A:normal&&z.d24*dir>=0,L:normal&&z.d96*dir>=0,
++   K:normal&&z.d72*dir>=0,R:normal&&z.d72*dir>=0,S:normal&&z.d72*dir>=0,F:normal&&z.d72*dir>0})[v];
+  assert(typeof yes==='boolean');
+  decisions.push({...ctx,id,n,s,signal:cn(t),when:cn(when),dir,kind,...z,yes});
+  return yes;
+@@ -582,18 +582,18 @@
+ 
+ 
+ assert(!data.choices.length&&!data.blocks.length);
+-if(!['years','winter'].includes(label)){
+- const old=read('reclaim/out/'+label+'.json');
+- for(const n of ['B','B2','U','U2']){
++{
++ const old=read('regime/out/'+label+'.json');
++ for(const n of ['U','U2','P','P2']){
+   for(const item of ['accounts','trades']){
+-   const x=data[item].filter(i=>i.n===n&&i.g===label),y=old[item].filter(i=>i.n===n);
++   const x=data[item].filter(i=>i.n===n),y=old[item].filter(i=>i.n===n);
+    assert.deepEqual(x,y);
+    if(item==='accounts')data.matched+=x.length;else data.matchedTrades+=x.length;
+   }
+  }
+ }
+ assert(!data.orders.length);const output={decisions,accounts:data.accounts,trades:data.trades};
+-const raw=JSON.stringify(output),path='regime/out/'+label+'.json';
++const raw=JSON.stringify(output),path='regime/stress/'+label+'.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+ console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');

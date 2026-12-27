@@ -1,0 +1,38 @@
+--- peer/testBase.mjs
++++ peer/delayBase.mjs
+@@ -96,9 +96,14 @@
+  }
+  const margin=N/LEVERAGE,fee=N*F,goal=Math.max(4,.8*margin);
+  ok(margin<=.05*eq+1e-7&&dir*(entry-stop)>0&&dir*(take-entry)>0&&q*dir>0&&(i.passPrice!=null||Math.abs(px/entry-1)<.01));
+- if(dir===1){
++ if(dir===1&&!i.released){
+   const status=d.filter(s,t,i,entry,q,goal,F,SL);
+   if(status!=='pass')return status;
++  if(s==='BTCUSDT'&&'HQK'.includes(d.delay)){
++   ok(!d.watch);
++   d.watch={i,t,stop,edge,px,raw:quote.trade};d.used[s]=i.bar;
++   return '延时观察';
++  }
+  }
+  const n=++d.entries;
+  d.positions[s]={n,s,q,d:dir,entry,stop,initialStop:stop,take,dist,margin,notional:N,fee,fund:0,since:t,kind,goal,protected:false,tick:r.tick,signal:i.bar,setup:i.start.B};
+@@ -236,6 +241,19 @@
+   const i=inds?.[s];
+   d.status[s]=d.positions[s]?'管理持仓':d.queue[s]?'等待 BTC 反弹':!ready?'等待完整行情':bar<=d.start?'等待新收盘':d.waiting[s]?'等待回踩':i.code.B?(d.used[s]===bar?'信号已用':t-bar<M?'等待确认时间':t-bar>=5*M?'信号已过期':'等待执行'):i.reason||'等待信号';
+ 
++  if(s==='BTCUSDT'&&d.watch){
++   const p=d.watch,last=d.closedPrice(s,t),now=quotes[s].price;
++   let why=null;
++   if(i.bar>p.i.bar&&i.code.B||d.positions[s]||offers.has(s)||queue.has(s))why='冲突';
++   else if(i.trend<0)why='趋势';
++   else if(candles[s][3]<=p.stop||now<=p.stop)why='失效';
++   else if(t===p.t+H){
++    if(last<=p.edge||now<=p.edge)why='跌回';
++    else if(d.delay==='Q'&&!d.together(t))why='不同步';
++    else why=enter(d,s,t,{...p.i,close:last,released:true},rules[s]);
++   }
++   if(why){d.logWatch(p,t,why);delete d.watch}
++  }
+   if(s==='BTCUSDT'&&d.probe){
+    const p=d.probe;delete d.probe;
+    const px=quotes[s].price,dir=p.tap?'tap':'pre';

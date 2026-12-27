@@ -1,0 +1,127 @@
+--- tap/age.mjs
++++ waves/study.mjs
+@@ -5,7 +5,7 @@
+ import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from './input.mjs';
+ import * as standard from './ageBase.mjs';
+ import * as stress from './ageDouble.mjs';
+-const label=['holdNew','holdOct','hold23','janfeb','march24','april24','may24','june24','july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
++const label=['holdMay','holdNew','holdOct','hold23','janfeb','march24','april24','may24','june24','july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
+ const dt=s=>Date.parse(s+'T00:00:00+08:00'),key=(s,t)=>s+'_'+cn(t),map=f=>Object.fromEntries(pairs.map(s=>[s,f(s)]));
+ const rules=map(s=>({...lots[s],minqty:lots[s].min,maxqty:lots[s].max,maxLever:+tiers[s].maxLever,unit:lots[s].step/lots[s].contractStep}));
+ 
+@@ -13,7 +13,7 @@
+ const read=f=>JSON.parse(fs.readFileSync(f)),near=(a,b)=>assert(Math.abs(a-b)<1e-7,[a,b]);
+ const compare=false;
+ const prior=compare?read('ref/'+label+'.json'):{accounts:[],trades:[]};
+-const data={events:[],attempts:[],probes:[],directs:[],diag:[],features:[],orders:[],quality:[],blocks:[],delayed:[],choices:[],mom:[],accounts:[],trades:[],gates:[],regimes:[],matched:0,matchedTrades:0};
++const data={trials:[],events:[],attempts:[],probes:[],directs:[],diag:[],features:[],orders:[],quality:[],blocks:[],delayed:[],choices:[],mom:[],accounts:[],trades:[],gates:[],regimes:[],matched:0,matchedTrades:0};
+ const intervals=[];
+ if(label==='month'){
+  for(let j=0;j<23;j++){
+@@ -28,7 +28,7 @@
+   assert(until>=dt('2026-12-26'));
+   intervals.push(['last',dt('2026-12-16'),dt('2026-12-26')]);
+  }
+- const runs=['D','F','A','B','I'].flatMap(n=>[n,n+'2']);
++ const runs=['D','H','I','E','T','S','F','A','B','Y','P'].flatMap(n=>[n,n+'2']);
+ const band=x=>x>=.01?'high':x<=.004?'low':'mid';
+ const direct=(s,i)=>i.type.B==='fast'&&!(s==='BTCUSDT'&&i.code.B<0);
+ const stamp=s=>Date.parse(s.replace(' ','T')+':00+08:00');
+@@ -312,11 +312,58 @@
+  data.probes.push({...ctx,time:cn(at),pre,edge,atr,close,ratio,touch:z[2]>=edge});
+  return {at,time:at,edge,atr,close,ratio,pre};
+ }
++// Walk forward. A level belongs to one episode and cannot change on a later test.
++const btc=x.BTCUSDT,trendCache=new Map();
++function bullish(t){
++ const end=Math.floor(t/H)*H;
++ if(trendCache.has(end))return trendCache.get(end);
++ const r=Array.from({length:100},(_,j)=>btc.hour.get(end-(100-j)*H)),h=r.slice(-24);
++ assert(r.at(-1)[0]+H===end);
++ const hi=Math.max(...h.map(v=>v[2])),lo=Math.min(...h.map(v=>v[3])),cl=h.at(-1)[4];
++ const ema=[r[0][4]];
++ for(const p of r.slice(1))ema.push(ema.at(-1)+2/21*(p[4]-ema.at(-1)));
++ const up=cl>lo+.65*(hi-lo)&&cl>ema.at(-1)&&ema.at(-1)>ema.at(-4);
++ trendCache.set(end,up);return up;
++}
++function step(w,at,ctx){
++ const t=at-5*M,z=btc.five.get(t),close=z[4];
++ assert(z[0]===t&&t% (5*M)===0);
++ if(!w.p){
++  if(!bullish(t))return;
++  const edge=Math.max(...Array.from({length:60},(_,j)=>btc.five.get(t-(j+1)*5*M)[2]));
++  if(z[1]>=edge||z[2]<edge)return;
++  const u=Math.floor(t/Q)*Q,rows=bars(btc,u,Q,15);
++  assert(rows.length===15&&rows.at(-1)[0]+Q===u);
++  const atr=rows.slice(1).reduce((a,p,j)=>a+Math.max(p[2],rows[j][4])-Math.min(p[3],rows[j][4]),0)/14;
++  const v=atr/rows.at(-1)[4];
++  if(v<.0033||v>.015||close<edge-atr||close>edge+.25*atr)return;
++  let formed=t-M;
++  while(formed>=t-300*M&&btc.m.get(formed)[2]!==edge)formed-=M;
++  assert(formed>=t-300*M);
++  w.p={edge,atr,formed,first:at,last:at,min:close,armed:false,depths:[],count:1};
++ }else{
++  const p=w.p;
++  if(at>p.first+3*H||close<p.edge-2*p.atr||close>p.edge+.5*p.atr){w.p=null;return}
++  if(!p.armed||z[2]<p.edge-.1*p.atr){
++   p.min=Math.min(p.min,close);if(close<=p.edge-.25*p.atr)p.armed=true;
++   return;
++  }
++  p.depths.push((p.edge-p.min)/p.atr);
++  p.last=at;p.min=close;p.armed=false;p.count++;
++ }
++ const {edge,atr,formed,first,depths,count}=w.p,age=(at-formed)/M,old=age>=120;
++ const narrow=count>=3&&depths.at(-1)<depths.at(-2);
++ const active=count>=2&&bullish(t)&&close>=edge-.25*atr&&close<=edge+.25*atr;
++ const arms=!active?'':count===2?'E'+(old?'P':''):count===3?'T'+(narrow?'S':'F')+(old?'A':'')+(narrow?(old?'B':'Y'):''):'';
++ data.trials.push({...ctx,at:cn(at),first:cn(first),formed:cn(formed),age,count,edge,atr,close,depth:depths.at(-1)??null,prior:depths.at(-2)??null,narrow,active,arms});
++ if(arms)return {at,time:at,tap:true,wave:true,edge,atr,close,ratio:null,arms};
++}
+ function trial(g,lo,hi){
+  const ctx={g,start:cn(lo),end:cn(hi)},accounts=runs.map(n=>build(n,ctx,lo,hi));
+- let probe=null,tap=null,priorTap=-Infinity,plan,waiting={};const registry=new Map(),table=new Map(),regime=map(s=>({low:0,mid:0,high:0}));
++ let wave=null,w={},probe=null,tap=null,priorTap=-Infinity,plan,waiting={};const registry=new Map(),table=new Map(),regime=map(s=>({low:0,mid:0,high:0}));
+  for(let t=lo;t<hi;t+=M){
+   if(t%Q===0){plan=calculate(t,lo,waiting,ctx,registry,regime);table.set(t,plan.orig);}
++  if(t>lo&&t%(5*M)===0)wave=step(w,t,ctx);
+   if(t%Q===5*M){
+    tap=null;
+    probe=inspect(t,ctx,p=>{
+@@ -337,10 +384,8 @@
+   let quotes,candles;
+   for(const st of accounts){
+    const {d,e,v}=st;
+-   if(v==='J'&&t%Q===6*M&&probe?.pre&&[1,2,3,4,5,6].some(j=>x.BTCUSDT.m.get(t-j*M)[2]>=probe.edge))d.probe=probe;
+-   if(tap&&t===tap.at+M&&(v==='R'||v===(tap.shallow?'S':'F')))d.probe=tap;
+-   if(tap&&t===tap.at+M&&!tap.shallow&&'ABI'.includes(v)&&tap.age>=({A:30,B:60,I:120})[v])d.probe=tap;
+-   if(later&&(v==='P'||(v==='V'&&later.dry)||(v==='C'&&later.close>later.edge)))d.probe=later;
++   if(v==='I'&&tap&&t===tap.at+M&&!tap.shallow&&tap.age>=120)d.probe=tap;
++   if(wave&&t===wave.at+M&&wave.arms.includes(v))d.probe=wave;
+    if(!maybe&&!d.probe&&!Object.keys(d.test).length&&!Object.keys(d.orders).length&&!Object.keys(d.deferred).length&&!Object.keys(d.positions).length&&!Object.keys(d.queue).length&&!rates.length){
+     d.last=t;d.count++;continue;
+    }
+@@ -369,9 +414,10 @@
+ 
+ 
+ assert(!data.choices.length&&!data.blocks.length);
+-{
+- for(const n of ['D','D2','F','F2']){
+-  const old=read('tap/out/'+label+'.json');
++if(label!=='holdMay'){
++ const ref1=read('tap/out/'+label+'.json'),ref2=read('tap/age/'+label+'.json');
++ for(const n of ['D','D2','H','H2','I','I2']){
++  const old=n[0]==='I'?ref2:ref1;
+   const test=r=>r.n===n;
+   assert.deepEqual(data.accounts.filter(test),old.accounts.filter(test));
+   assert.deepEqual(data.trades.filter(test),old.trades.filter(test));
+@@ -379,8 +425,8 @@
+   data.matched+=old.accounts.filter(test).length;data.matchedTrades+=old.trades.filter(test).length;
+  }
+ }
+-assert(!data.orders.length);const output={events:data.events,attempts:data.attempts,probes:data.probes,directs:data.directs,diag:data.diag,accounts:data.accounts,trades:data.trades,orders:data.orders,matched:data.matched,matchedTrades:data.matchedTrades};
+-const raw=JSON.stringify(output),path='tap/age/'+label+'.json';
++assert(!data.orders.length);const output={trials:data.trials,events:data.events,attempts:data.attempts,probes:data.probes,directs:data.directs,diag:data.diag,accounts:data.accounts,trades:data.trades,orders:data.orders,matched:data.matched,matchedTrades:data.matchedTrades};
++const raw=JSON.stringify(output),path='waves/out/'+label+'.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+ console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');

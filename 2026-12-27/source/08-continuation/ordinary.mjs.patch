@@ -1,0 +1,45 @@
+--- reentry.mjs
++++ ordinary.mjs
+@@ -3,8 +3,8 @@
+ import assert from 'node:assert/strict';
+ import {pricePlan,resolveSignal} from './reference/market.mjs';
+ import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from './lab/src/inputs.mjs';
+-import * as standard from './reference/variant.mjs';
+-import * as stress from './A2/variant.mjs';
++import * as standard from './reference/ordinary.mjs';
++import * as stress from './A2/ordinary.mjs';
+ const label=['june24','july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
+ const dt=s=>Date.parse(s+'T00:00:00+08:00'),key=(s,t)=>s+'_'+cn(t),map=f=>Object.fromEntries(pairs.map(s=>[s,f(s)]));
+ const rules=map(s=>({...lots[s],minqty:lots[s].min,maxqty:lots[s].max,maxLever:+tiers[s].maxLever,unit:lots[s].step/lots[s].contractStep}));
+@@ -24,7 +24,7 @@
+  const periods=label==='main'?[['dev',begin,dt('2026-01-01')],['check',dt('2026-01-01'),dt('2026-12-01')],['recent',dt('2026-12-01'),until]]:[[label,begin,until]];
+  for(const [g,a,b] of periods)for(let t=a;t+15*DAY<=b;t+=15*DAY)intervals.push([g,t,t+15*DAY]);
+ }
+-const runs=['V'].flatMap(n=>[n,n+'2']);
++const runs=['P'].flatMap(n=>[n,n+'2']);
+ const band=x=>x>=.01?'high':x<=.004?'low':'mid';
+ const direct=(s,i)=>i.type.B==='fast'&&!(s==='BTCUSDT'&&i.code.B<0);
+ const stamp=s=>Date.parse(s.replace(' ','T')+':00+08:00');
+@@ -161,10 +161,11 @@
+  near(sum(local,'net'),d.eq-100);
+  data.accounts.push({...meta,count:d.entries,win:d.wins,net:d.eq-100,eq:d.eq,dd:d.dd*100,low:d.low,fee:d.fees,slip:sum(local,'slip'),fund:d.funding,reb:d.eq+.65*d.fees,tp:local.filter(z=>z.why==='主动止盈').length,earlier:local.filter(z=>z.why==='提前止盈').length,fast:ret.length,fastWins:ret.filter(z=>z.net>0).length,fastNet:sum(ret,'net'),fastFee:sum(ret,'fee'),fastSlip:sum(ret,'slip'),fastFund:sum(ret,'fund'),held:st.minutes,dual:st.both,samples:d.count,maxLev:st.lever});
+  data.trades.push(...local);
+- for(const [s,p] of Object.entries(d.locks))d.historyLocks.push([s,p.since,p.left,hi]);
++ for(const p of Object.values(d.locks))d.historyLocks.push([p.s,p.since,p.left,hi]);
+  assert(d.historyLocks.length===local.filter(r=>r.why==='提前止盈').length);
+  for(const [s,op,left,end] of d.historyLocks){
+-  assert(op<left&&left<end&&!local.some(r=>r.s===s&&r.entry>=cn(left)&&r.entry<cn(end)));
++  const src=local.find(r=>r.s===s&&r.entry===cn(op));
++  assert(src&&src.exit===cn(left)&&op<left&&left<end&&!local.some(r=>r.s===s&&r.type==='breakout'&&r.d===src.d&&r.entry>=cn(left)&&r.entry<cn(end)));
+   (data.history??=[]).push({...meta,s,entry:cn(op),took:cn(left),released:cn(end)});
+  }
+ }
+@@ -202,7 +203,7 @@
+ for(const batch of intervals)trial(...batch);
+ 
+ if(compare)assert(data.matched===prior.accounts.length&&data.matchedTrades===prior.trades.length);
+-const raw=JSON.stringify(data),path='runs/v-'+label+'.json';
++const raw=JSON.stringify(data),path='runs/p-'+label+'.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+ console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.gates.length,'direct fast signals',data.matched,'prior runs',data.matchedTrades,'matched orders');

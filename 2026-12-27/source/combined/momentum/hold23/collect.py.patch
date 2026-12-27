@@ -1,0 +1,22 @@
+--- janfeb/collect.py
++++ hold23/collect.py
+@@ -10,8 +10,8 @@
+ RAW.mkdir(exist_ok=True)
+ import email.utils as eu, archives
+ DAY=86400000; M=60000
+-BEGIN=int(datetime.fromisoformat("2024-01-01T00:00:00+08:00").timestamp()*1000)
+-END=int(datetime.fromisoformat("2024-03-01T00:00:00+08:00").timestamp()*1000)
++BEGIN=int(datetime.fromisoformat("2023-11-01T00:00:00+08:00").timestamp()*1000)
++END=int(datetime.fromisoformat("2023-12-31T00:00:00+08:00").timestamp()*1000)
+ START=BEGIN-8*60*M
+ PART=False
+ if PART:END=BEGIN+30*DAY
+@@ -126,7 +126,7 @@
+  ck([int(r[0]) for r in warm]==list(range(BEGIN-100*60*M,BEGIN,60*M)),"warm gap")
+  rates=sorted([int(q["fundingTime"]),float(q["realizedRate"])] for q in a["f"] if START<=int(q["fundingTime"])<=END)
+  offsets=[t for t,r in rates if t%M]
+- ck(all(s=='ETH' and t%M==1000 for t in offsets),(s,'non-minute timestamps'))
++ ck(all(t%M in (1000,2000) for t in offsets),(s,'non-minute timestamps'))
+  print('offset',s,len(offsets))
+  rates=[[t-t%M,r] for t,r in rates]
+  ck([p[0] for p in rates]==[t for t in range(START,END+M,M) if t%(8*60*M)==0],(s,"funding timestamps require review"))

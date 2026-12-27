@@ -1,0 +1,51 @@
+--- guard/warmSim.mjs
++++ guard/abSim.mjs
+@@ -3,8 +3,8 @@
+ import assert from 'node:assert/strict';
+ import {pricePlan,resolveSignal} from '../reference/origin.mjs';
+ import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from './valid.mjs';
+-import * as standard from './cleanageBase.mjs';
+-import * as stress from './cleanageDouble.mjs';
++import * as standard from './abcleanageBase.mjs';
++import * as stress from './abcleanageDouble.mjs';
+ const label=['winter','recent','jan','early','holdMay','holdNew','holdOct','hold23','janfeb','march24','april24','may24','june24','july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
+ const dt=s=>Date.parse(s+'T00:00:00+08:00'),key=(s,t)=>s+'_'+cn(t),map=f=>Object.fromEntries(pairs.map(s=>[s,f(s)]));
+ const rules=map(s=>({...lots[s],minqty:lots[s].min,maxqty:lots[s].max,maxLever:+tiers[s].maxLever,unit:lots[s].step/lots[s].contractStep}));
+@@ -33,7 +33,7 @@
+   intervals.push(['last',dt('2026-12-16'),dt('2026-12-26')]);
+  }
+ const micro=process.argv.includes('--micro'),tape=micro?read('flow/book.json'):{};
+-const runs=Array.from('DEVSKCPGBskcpgbUZ').flatMap(n=>[n,n+'2']);
++const runs=Array.from('DVFLAT').flatMap(n=>[n,n+'2']);
+ const band=x=>x>=.01?'high':x<=.004?'low':'mid';
+ const direct=(s,i)=>i.type.B==='fast'&&!(s==='BTCUSDT'&&i.code.B<0);
+ const stamp=s=>Date.parse(s.replace(' ','T')+':00+08:00');
+@@ -406,7 +406,7 @@
+   for(const st of accounts){
+    const {d,e,v}=st;
+    if(v==='I'&&tap&&t===tap.at+M&&!tap.shallow&&tap.age>=120)d.probe=tap;
+-   if(wave&&t===wave.at+M&&v!=='D'&&v!=='Z'&&((v!=='V'&&v!=='U'&&v===v.toUpperCase())||wave.arms.includes('V'))){
++   if(wave&&t===wave.at+M&&(v==='V'||v==='T')&&wave.arms.includes('V')){
+     d.floorPrice=wave.floorPrice;d.probe=wave;
+    }
+    if(!maybe&&!d.probe&&!Object.keys(d.test).length&&!Object.keys(d.orders).length&&!Object.keys(d.deferred).length&&!Object.keys(d.positions).length&&!Object.keys(d.queue).length&&!rates.length){
+@@ -437,8 +437,8 @@
+ 
+ 
+ assert(!data.choices.length&&!data.blocks.length);
+-if(label!=='winter'){
+- const old=read('room/out/'+label+'.json');
++{
++ const old=read('guard/out/'+label+'.json');
+  for(const n of runs.filter(n=>'DEV'.includes(n[0]))){
+   const test=r=>r.n===n;
+   for(const item of ['accounts','trades'])assert.deepEqual(data[item].filter(test),old[item].filter(test));
+@@ -447,7 +447,7 @@
+  assert.deepEqual(data.trials,old.trials);
+ }
+ assert(!data.orders.length);const output={trials:data.trials,attempts:data.attempts,accounts:data.accounts,trades:data.trades,matched:data.matched,matchedTrades:data.matchedTrades};
+-const raw=JSON.stringify(output),path='guard/out/'+label+'.json';
++const raw=JSON.stringify(output),path='guard/compare/'+label+'.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+ console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');

@@ -1,0 +1,55 @@
+--- limit.mjs
++++ delay.mjs
+@@ -3,8 +3,8 @@
+ import assert from 'node:assert/strict';
+ import {pricePlan,resolveSignal} from './reference/origin.mjs';
+ import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from './lab/src/limitinput.mjs';
+-import * as standard from './reference/limitengine.mjs';
+-import * as stress from './A2/limitengine.mjs';
++import * as standard from './reference/delayengine.mjs';
++import * as stress from './A2/delayengine.mjs';
+ const label=['march24','april24','may24','june24','july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
+ const dt=s=>Date.parse(s+'T00:00:00+08:00'),key=(s,t)=>s+'_'+cn(t),map=f=>Object.fromEntries(pairs.map(s=>[s,f(s)]));
+ const rules=map(s=>({...lots[s],minqty:lots[s].min,maxqty:lots[s].max,maxLever:+tiers[s].maxLever,unit:lots[s].step/lots[s].contractStep}));
+@@ -12,7 +12,7 @@
+ const rounded=(p,tick,up)=>Number(((up?Math.ceil:Math.floor)(p/tick)*tick).toPrecision(13));
+ const read=f=>JSON.parse(fs.readFileSync(f)),near=(a,b)=>assert(Math.abs(a-b)<1e-7,[a,b]);
+ const compare=false;
+-const prior=compare?read('ref/'+label+'.json'):{accounts:[],trades:[]};
++const prior=compare?read('runs/'+label+'.json'):{accounts:[],trades:[]};
+ const data={orders:[],quality:[],blocks:[],delayed:[],choices:[],mom:[],accounts:[],trades:[],gates:[],regimes:[],matched:0,matchedTrades:0};
+ const intervals=[];
+ if(label==='month'){
+@@ -28,7 +28,7 @@
+   assert(until>=dt('2026-12-26'));
+   intervals.push(['last',dt('2026-12-16'),dt('2026-12-26')]);
+  }
+- const runs=['A','F','Y','Z','P','S','B','D','T','W','H'].flatMap(n=>[n,n+'2']);
++ const runs=['B','W'].flatMap(n=>[n,n+'2']);
+ const band=x=>x>=.01?'high':x<=.004?'low':'mid';
+ const direct=(s,i)=>i.type.B==='fast'&&!(s==='BTCUSDT'&&i.code.B<0);
+ const stamp=s=>Date.parse(s.replace(' ','T')+':00+08:00');
+@@ -296,18 +296,18 @@
+ 
+ 
+ assert(!data.choices.length&&!data.blocks.length);
+-if(!['april24','march24'].includes(label)){
+- const old=read('ref/'+label+'.json');
+- for(const n of ['A','F','Y','A2','F2','Y2']){
++if(true){
++ const old=read('runs/'+label+'.json');
++ for(const n of ['B','B2']){
+   const test=r=>r.n===n;
+   assert.deepEqual(data.accounts.filter(test),old.accounts.filter(test));
+   assert.deepEqual(data.trades.filter(test),old.trades.filter(test));
+-  assert.deepEqual(data.delayed.filter(test),old.delayed.filter(test));
++  assert.deepEqual(data.orders.filter(test),old.orders.filter(test));
+   data.matched+=old.accounts.filter(test).length;data.matchedTrades+=old.trades.filter(test).length;
+  }
+ }
+ const output={accounts:data.accounts,trades:data.trades,orders:data.orders,matched:data.matched,matchedTrades:data.matchedTrades};
+-const raw=JSON.stringify(output),path='runs/'+label+'.json';
++const raw=JSON.stringify(output),path='runs/delay_'+label+'.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+ console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');

@@ -1,0 +1,33 @@
+--- followup/reference.mjs
++++ reference.mjs
+@@ -205,6 +205,17 @@
+   const i=inds?.[s];
+   d.status[s]=d.positions[s]?'管理持仓':d.queue[s]?'等待 BTC 反弹':!ready?'等待完整行情':bar<=d.start?'等待新收盘':d.waiting[s]?'等待回踩':i.code.B?(d.used[s]===bar?'信号已用':t-bar<M?'等待确认时间':t-bar>=5*M?'信号已过期':'等待执行'):i.reason||'等待信号';
+ 
++  const test=d.test[s];
++  if(test&&test.bar+6*M===t){
++   delete d.test[s];
++   const dir=test.code.B,level=dir>0?test.high:test.low,cl=d.closedPrice(s,t-M),px=quotes[s].price;
++   const log=d.diag.find(x=>x.s===s&&x.signal===test.bar);
++   ok(log&&test.bar===i.bar&&!d.positions[s]&&!offers.has(s)&&!d.queue[s]);
++   log.cl5=cl;log.px6=px;
++   log.result=dir*(cl-level)<=0?'noBreak':dir*(px-level)<=0?'lost':
++     dir*(px-cl)>.5*test.atr?'drift':enter(d,s,t,{...test,close:cl,reference:cl},rules[s]);
++   log.blocked=log.result!=='管理持仓';
++  }
+   const w=d.deferred[s];
+   if(w&&t===w.due){
+    const a=w.i,dir=a.code.B,edge=a.edges.B;
+@@ -239,8 +250,10 @@
+     if(a.type.B==='breakout'||a.type.B==='fast'){
+      const direction=a.code.B,stamp=d.lastFlat[s+direction],v=d.arm;
+      const repeat=stamp!=null&&stamp>=a.bar-H&&stamp<=a.bar;
+-     const blocked=(v==='D'&&repeat)||(v==='H'&&a.crowded)||(v==='F'&&a.type.B==='fast')||(v==='B'&&a.type.B==='breakout');
+-     if(!d.diag.some(x=>x.signal===a.bar&&x.s===s))d.diag.push({signal:a.bar,s,at:t,d:direction,kind:a.type.B,repeat,blocked,stamp,high:a.high,low:a.low,close:a.close,risk:a.risk,crowded:a.crowded});
++     const defer=v==='T'&&a.crowded;
++     const blocked=(v==='S'&&!a.mom)||(a.crowded&&(v==='H'||(v==='C'&&!(a.mom&&a.peer))||(v==='M'&&!a.mom)||(v==='P'&&!a.peer)));
++     if(!d.diag.some(x=>x.signal===a.bar&&x.s===s))d.diag.push({signal:a.bar,s,at:t,d:direction,kind:a.type.B,repeat,blocked,stamp,high:a.high,low:a.low,close:a.close,risk:a.risk,crowded:a.crowded,mom:a.mom,peer:a.peer,atr:a.atr,defer});
++     if(defer){d.test[s]=a;d.used[s]=a.bar;continue}
+      if(blocked){d.used[s]=a.bar;continue}
+     }
+     d.status[s]=enter(d,s,t,a,rules[s]);

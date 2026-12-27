@@ -1,0 +1,48 @@
+--- study.mjs
++++ loss.mjs
+@@ -3,15 +3,15 @@
+ import assert from 'node:assert/strict';
+ import {pricePlan,resolveSignal} from './reference/market.mjs';
+ import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from './lab/src/inputs.mjs';
+-import * as standard from './reference/analysis.mjs';
+-import * as stress from './A2/analysis.mjs';
++import * as standard from './reference/loss.mjs';
++import * as stress from './A2/loss.mjs';
+ const label=['july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
+ const dt=s=>Date.parse(s+'T00:00:00+08:00'),key=(s,t)=>s+'_'+cn(t),map=f=>Object.fromEntries(pairs.map(s=>[s,f(s)]));
+ const rules=map(s=>({...lots[s],minqty:lots[s].min,maxqty:lots[s].max,maxLever:+tiers[s].maxLever,unit:lots[s].step/lots[s].contractStep}));
+ 
+ const rounded=(p,tick,up)=>Number(((up?Math.ceil:Math.floor)(p/tick)*tick).toPrecision(13));
+ const read=f=>JSON.parse(fs.readFileSync(f)),near=(a,b)=>assert(Math.abs(a-b)<1e-7,[a,b]);
+-const compare=label!=='july';
++const compare=false;
+ const prior=compare?read('ref/'+label+'.json'):{accounts:[],trades:[]};
+ const data={accounts:[],trades:[],gates:[],regimes:[],matched:0,matchedTrades:0};
+ const intervals=[];
+@@ -24,7 +24,7 @@
+  const periods=label==='main'?[['dev',begin,dt('2026-01-01')],['check',dt('2026-01-01'),dt('2026-12-01')],['recent',dt('2026-12-01'),until]]:[[label,begin,until]];
+  for(const [g,a,b] of periods)for(let t=a;t+15*DAY<=b;t+=15*DAY)intervals.push([g,t,t+15*DAY]);
+ }
+-const runs=['A','E','W','T','N','H'].flatMap(n=>[n,n+'2']);
++const runs=['L'].flatMap(n=>[n,n+'2']);
+ const band=x=>x>=.01?'high':x<=.004?'low':'mid';
+ const direct=(s,i)=>i.type.B==='fast'&&!(s==='BTCUSDT'&&i.code.B<0);
+ const stamp=s=>Date.parse(s.replace(' ','T')+':00+08:00');
+@@ -51,7 +51,7 @@
+  return {orig,signal:pairs.some(s=>orig[s].code.B)};
+ }
+ function select(v,orig,quotes){
+- if(v==='A'||v==='T')return orig;
++ if(v==='L')return orig;
+  return map(s=>{
+    const i=orig[s];
+    if(!direct(s,i))return i;
+@@ -201,7 +201,7 @@
+ for(const batch of intervals)trial(...batch);
+ 
+ if(compare)assert(data.matched===prior.accounts.length&&data.matchedTrades===prior.trades.length);
+-const raw=JSON.stringify(data),path='runs/'+label+'.json';
++const raw=JSON.stringify(data),path='runs/loss-'+label+'.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+ console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.gates.length,'direct fast signals',data.matched,'prior runs',data.matchedTrades,'matched orders');

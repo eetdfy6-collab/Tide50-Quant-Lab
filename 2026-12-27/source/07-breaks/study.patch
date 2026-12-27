@@ -1,0 +1,299 @@
+--- ref/replay.mjs
++++ study.mjs
+@@ -3,18 +3,17 @@
+ import assert from 'node:assert/strict';
+ import {pricePlan,resolveSignal} from './reference/market.mjs';
+ import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from './lab/src/inputs.mjs';
+-import * as standard from './reference/study.mjs';
+-import * as stress from './A2/study.mjs';
+-const label=['august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
++import * as standard from './reference/analysis.mjs';
++import * as stress from './A2/analysis.mjs';
++const label=['july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
+ const dt=s=>Date.parse(s+'T00:00:00+08:00'),key=(s,t)=>s+'_'+cn(t),map=f=>Object.fromEntries(pairs.map(s=>[s,f(s)]));
+ const rules=map(s=>({...lots[s],minqty:lots[s].min,maxqty:lots[s].max,maxLever:+tiers[s].maxLever,unit:lots[s].step/lots[s].contractStep}));
+-console.log('RULES',rules);
++
+ const rounded=(p,tick,up)=>Number(((up?Math.ceil:Math.floor)(p/tick)*tick).toPrecision(13));
+-const pivot=(p,tick,d)=>Number(((d>0?Math.floor(p/tick+1e-8):Math.ceil(p/tick-1e-8))*tick).toPrecision(13));
+ const read=f=>JSON.parse(fs.readFileSync(f)),near=(a,b)=>assert(Math.abs(a-b)<1e-7,[a,b]);
+-const compare=!['month','august'].includes(label);
+-const prior=compare?read('ref/'+label+'-accounts.json'):[],old=compare?read('ref/'+label+'-orders.json'):[];
+-const data={accounts:[],trades:[],attempts:[],gates:[],matched:0,matchedTrades:0};
++const compare=label!=='july';
++const prior=compare?read('ref/'+label+'.json'):{accounts:[],trades:[]};
++const data={accounts:[],trades:[],gates:[],regimes:[],matched:0,matchedTrades:0};
+ const intervals=[];
+ if(label==='month'){
+  for(let j=0;j<23;j++){
+@@ -25,8 +24,11 @@
+  const periods=label==='main'?[['dev',begin,dt('2026-01-01')],['check',dt('2026-01-01'),dt('2026-12-01')],['recent',dt('2026-12-01'),until]]:[[label,begin,until]];
+  for(const [g,a,b] of periods)for(let t=a;t+15*DAY<=b;t+=15*DAY)intervals.push([g,t,t+15*DAY]);
+ }
+-const runs=(label==='month'?['A','R','Y','P']:['A','R','Y','P','S','D','C']).flatMap(n=>[n,n+'2']);
+-function calculate(t,lo,waiting,prev,ctx){
++const runs=['A','E','W','T','N','H'].flatMap(n=>[n,n+'2']);
++const band=x=>x>=.01?'high':x<=.004?'low':'mid';
++const direct=(s,i)=>i.type.B==='fast'&&!(s==='BTCUSDT'&&i.code.B<0);
++const stamp=s=>Date.parse(s.replace(' ','T')+':00+08:00');
++function calculate(t,lo,waiting,ctx,registry,regime){
+  const hr=map(s=>Array.from({length:100},(_,j)=>x[s].hour.get(Math.floor(t/H)*H-(100-j)*H)));
+  const plans=map(s=>pricePlan(bars(x[s],t,Q,32),hr[s]));
+  const orig=map(s=>{
+@@ -35,75 +37,93 @@
+    const vol=plans[s].needed&&t>lo?Array.from({length:21},(_,j)=>{const u=t-(21-j)*Q;return [u,[0,5,10].reduce((a,k)=>a+x[s].v.get(u+k*M)[5],0)];}):null;
+    return resolveSignal(s,plans[s],hr[s],vol,plans[peer].trend,waiting,t>lo);
+  });
+- const skip=map(s=>orig[s].type.B==='retest'?{...orig[s],code:{}}:orig[s]);
+- const late=map(s=>{
+-  const i=orig[s],r=prev?.[s];
+-  if(r?.type.B!=='retest')return skip[s];
+-  assert(r.bar===t-Q&&i.bar===t);
+-  const d=r.code.B,edge=r.edges.B;
+-  const before=plans[s].rows.at(-2),level=before[d>0?2:3];
+-  assert(before[0]===t-2*Q&&before[4]===r.close);
+-  if(i.code.B||d*i.trend<0||d*(i.close-edge)<=0||d*(i.close-r.close)<=0||d*(i.close-level)<=0)return skip[s];
+-  assert(!(d<0&&s==='BTCUSDT'));
+-  data.gates.push({...ctx,s,k:key(s,t-Q),d,setup:cn(r.start.B),retest:cn(t-Q),confirm:cn(t),originPrice:r.close,edge,level,confirmed:i.close});
+-  return {...i,code:{B:d},type:{B:'retest'},edges:{B:edge},start:{B:r.start.B},level};
++ for(const s of pairs) {
++  const i=orig[s],d=i.code.B,a=i.atr/i.close,group=band(a);
++  if(t>lo)regime[s][group]++;
++  if(!direct(s,i))continue;
++  const r=plans[s].rows,last=r.at(-1),b=r.slice(-21,-1),edge=d>0?Math.max(...b.map(p=>p[2])):Math.min(...b.map(p=>p[3]));
++  const atr=r.slice(-14).reduce((n,p,j)=>n+Math.max(p[2],r[j+17][4])-Math.min(p[3],r[j+17][4]),0)/14;
++  near(edge,i.edges.B);near(atr,i.atr);
++  assert(i.er>=.3&&i.v>=3&&i.trend===d&&d*(i.close-edge)>=.25*atr&&a>=.0025&&a<=.015&&t===i.bar);
++  const k=key(s,t),item={...ctx,k,s,d,signal:cn(t),C:i.close,A:i.atr,atrPct:100*a,band:group,edge,advance:d*(i.close-edge)/i.atr,previous:d*(i.close-r.at(-5)[4])/i.atr,range:(last[2]-last[3])/i.atr,er:i.er,ratio:i.v};
++  assert(!registry.has(k));registry.set(k,item);data.gates.push(item);
++ }
++ return {orig,signal:pairs.some(s=>orig[s].code.B)};
++}
++function select(v,orig,quotes){
++ if(v==='A'||v==='T')return orig;
++ return map(s=>{
++   const i=orig[s];
++   if(!direct(s,i))return i;
++   const d=i.code.B;
++   const pass=v==='E'?d*(i.close-i.edges.B)<=i.atr:v==='W'?d*(quotes[s].price-i.close)<=0:v==='H'?i.atr/i.close>=.01:false;
++   return pass?i:{...i,code:{}};
+  });
+- return {orig,skip,late,signal:pairs.some(s=>orig[s].code.B||late[s].code.B)};
+ }
+ function build(n,ctx,lo,hi){
+- const v=n[0],mult=n.endsWith('2')?2:1,e=mult===2?stress:standard,d=e.create(lo,hi-lo),id=ctx.g+'_'+ctx.start.slice(0,10)+'_'+n;
+- const resting=new Map(),meta={...ctx,n,id},makerFee=(v==='C'?5:2)*mult/1e4;
+- const obj={n,v,e,d,meta,resting,minutes:0,both:0,mtm:0,lever:0};
+- if('PSDC'.includes(v))d.passive=(d,s,t,i,r,eq)=>{
+-  assert(!resting.has(s)&&!d.positions[s]&&i.level>0&&t-i.bar>=M&&t-i.bar<5*M);
+-  const dir=i.code.B,limit=pivot(i.level,r.tick,dir),notional=eq*.05*100;
+-  const q=dir*Math.floor(notional/(limit*r.step)+1e-10)*r.step,N=Math.abs(q)*limit;
+-  const margin=N/100,fee=N*makerFee,actual=t+(v==='D'?M:0),expiry=i.bar+Q;
+-  const dist=Math.min(.02,Math.max(.008,2*i.atr/(i.reference||i.close)));
+-  const stop=rounded(limit*(1-dir*dist),r.tick,dir>0),take=rounded(limit*(1+dir*dist*2),r.tick,dir<0),goal=Math.max(4,.8*margin);
+-  const hurdle=Math.max(r.tick,v==='S'?limit*.0005:0);
+-  const a={...meta,s,k:key(s,i.bar-Q),d:dir,signal:cn(i.bar),decision:cn(t),arrive:cn(actual),expiry:cn(expiry),market:d.quotes[s].trade,limit,qty:q,contracts:Math.abs(q)/r.unit,eq,stop,take,fee,hurdle,status:'resting',maxDepth:null,seen:0};
+-  d.used[s]=i.bar;data.attempts.push(a);
+-  const reserved=Object.values(d.positions).reduce((sum,p)=>sum+Math.abs(p.q)*d.quotes[p.s].price/100,0)+[...resting.values()].reduce((sum,p)=>sum+p.margin+p.fee,0);
+-  if(!q||Math.abs(q)<r.minqty-1e-12||Math.abs(q)>r.maxqty||eq-reserved<margin+fee+Math.max(0,q*(limit-d.quotes[s].price))){
+-   a.status='size';return 'size';
+-  }
+-  assert(margin<=eq*.05+1e-7&&dir*(limit-stop)>0&&dir*(take-limit)>0&&Math.abs(q)*limit<=notional+1e-7);
+-  resting.set(s,{a,expiry,actual,dir,q,limit,fee,N,margin,goal,stop,take,dist,r,i,eq,hurdle});
+-  return 'resting';
+- };
+- return obj;
+-}
+-// Called after all decisions at the open of minute t, before the next tick.
+-// Never pass information about high/low/volume to the order placement path.
+-function processTrades(st,t){
+- const {resting,d}=st;
+- for(const [s,p] of resting){
+-  const {a,expiry,actual,dir,q,limit,fee,N,margin,goal,stop,take,dist,r,i,eq,hurdle}=p;
+-  assert(t<expiry&&!d.positions[s]);
+-  if(t<actual)continue;
+-  const bar=x[s].tick.get(t),mark=x[s].m.get(t);
+-  if(t===actual){
+-   a.atOpen=bar[1];
+-   if(dir*(bar[1]-limit)<=0){a.status='crossed';resting.delete(s);continue;}
+-  }
+-  a.seen++;
+-  const extreme=bar[dir>0?3:2],depth=dir*(limit-extreme);
+-  a.maxDepth=a.maxDepth===null?depth:Math.max(a.maxDepth,depth);
+-  if(depth+1e-9>=hurdle&&bar[5]>0&&bar[5]+1e-9>=a.contracts){
+-   const forced=dir*(mark[dir>0?3:2]-stop)<=0;
+-   const at=t+M-1; // end-of-minute booking convention, not a measured trade timestamp
+-   const n=++d.entries;
+-   d.positions[s]={n,s,q,d:dir,entry:limit,stop,initialStop:stop,take,dist,margin,notional:N,fee,fund:0,since:at,kind:'retest',goal,protected:false,tick:r.tick,signal:i.bar,setup:i.start.B,forced};
+-   d.ledger.push({n,t:at,s,action:dir>0?'开多':'开空',q,fill:limit,net:null,fee,eqBefore:eq,margin,notional:N,reason:'retest',signal:i.bar,setup:i.start.B,edge:i.edges.B,goal,stop,take,passive:true,forced});
+-   d.cash-=fee;d.fees+=fee;
+-   Object.assign(a,{status:'filled',fillMinute:cn(t),delayed:(t-actual)/M,vol:bar[5],forced,extreme});resting.delete(s);
+-  }else if(t+M===expiry){a.status='expired';resting.delete(s)}
+- }
+-}
+-function record(st,hi){
++ const v=n[0],e=n.endsWith('2')?stress:standard,d=e.create(lo,hi-lo),id=ctx.g+'_'+ctx.start.slice(0,10)+'_'+n;
++ d.noTrail=v==='T';
++ return {n,v,e,d,meta:{...ctx,n,id},minutes:0,both:0,lever:0};
++}
++// Isolated exit audit. Replay a fixed fill twice, without feeding results into any decisions.
++function shadow(o,table,end,trail){
++ const s=o.s,dir=Math.sign(o.q),qty=o.q,side=dir>0?3:2,a=x[s],tick=rules[s].tick;
++ const sig=table.get(o.signal)[s],dist=Math.min(.02,Math.max(.008,2*sig.atr/sig.close));
++ let stop=o.stop,changed=0,funding=0;
++ for(let t=o.t+M;t<=end;t+=M){
++  for(const f of funds.get(t)||[])if(f.s===s)funding-=f.rate*f.price*qty;
++  const price=t===end?a.tick.get(t-M)[4]:a.tick.get(t)[1],fill=price*(1-dir*.0006);
++  const net=qty*(fill-o.fill)-Math.abs(qty)*fill*.0005-o.fee+funding;
++  let why=null;
++  if(t===end)why=label==='month'?'月末结算':'15 天到期';
++  else {
++   const prev=a.m.get(t-M),mark=a.m.get(t)[1],i=table.get(t-t%Q)[s];
++   const hit=dir*(prev[side]-stop)<=0;
++   const trigger=dir>0?mark:i.bar>o.t?i.close:null;
++   if(trail&&!hit&&!changed&&trigger!=null&&dir*(trigger/o.fill-1)>=dist){
++    stop=rounded(o.fill*(1+dir*.0025),tick,dir>0);changed=t;
++   }
++   if(hit||dir*(mark-stop)<=0)why=changed?'移动保护':'止损';
++   else if(dir*(mark-o.take)>=0&&net>=o.goal)why='主动止盈';
++   else if(i.bar>o.t&&i.trend*dir<0)why='小时区间反向';
++   else if(t-o.t>=12*H)why='持仓超时';
++  }
++  if(why)return {net,why,t,changed};
++ }
++ throw Error('no shadow exit');
++}
++function diagnose(o,z,g,table,end){
++ const t=o.t,s=o.s,a=x[s],d=g.d,C=g.C,A=g.A,raw=a.tick.get(t)[1],mark=a.m.get(t)[1];
++ const orig=shadow(o,table,end,true),alt=shadow(o,table,end,false);
++ near(orig.net,z.net);assert(orig.t===z.t&&orig.why===z.reason);
++ const v={...g,lag:(t-o.signal)/M,decisionMark:mark,waitATR:d*(mark-C)/A,basisATR:d*(raw-mark)/A,waitBP:1e4*d*(mark/C-1),entryATR:d*(o.fill-C)/A,slipATR:d*(o.fill-raw)/A,hold:(z.t-t)/M,armed:orig.changed?cn(orig.changed):null,noTrail:alt.net,altExit:cn(alt.t),altWhy:alt.why};
++ assert(v.lag>=1&&v.lag<5&&v.waitATR<=.5+1e-8&&d*(mark-g.edge)>0);
++ near(v.entryATR,v.waitATR+v.basisATR+v.slipATR);
++ for(const k of [15,60,240]){
++  if(t+k*M>end)continue;
++  const e=t+k*M,last=e===end?a.tick.get(e-M)[4]:a.tick.get(e)[1];
++  const q=d*500/(raw*(1+d*.0006)),out=last*(1-d*.0006);
++  let fund=0,best=raw,worst=raw;
++  for(let u=t;u<e;u+=M){
++   const bar=a.tick.get(u);
++   const h=bar[d>0?2:3],l=bar[d>0?3:2];
++   if(d*(h-best)>0)best=h;
++   if(d*(l-worst)<0)worst=l;
++   for(const ft of funds.get(u+M)||[])if(ft.s===s)fund-=q*ft.rate*ft.price;
++  }
++  v['raw'+k]=1e4*d*(last/raw-1);
++  v['net'+k]=(q*(out-raw*(1+d*.0006))-(500+Math.abs(q)*out)*.0005+fund)*20;
++  v['mfe'+k]=1e4*d*(best/raw-1);v['mae'+k]=1e4*d*(worst/raw-1);
++ }
++ if(o.signal+4*Q<=end){
++  v.lost=0;v.nextReturn=1e4*d*(a.m.get(o.signal+Q-M)[4]/mark-1);
++  for(let j=1;j<=4;j++)if(d*(a.m.get(o.signal+j*Q-M)[4]-g.edge)<=0){v.lost=j;break}
++ }
++ return v;
++}
++function record(st,hi,table,registry){
+  const {d,e,n,meta,v}=st;
+- assert(!st.resting.size&&!d.complete&&d.count===(hi-d.start)/M);
++ assert(!d.complete&&d.count===(hi-d.start)/M);
+  d.quotes=map(s=>({price:x[s].m.get(hi-M)[4],trade:x[s].tick.get(hi-M)[4],ts:hi}));
+  for(const r of funds.get(hi)||[])e.settle(d,{...r,t:hi});
+  e.finish(d,hi,label==='month'?'月末结算':'15 天到期');e.check(d);
+@@ -111,20 +131,28 @@
+  const local=[];
+  for(const z of d.ledger.filter(r=>r.net!==null)){
+   const o=d.ledger.find(a=>a.net===null&&a.n===z.n);
+-  const passive=!!o.passive;
++  
+   assert(o.t>=o.signal+M&&o.margin<=.05*o.eqBefore+1e-7);
+-  const k=key(o.s,o.reason==='retest'&&v!=='A'?o.signal-Q:o.signal);
++  const k=key(o.s,o.signal);
+   if(z.reason==='主动止盈')assert(z.net>=o.goal-1e-7);
+-  const entryRaw=passive?o.fill:x[o.s].tick.get(o.t)[1],exitRaw=z.t===hi?x[o.s].tick.get(hi-M)[4]:x[o.s].tick.get(z.t)[1];
++  const entryRaw=x[o.s].tick.get(o.t)[1],exitRaw=z.t===hi?x[o.s].tick.get(hi-M)[4]:x[o.s].tick.get(z.t)[1];
+   const gross=o.q*(exitRaw-entryRaw),slip=gross-o.q*(z.fill-o.fill);
+   const f=x[o.s].f.filter(([t])=>t>o.t&&t<=z.t).reduce((u,[t,r])=>u-o.q*r*x[o.s].m.get(t-M)[4],0);
+   near(z.fund,f);near(z.net,gross-slip-z.fee-o.fee+z.fund);
+   assert(z.t>o.t);
+-  local.push({...meta,k,s:o.s,d:Math.sign(o.q),q:o.q,setup:cn(o.setup),signal:cn(o.signal),entry:cn(o.t),exit:cn(z.t),type:o.reason,why:z.reason,entryPrice:o.fill,exitPrice:z.fill,entryRaw,exitRaw,stop:o.stop,take:o.take,goal:o.goal,eq:o.eqBefore,margin:o.margin,gross,slip,fee:o.fee+z.fee,fund:z.fund,net:z.net,fixed:5*z.net/o.margin,passive,forced:!!o.forced});
+- }
+- if(compare&&'ARY'.includes(v)){
++  const fact=registry.get(k);
++  if(o.reason==='fast'){
++   assert(fact&&v!=='N');
++   if(v==='E')assert(fact.advance<=1);
++   if(v==='H')assert(fact.band==='high');
++   if(v==='W')assert(fact.d*(x[o.s].m.get(o.t)[1]-fact.C)<=0);
++  }
++  const extra=n==='A'&&o.reason==='fast'?diagnose(o,z,fact,table,hi):{};
++  local.push({...meta,...extra,k,s:o.s,d:Math.sign(o.q),q:o.q,setup:cn(o.setup),signal:cn(o.signal),entry:cn(o.t),exit:cn(z.t),type:o.reason,why:z.reason,entryPrice:o.fill,exitPrice:z.fill,entryRaw,exitRaw,stop:o.stop,take:o.take,goal:o.goal,eq:o.eqBefore,margin:o.margin,gross,slip,fee:o.fee+z.fee,fund:z.fund,net:z.net,fixed:5*z.net/o.margin});
++ }
++ if(compare&&v==='A'){
+   const {id}=meta;
+-  const a=prior.find(v=>v.id===id),prev=old.filter(r=>r.id===id);
++  const a=prior.accounts.find(v=>v.id===id),prev=prior.trades.filter(r=>r.id===id);
+   near(a.net,d.eq-100);near(a.dd,d.dd*100);assert.equal(prev.length,local.length);
+   prev.forEach((r,i)=>{
+    const z=local[i];
+@@ -134,29 +162,29 @@
+   });
+   data.matched++;
+  }
+- const ret=local.filter(z=>z.type==='retest'),sum=(a,k)=>a.reduce((b,z)=>b+z[k],0);
++ const ret=local.filter(z=>z.type==='fast'),sum=(a,k)=>a.reduce((b,z)=>b+z[k],0);
+  near(sum(local,'net'),d.eq-100);
+- data.accounts.push({...meta,count:d.entries,win:d.wins,net:d.eq-100,eq:d.eq,dd:d.dd*100,low:d.low,fee:d.fees,slip:sum(local,'slip'),fund:d.funding,reb:d.eq+.65*d.fees,tp:local.filter(z=>z.why==='主动止盈').length,retest:ret.length,rwin:ret.filter(z=>z.net>0).length,rnet:sum(ret,'net'),rfee:sum(ret,'fee'),rslip:sum(ret,'slip'),rfund:sum(ret,'fund'),held:st.minutes,dual:st.both,samples:d.count,maxLev:st.lever});
++ data.accounts.push({...meta,count:d.entries,win:d.wins,net:d.eq-100,eq:d.eq,dd:d.dd*100,low:d.low,fee:d.fees,slip:sum(local,'slip'),fund:d.funding,reb:d.eq+.65*d.fees,tp:local.filter(z=>z.why==='主动止盈').length,fast:ret.length,fastWins:ret.filter(z=>z.net>0).length,fastNet:sum(ret,'net'),fastFee:sum(ret,'fee'),fastSlip:sum(ret,'slip'),fastFund:sum(ret,'fund'),held:st.minutes,dual:st.both,samples:d.count,maxLev:st.lever});
+  data.trades.push(...local);
+ }
+ function trial(g,lo,hi){
+  const ctx={g,start:cn(lo),end:cn(hi)},accounts=runs.map(n=>build(n,ctx,lo,hi));
+- let plan,waiting={};
++ let plan,waiting={};const registry=new Map(),table=new Map(),regime=map(s=>({low:0,mid:0,high:0}));
+  for(let t=lo;t<hi;t+=M){
+-  if(t%Q===0)plan=calculate(t,lo,waiting,plan?.orig,ctx);
++  if(t%Q===0){plan=calculate(t,lo,waiting,ctx,registry,regime);table.set(t,plan.orig);}
+   const maybe=plan.signal&&t%Q>=M&&t%Q<5*M;
+   const rates=(funds.get(t)||[]).map(r=>({...r,t}));
+   let quotes,candles;
+   for(const st of accounts){
+-   const {d,e,v,resting}=st;
+-   if(!maybe&&!resting.size&&!Object.keys(d.positions).length&&!Object.keys(d.queue).length&&!rates.length){
++   const {d,e,v}=st;
++   if(!maybe&&!Object.keys(d.positions).length&&!Object.keys(d.queue).length&&!rates.length){
+     d.last=t;d.count++;continue;
+    }
+    if(!quotes){
+     quotes=map(s=>({price:x[s].m.get(t)[1],trade:x[s].tick.get(t)[1],ts:t}));
+     candles=map(s=>x[s].m.get(t-M));
+    }
+-   const inds=!maybe||v==='A'?plan.orig:v==='R'?plan.skip:plan.late;
++   const inds=maybe?select(v,plan.orig,quotes):plan.orig;
+    e.tick(d,{t,quotes,candles,inds,rules,rates});
+    assert(!d.complete);
+    const ps=Object.values(d.positions);
+@@ -164,15 +192,16 @@
+     st.minutes++;if(ps.length===2)st.both++;
+     st.lever=Math.max(st.lever,ps.reduce((a,p)=>a+Math.abs(p.q)*quotes[p.s].price,0)/d.eq);
+    }
+-   if(resting.size)processTrades(st,t);
+-  }
+- }
+- for(const st of accounts)record(st,hi);
++
++  }
++ }
++ for(const st of accounts)record(st,hi,table,registry);
++ for(const s of pairs)data.regimes.push({...ctx,s,...regime[s]});
+ }
+ for(const batch of intervals)trial(...batch);
+-assert(data.attempts.every(a=>a.status!=='resting'));
+-if(compare)assert(data.matched===prior.length&&data.matchedTrades===old.length);
+-const raw=JSON.stringify(data),path='out/'+label+'.json';
++
++if(compare)assert(data.matched===prior.accounts.length&&data.matchedTrades===prior.trades.length);
++const raw=JSON.stringify(data),path='runs/'+label+'.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+-console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.attempts.length,'requests',data.matched,'prior runs',data.matchedTrades,'matched orders');
++console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.gates.length,'direct fast signals',data.matched,'prior runs',data.matchedTrades,'matched orders');

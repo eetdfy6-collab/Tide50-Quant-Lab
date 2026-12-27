@@ -1,0 +1,60 @@
+--- A2/variant.mjs
++++ A2/ordinary.mjs
+@@ -111,8 +111,8 @@
+ 
+  // A separate virtual position consumes no equity. No exit time is looked up.
+  d.locks??={};
+- for(const [s,p] of Object.entries(d.locks)){
+-  ok(!d.positions[s]&&p.left<t);
++ for(const [id,p] of Object.entries(d.locks)){
++  const s=p.s;ok(p.left<t);
+   for(const a of rates)if(a.s===s&&a.t===t)p.fund-=p.q*a.rate*a.price;
+   const i=inds[s],dir=p.d,px=quotes[s].price,last=candles[s];
+   const pierce=last&&last[0]>=Math.max(p.since,p.changed||0)&&dir*(last[dir>0?3:2]-p.stop)<=0;
+@@ -122,7 +122,7 @@
+   }
+   if(pierce||dir*(px-p.stop)<=0||dir*(px-p.take)>=0&&quotes[s].trade&&fillExit(p,quotes[s].trade).net>=p.goal||
+     i.bar>p.since&&dir*i.trend<0||t-p.since>=12*H){
+-   d.historyLocks.push([s,p.since,p.left,t]);delete d.locks[s];
++   d.historyLocks.push([s,p.since,p.left,t]);delete d.locks[id];
+   }
+  }
+  const minute=Math.floor(t/M)*M;
+@@ -138,7 +138,7 @@
+   else if(dir*(px-p.take)>=0&&quotes[s].trade&&fillExit(p,quotes[s].trade).net>=p.goal)exit(d,s,t,'主动止盈');
+   else if(i&&i.bar>p.since&&dir*i.trend<0)exit(d,s,t,'小时区间反向');
+   else if(t-p.since>=12*H)exit(d,s,t,'持仓超时');
+-  else if(p.kind==='fast'&&d.variant==='V'){
++  else if(p.kind==='fast'&&d.variant==='P'){
+    if(!p.firstR&&dir*(px/p.entry-1)>=p.dist){
+     p.firstR=t;p.weak=t-p.since>H||dir*d.peerChange(s,t)<=0;
+    }
+@@ -149,13 +149,13 @@
+       p.stop=protect;p.changed=t;p.protected=true;
+      }
+     }else if(quotes[s].trade&&fillExit(p,quotes[s].trade).net>=p.goal){
+-     d.locks[s]={...p,left:t};exit(d,s,t,'提前止盈');
++     d.locks[p.n]={...p,left:t};exit(d,s,t,'提前止盈');
+     }
+    }
+   }
+  }
+  mark(d,t);
+- const queue=new Map(Object.entries(d.queue)),held=new Map(Object.entries({...d.positions,...d.locks}));
++ const queue=new Map(Object.entries(d.queue)),held=new Map(Object.entries(d.positions));
+  for(const [s,p] of queue)if(t-p.bar>=H)queue.delete(s);
+  const bar=Math.floor(t/SPAN)*SPAN;
+  const ready=allow&&inds&&pairs.every(s=>inds[s]?.bar===bar);
+@@ -169,7 +169,11 @@
+  for(const s of pairs){
+   const i=inds?.[s];
+   d.status[s]=d.positions[s]?'管理持仓':d.queue[s]?'等待 BTC 反弹':!ready?'等待完整行情':bar<=d.start?'等待新收盘':d.waiting[s]?'等待回踩':i.code.B?(d.used[s]===bar?'信号已用':t-bar<M?'等待确认时间':t-bar>=5*M?'信号已过期':'等待执行'):i.reason||'等待信号';
+-  if(offers.has(s)&&!d.positions[s])d.status[s]=enter(d,s,t,offers.get(s),rules[s]);
++  if(offers.has(s)&&!d.positions[s]){
++   const offer=offers.get(s);
++   if(offer.type.B==='breakout'&&Object.values(d.locks).some(p=>p.s===s&&p.d===offer.code.B))continue;
++   d.status[s]=enter(d,s,t,offer,rules[s]);
++  }
+  }
+  mark(d,t);
+  if(!d.curve.length||Math.floor(d.curve.at(-1)[0]/SPAN)!==bar)d.curve.push([t,+d.eq.toFixed(8)]);

@@ -1,0 +1,35 @@
+--- reference/extraengine.mjs
++++ reference.mjs
+@@ -1,5 +1,5 @@
+ // A single, independently funded paper portfolio. Never submits an exchange order.
+-import {offersAt} from './candidate.mjs';
++import {offersAt} from '../reference/candidate.mjs';
+ export const H=3600000,M=60000,SPAN=15*M,DAY=24*H,LIFE=15*DAY;
+ export const RUN='tide100-pull-v1',LEVERAGE=100,F=.0005,SL=.0006;
+ export const pairs=Object.freeze(['BTCUSDT','ETHUSDT']);
+@@ -49,6 +49,7 @@
+  d.cash+=v.pnl;d.fees+=v.fee;d.realized+=v.net;d.closed++;d.wins+=+(v.net>0);
+  d.ledger.push({n:p.n,t,s,action:p.d>0?'平多':'平空',q:p.q,fill:v.fill,fee:v.fee,fund:p.fund,net:v.net,reason,proxy:!q.trade});
+ 
++ if(p.kind==='breakout'||p.kind==='fast')d.lastFlat[s+p.d]=t;
+  delete d.positions[s];note(d,t,s+' · '+reason);
+ }
+ export function settle(d,{s,t,rate,price}){
+@@ -234,7 +235,16 @@
+      ok(t<=a.bar+4*M&&a.extreme>0);
+      d.deferred[s]={i:a,due:a.bar+6*M};
+     }
+-   }else d.status[s]=enter(d,s,t,a,rules[s]);
++   }else{
++    if(a.type.B==='breakout'||a.type.B==='fast'){
++     const direction=a.code.B,stamp=d.lastFlat[s+direction],v=d.arm;
++     const repeat=stamp!=null&&stamp>=a.bar-H&&stamp<=a.bar;
++     const blocked=(v==='D'&&repeat)||(v==='H'&&a.crowded)||(v==='F'&&a.type.B==='fast')||(v==='B'&&a.type.B==='breakout');
++     if(!d.diag.some(x=>x.signal===a.bar&&x.s===s))d.diag.push({signal:a.bar,s,at:t,d:direction,kind:a.type.B,repeat,blocked,stamp,high:a.high,low:a.low,close:a.close,risk:a.risk,crowded:a.crowded});
++     if(blocked){d.used[s]=a.bar;continue}
++    }
++    d.status[s]=enter(d,s,t,a,rules[s]);
++   }
+   }
+ 
+  }

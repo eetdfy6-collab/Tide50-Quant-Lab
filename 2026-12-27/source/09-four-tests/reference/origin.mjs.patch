@@ -1,0 +1,15 @@
+--- reference/market.mjs
++++ reference/origin.mjs
+@@ -102,10 +102,10 @@
+  const w=waiting[s];
+  if(w){
+   if(t-w.time>4*SPAN||w.dir*(f.close-w.edge)<=0||f.trend*w.dir<0)delete waiting[s];
+-  else if(w.dir*(z[w.dir>0?3:2]-w.edge)<=.25*w.atr){put(w.dir,'retest',w.edge,w.time);delete waiting[s]}
++  else if(w.dir*(z[w.dir>0?3:2]-w.edge)<=.25*w.atr){f.origin=w.origin;put(w.dir,'retest',w.edge,w.time);delete waiting[s]}
+   else if(t-w.time>=4*SPAN)delete waiting[s];
+  }
+- if(delay&&!waiting[s]&&!f.code.B)waiting[s]={edge,dir:d,time:t,atr:f.atr};
++ if(delay&&!waiting[s]&&!f.code.B)waiting[s]={edge,dir:d,time:t,atr:f.atr,origin:kind};
+  if(waiting[s])f.reason='等待回踩';
+  return f;
+ }

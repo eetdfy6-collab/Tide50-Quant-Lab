@@ -1,0 +1,118 @@
+--- momentum/study.mjs
++++ edgeLong/study.mjs
+@@ -5,7 +5,7 @@
+ import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from './input.mjs';
+ import * as standard from './reference.mjs';
+ import * as stress from './A2.mjs';
+-const label=['hold23','janfeb','march24','april24','may24','june24','july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
++const label=['holdOct','hold23','janfeb','march24','april24','may24','june24','july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
+ const dt=s=>Date.parse(s+'T00:00:00+08:00'),key=(s,t)=>s+'_'+cn(t),map=f=>Object.fromEntries(pairs.map(s=>[s,f(s)]));
+ const rules=map(s=>({...lots[s],minqty:lots[s].min,maxqty:lots[s].max,maxLever:+tiers[s].maxLever,unit:lots[s].step/lots[s].contractStep}));
+ 
+@@ -13,7 +13,7 @@
+ const read=f=>JSON.parse(fs.readFileSync(f)),near=(a,b)=>assert(Math.abs(a-b)<1e-7,[a,b]);
+ const compare=false;
+ const prior=compare?read('ref/'+label+'.json'):{accounts:[],trades:[]};
+-const data={diag:[],features:[],orders:[],quality:[],blocks:[],delayed:[],choices:[],mom:[],accounts:[],trades:[],gates:[],regimes:[],matched:0,matchedTrades:0};
++const data={probes:[],directs:[],diag:[],features:[],orders:[],quality:[],blocks:[],delayed:[],choices:[],mom:[],accounts:[],trades:[],gates:[],regimes:[],matched:0,matchedTrades:0};
+ const intervals=[];
+ if(label==='month'){
+  for(let j=0;j<23;j++){
+@@ -28,7 +28,7 @@
+   assert(until>=dt('2026-12-26'));
+   intervals.push(['last',dt('2026-12-16'),dt('2026-12-26')]);
+  }
+- const runs=['O','H','M','P','C','T','S'].flatMap(n=>[n,n+'2']);
++ const runs=['H','N','D','G','L','E','V','W','B'].flatMap(n=>[n,n+'2']);
+ const band=x=>x>=.01?'high':x<=.004?'low':'mid';
+ const direct=(s,i)=>i.type.B==='fast'&&!(s==='BTCUSDT'&&i.code.B<0);
+ const stamp=s=>Date.parse(s.replace(' ','T')+':00+08:00');
+@@ -49,6 +49,7 @@
+    const cut=Math.floor((t-Q)/H)*H;
+    const window=hr[s].filter(x=>x[0]+H<=cut).slice(-24);
+    assert(window.length===24&&window.at(-1)[0]+H===cut);
++   if(s==='BTCUSDT'&&d===1)data.directs.push({...ctx,signal:cn(t),ratio:i.v,edge:i.edges.B,close:i.close,atr:i.atr,er:i.er});
+    i.high=Math.max(...window.map(x=>x[2]));i.low=Math.min(...window.map(x=>x[3]));
+    i.risk=Math.min(.02,Math.max(.008,2*i.atr/i.close));
+    const room=d*((d>0?i.high:i.low)/i.close-1);
+@@ -283,17 +284,54 @@
+  for(const r of d.decisions)data.choices.push({...meta,...r,entry:cn(r.entry),first:cn(r.first),at:cn(r.at),signal:cn(r.signal)});
+ 
+ }
++// Called only when the first 5m candle has fully closed. No future-bar filter.
++function inspect(at,ctx){
++ const t=at-5*M,a=x.BTCUSDT,hour=Math.floor(t/H)*H;
++ const hr=Array.from({length:100},(_,j)=>a.hour.get(hour-(100-j)*H));
++ const h=hr.slice(-24),hi=Math.max(...h.map(p=>p[2])),lo=Math.min(...h.map(p=>p[3])),cl=hr.at(-1)[4];
++ if(cl<=lo+.65*(hi-lo))return;
++ const ema=[hr[0][4]];
++ for(const p of hr.slice(1))ema.push(ema.at(-1)+2/21*(p[4]-ema.at(-1)));
++ if(cl<=ema.at(-1)||ema.at(-1)<=ema.at(-4))return;
++ const r=bars(a,t,Q,20);
++ assert(r.length===20&&r.at(-1)[0]+Q===t&&hr.at(-1)[0]+H<=t);
++ const atr=r.slice(-14).reduce((u,p,j)=>u+Math.max(p[2],r[j+5][4])-Math.min(p[3],r[j+5][4]),0)/14;
++ const edge=Math.max(...r.map(p=>p[2])),z=a.five.get(t),close=z[4],range=z[2]-z[3],pre=close<=edge;
++ assert(z[0]+5*M===at);
++ if(atr/close<.0033||atr/close>.015||range<=0||range>3*atr||z[2]-close>.25*range||close<edge-.25*atr||close>edge+atr)return;
++ const risk=Math.min(.02,Math.max(.008,2*atr/close));
++ if(hi>close&&hi/close-1<2*risk)return;
++ const volumes=r.map(p=>[0,5,10].reduce((n,k)=>n+a.v.get(p[0]+k*M)[5],0)).sort((a,b)=>a-b);
++ const med=(volumes[9]+volumes[10])/2,ratio=3*a.v.get(t)[5]/med;
++ assert(med>0&&Number.isFinite(ratio));
++ if(ratio<1.5)return;
++ data.probes.push({...ctx,time:cn(at),pre,edge,atr,close,ratio,touch:z[2]>=edge});
++ return {at,time:at,edge,atr,close,ratio,pre};
++}
+ function trial(g,lo,hi){
+  const ctx={g,start:cn(lo),end:cn(hi)},accounts=runs.map(n=>build(n,ctx,lo,hi));
+- let plan,waiting={};const registry=new Map(),table=new Map(),regime=map(s=>({low:0,mid:0,high:0}));
++ let probe=null,pending=null,plan,waiting={};const registry=new Map(),table=new Map(),regime=map(s=>({low:0,mid:0,high:0}));
+  for(let t=lo;t<hi;t+=M){
+   if(t%Q===0){plan=calculate(t,lo,waiting,ctx,registry,regime);table.set(t,plan.orig);}
++  if(t%Q===5*M){
++   probe=inspect(t,ctx);
++   pending=probe&&!probe.pre?probe:null;
++  }
++  const first=t%Q===6*M&&probe;
++  let later=null;
++  if(t%Q===M&&pending){
++   const close=closed('BTCUSDT',t-M);
++   if(close>pending.edge)later={...pending,time:t-M,close};
++   pending=null;
++  }
+   const maybe=plan.signal&&t%Q>=M&&t%Q<5*M;
+   const rates=(funds.get(t)||[]).map(r=>({...r,t}));
+   let quotes,candles;
+   for(const st of accounts){
+    const {d,e,v}=st;
+-   if(!maybe&&!Object.keys(d.test).length&&!Object.keys(d.orders).length&&!Object.keys(d.deferred).length&&!Object.keys(d.positions).length&&!Object.keys(d.queue).length&&!rates.length){
++   if(first&&((probe.pre&&v==='B')||(!probe.pre&&(v==='E'||(v==='V'&&probe.ratio>=3)))))d.probe=probe;
++   if(later&&v==='W')d.probe=later;
++   if(!maybe&&!d.probe&&!Object.keys(d.test).length&&!Object.keys(d.orders).length&&!Object.keys(d.deferred).length&&!Object.keys(d.positions).length&&!Object.keys(d.queue).length&&!rates.length){
+     d.last=t;d.count++;continue;
+    }
+    if(!quotes){
+@@ -321,9 +359,9 @@
+ 
+ 
+ assert(!data.choices.length&&!data.blocks.length);
+-if(label!=='hold23'){
+- const old=read('followup/out/'+label+'.json');
+- for(const n of ['O','O2','H','H2']){
++if(label!=='holdOct'){
++ const old=read('momentum/out/'+label+'.json');
++ for(const n of ['H','H2']){
+   const test=r=>r.n===n;
+   assert.deepEqual(data.accounts.filter(test),old.accounts.filter(test));
+   assert.deepEqual(data.trades.filter(test),old.trades.filter(test));
+@@ -331,8 +369,8 @@
+   data.matched+=old.accounts.filter(test).length;data.matchedTrades+=old.trades.filter(test).length;
+  }
+ }
+-assert(!data.orders.length);const output={diag:data.diag,accounts:data.accounts,trades:data.trades,orders:data.orders,matched:data.matched,matchedTrades:data.matchedTrades};
+-const raw=JSON.stringify(output),path='momentum/out/'+label+'.json';
++assert(!data.orders.length);const output={probes:data.probes,directs:data.directs,diag:data.diag,accounts:data.accounts,trades:data.trades,orders:data.orders,matched:data.matched,matchedTrades:data.matchedTrades};
++const raw=JSON.stringify(output),path='edgeLong/out/'+label+'.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+ console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');

@@ -1,0 +1,13 @@
+--- guard/nov/clean.py
++++ guard/nov/warm.py
+@@ -152,8 +152,9 @@
+ 
+ dates=[]
+ for t in range(BEGIN,END,DAY):
++ if t-100*60*M<START:continue
+  if any(t-100*60*M<=k<t+DAY for s,k,why in flags):continue
+  if dates and dates[-1][-1]==t:dates[-1][-1]=t+DAY
+  else:dates.append([t,t+DAY])
+-store(ROOT/'clean.json',json.dumps(dict(flags=flags,dates=dates)).encode())
++store(ROOT/'warm.json',json.dumps(dict(flags=flags,dates=dates)).encode())
+ print('PASS clean',len(flags),[(fmt(t),int((h-t)/DAY)) for t,h in dates])

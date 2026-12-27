@@ -1,0 +1,42 @@
+--- reference/analysis.mjs
++++ reference/engineR.mjs
+@@ -44,7 +44,7 @@
+ }
+ function exit(d,s,t,reason){
+  const p=d.positions[s],q=d.quotes[s],v=fillExit(p,q.trade||q.price);
+- if(reason==='主动止盈')ok(v.net>=p.goal);
++ if(reason==='主动止盈'||reason==='提前止盈')ok(v.net>=p.goal);
+  if(!q.trade)d.fallback++;
+  d.cash+=v.pnl;d.fees+=v.fee;d.realized+=v.net;d.closed++;d.wins+=+(v.net>0);
+  d.ledger.push({n:p.n,t,s,action:p.d>0?'平多':'平空',q:p.q,fill:v.fill,fee:v.fee,fund:p.fund,net:v.net,reason,proxy:!q.trade});
+@@ -113,7 +113,7 @@
+   const i=inds?.[s],dir=p.d,px=quotes[s].price,last=candles[s];
+   // A closed minute from before entry or from before the last stop update may not trigger a fill.
+   const pierced=p.forced||last&&last[0]>=Math.max(p.since,p.changed||0)&&dir*(last[dir>0?3:2]-p.stop)<=0;
+-  const trigger=dir>0?px:i&&i.bar>p.since?i.close:null;
++  const trigger=(dir>0||(p.kind==='fast'&&d.variant==='J'))?px:i&&i.bar>p.since?i.close:null;
+   if(!(d.noTrail&&p.kind==="fast")&&!pierced&&!p.protected&&trigger!=null&&dir*(trigger/p.entry-1)>=p.dist){
+    p.stop=rounded(p.entry*(1+dir*.0025),p.tick,dir>0);p.protected=true;p.changed=t;
+   }
+@@ -121,6 +121,21 @@
+   else if(dir*(px-p.take)>=0&&quotes[s].trade&&fillExit(p,quotes[s].trade).net>=p.goal)exit(d,s,t,'主动止盈');
+   else if(i&&i.bar>p.since&&dir*i.trend<0)exit(d,s,t,'小时区间反向');
+   else if(t-p.since>=12*H)exit(d,s,t,'持仓超时');
++  else if(p.kind==='fast'&&['X','S','D'].includes(d.variant)){
++   if(!p.firstR&&dir*(px/p.entry-1)>=p.dist){
++    p.firstR=t;p.weak=t-p.since>H||dir*d.peerChange(s,t)<=0;
++   }
++   if(p.firstR&&t>p.firstR&&(d.variant==='X'||p.weak)){
++    if(d.variant==='D'){
++     const protect=rounded(p.entry*(1+dir*.5*p.dist),p.tick,dir>0);
++     if(dir*(px-protect)>0&&dir*(protect-p.stop)>0){
++      p.stop=protect;p.changed=t;p.protected=true;
++     }
++    }else if(quotes[s].trade&&fillExit(p,quotes[s].trade).net>=p.goal){
++     exit(d,s,t,'提前止盈');
++    }
++   }
++  }
+  }
+  mark(d,t);
+  const queue=new Map(Object.entries(d.queue)),held=new Map(Object.entries(d.positions));

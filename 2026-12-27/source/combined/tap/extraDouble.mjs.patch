@@ -1,0 +1,34 @@
+--- edgeLong/extraDouble.mjs
++++ tap/extraDouble.mjs
+@@ -201,7 +201,7 @@
+   if(s!=='BTCUSDT'||a.code.B!==1)return true;
+   if(v==='N')return false;
+   if(!['breakout','fast'].includes(a.type.B))return true;
+-  return !'DEVBWJU'.includes(v)&&(v!=='G'||a.v>=3);
++  return !'DJRSFPVC'.includes(v)&&(v!=='G'||a.v>=3);
+  });
+  let offers=new Map();
+  if(ready&&(!queue.size||(candles.BTCUSDT&&candles.BTCUSDT[0]===minute-M))){
+@@ -215,12 +215,18 @@
+ 
+   if(s==='BTCUSDT'&&d.probe){
+    const p=d.probe;delete d.probe;
+-   const px=quotes[s].price,dir=p.pre?'pre':'probe';
++   const px=quotes[s].price,dir=p.tap?'tap':'pre';
+    ok(t===p.time+M&&p.time>d.start);
+-   if(!d.positions[s]&&!offers.has(s)&&!queue.has(s)&&!d.deferred[s]&&
+-      (p.pre?px<=p.edge&&px>=p.edge-.25*p.atr:px>p.edge)&&px-p.close<=.5*p.atr){
++   const deep=p.edge-.25*p.atr,wide=p.edge-p.atr;
++   const priceOK=!p.tap?px<=p.edge&&px>=deep:p.late?
++     (px>p.initial&&px<=p.edge+.5*p.atr&&(d.arm!=='C'||px>p.edge)):
++     px<=p.edge&&px>=wide&&(p.shallow?px>=deep:px<deep);
++   const busy=!!(d.positions[s]||offers.has(s)||queue.has(s)||d.deferred[s]);
++   const log={at:p.at,t,px,priceOK,busy,outcome:busy?'busy':'price'};
++   if(p.tap)d.attempts.push(log);
++   if(!busy&&priceOK&&px-p.close<=.5*p.atr){
+     const obj={bar:p.time,close:p.close,reference:p.close,atr:p.atr,er:null,v:p.ratio,code:{B:1},edges:{B:p.edge},type:{B:dir},start:{B:p.at}};
+-    d.status[s]=enter(d,s,t,obj,rules[s]);
++    d.status[s]=log.outcome=enter(d,s,t,obj,rules[s]);
+    }
+   }
+   const test=d.test[s];

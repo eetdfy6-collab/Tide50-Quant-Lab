@@ -1,0 +1,15 @@
+--- guard/cleanageDouble.mjs
++++ guard/abcleanageDouble.mjs
+@@ -212,7 +212,11 @@
+  let list=ready&&bar>d.start&&t-bar>=M&&t-bar<5*M?pairs.filter(s=>inds[s].code.B&&inds[s].start.B>d.start):[];
+  list=list.filter(s=>{
+   const a=inds[s],v=d.arm;
+-  if(s!=='BTCUSDT'||a.code.B!==1)return true;
++     if(s==='ETHUSDT'&&a.code.B===1){
++    if(a.type.B==='fast'&&'FAT'.includes(d.method))return false;
++    if(a.type.B==='breakout'&&'LAT'.includes(d.method))return false;
++   }
++   if(s!=='BTCUSDT'||a.code.B!==1)return true;
+   if(v==='N')return false;
+   if(!['breakout','fast'].includes(a.type.B))return true;
+   return v==='H'&&(v!=='G'||a.v>=3);

@@ -1,0 +1,45 @@
+--- waves/study.mjs
++++ waves/extra.mjs
+@@ -28,7 +28,7 @@
+   assert(until>=dt('2026-12-26'));
+   intervals.push(['last',dt('2026-12-16'),dt('2026-12-26')]);
+  }
+- const runs=['D','H','I','E','T','S','F','A','B','Y','P'].flatMap(n=>[n,n+'2']);
++ const runs=['D','B','Z','K','Q','U','W'].flatMap(n=>[n,n+'2']);
+ const band=x=>x>=.01?'high':x<=.004?'low':'mid';
+ const direct=(s,i)=>i.type.B==='fast'&&!(s==='BTCUSDT'&&i.code.B<0);
+ const stamp=s=>Date.parse(s.replace(' ','T')+':00+08:00');
+@@ -354,7 +354,9 @@
+  const {edge,atr,formed,first,depths,count}=w.p,age=(at-formed)/M,old=age>=120;
+  const narrow=count>=3&&depths.at(-1)<depths.at(-2);
+  const active=count>=2&&bullish(t)&&close>=edge-.25*atr&&close<=edge+.25*atr;
+- const arms=!active?'':count===2?'E'+(old?'P':''):count===3?'T'+(narrow?'S':'F')+(old?'A':'')+(narrow?(old?'B':'Y'):''):'';
++ let arms=!active?'':count===2?'E'+(old?'P':''):count===3?'T'+(narrow?'S':'F')+(old?'A':'')+(narrow?(old?'B':'Y'):''):'';
++ arms=arms.includes('B')?'B'+(first-formed>=120*M?'Z':'K'):
++     active&&count===4?'Q'+(narrow&&depths[1]<depths[0]?'U':'W'):'';
+  data.trials.push({...ctx,at:cn(at),first:cn(first),formed:cn(formed),age,count,edge,atr,close,depth:depths.at(-1)??null,prior:depths.at(-2)??null,narrow,active,arms});
+  if(arms)return {at,time:at,tap:true,wave:true,edge,atr,close,ratio:null,arms};
+ }
+@@ -414,10 +416,9 @@
+ 
+ 
+ assert(!data.choices.length&&!data.blocks.length);
+-if(label!=='holdMay'){
+- const ref1=read('tap/out/'+label+'.json'),ref2=read('tap/age/'+label+'.json');
+- for(const n of ['D','D2','H','H2','I','I2']){
+-  const old=n[0]==='I'?ref2:ref1;
++{
++ const old=read('waves/out/'+label+'.json');
++ for(const n of ['D','D2','B','B2']){
+   const test=r=>r.n===n;
+   assert.deepEqual(data.accounts.filter(test),old.accounts.filter(test));
+   assert.deepEqual(data.trades.filter(test),old.trades.filter(test));
+@@ -426,7 +427,7 @@
+  }
+ }
+ assert(!data.orders.length);const output={trials:data.trials,events:data.events,attempts:data.attempts,probes:data.probes,directs:data.directs,diag:data.diag,accounts:data.accounts,trades:data.trades,orders:data.orders,matched:data.matched,matchedTrades:data.matchedTrades};
+-const raw=JSON.stringify(output),path='waves/out/'+label+'.json';
++const raw=JSON.stringify(output),path='waves/extra/'+label+'.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+ console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');

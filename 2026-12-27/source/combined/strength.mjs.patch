@@ -1,0 +1,98 @@
+--- limit.mjs
++++ strength.mjs
+@@ -2,10 +2,10 @@
+ import fs from 'node:fs';
+ import assert from 'node:assert/strict';
+ import {pricePlan,resolveSignal} from './reference/origin.mjs';
+-import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from './lab/src/limitinput.mjs';
+-import * as standard from './reference/limitengine.mjs';
+-import * as stress from './A2/limitengine.mjs';
+-const label=['march24','april24','may24','june24','july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
++import {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars} from './lab/src/strengthinput.mjs';
++import * as standard from './reference/strengthengine.mjs';
++import * as stress from './A2/strengthengine.mjs';
++const label=['janfeb','march24','april24','may24','june24','july','august','sept','outside','hold','month'].find(k=>process.argv.includes('--'+k))||'main';
+ const dt=s=>Date.parse(s+'T00:00:00+08:00'),key=(s,t)=>s+'_'+cn(t),map=f=>Object.fromEntries(pairs.map(s=>[s,f(s)]));
+ const rules=map(s=>({...lots[s],minqty:lots[s].min,maxqty:lots[s].max,maxLever:+tiers[s].maxLever,unit:lots[s].step/lots[s].contractStep}));
+ 
+@@ -13,7 +13,7 @@
+ const read=f=>JSON.parse(fs.readFileSync(f)),near=(a,b)=>assert(Math.abs(a-b)<1e-7,[a,b]);
+ const compare=false;
+ const prior=compare?read('ref/'+label+'.json'):{accounts:[],trades:[]};
+-const data={orders:[],quality:[],blocks:[],delayed:[],choices:[],mom:[],accounts:[],trades:[],gates:[],regimes:[],matched:0,matchedTrades:0};
++const data={features:[],orders:[],quality:[],blocks:[],delayed:[],choices:[],mom:[],accounts:[],trades:[],gates:[],regimes:[],matched:0,matchedTrades:0};
+ const intervals=[];
+ if(label==='month'){
+  for(let j=0;j<23;j++){
+@@ -28,7 +28,7 @@
+   assert(until>=dt('2026-12-26'));
+   intervals.push(['last',dt('2026-12-16'),dt('2026-12-26')]);
+  }
+- const runs=['A','F','Y','Z','P','S','B','D','T','W','H'].flatMap(n=>[n,n+'2']);
++ const runs=['A','F','Y','C','X','V','N','G'].flatMap(n=>[n,n+'2']);
+ const band=x=>x>=.01?'high':x<=.004?'low':'mid';
+ const direct=(s,i)=>i.type.B==='fast'&&!(s==='BTCUSDT'&&i.code.B<0);
+ const stamp=s=>Date.parse(s.replace(' ','T')+':00+08:00');
+@@ -57,6 +57,14 @@
+    assert(vol>0);
+    const last=plans[s].rows.at(-1);
+    i.extreme=last[d>0?2:3];
++   const origRow=plans[s].rows.findIndex(r=>r[0]+Q===from),rows=plans[s].rows;
++   assert(origRow>=14&&origRow<31);
++   const first=rows[origRow],atr0=rows.slice(origRow-13,origRow+1).reduce((u,r,j)=>u+Math.max(r[2],rows[origRow-14+j][4])-Math.min(r[3],rows[origRow-14+j][4]),0)/14;
++   const size=at=>[1,2,3].reduce((u,j)=>u+x[s].v.get(at-j*5*M)[5],0);
++   const impulse=d*(first[4]-edge)/atr0,stay=(last[4]-edge)/(first[4]-edge),volume=size(t)/size(from);
++   assert(impulse>=.25-1e-8&&stay>0&&Number.isFinite(volume)&&last[0]+Q===t);
++   i.power=impulse>=.5&&stay>=.5;i.dry=volume<=.5;
++   data.features.push({...ctx,s,d,from:cn(from),signal:cn(t),edge,first:first[4],atr0,close:last[4],extreme:i.extreme,impulse,stay,volume,power:i.power,dry:i.dry});
+    i.passQ=3*kept>=2*vol&&d*(i.close-a/vol)>0;
+    i.passU=3*avg>=2*count&&d*(i.close-b/count)>0;
+    data.quality.push({...ctx,k:key(s,t),s,d,from:cn(from),signal:cn(t),edge,atr:i.atr,extreme:i.extreme,close:i.close,minutes:count,kept:kept/vol,clock:avg/count,weighted:a/vol,flat:b/count,passQ:i.passQ,passU:i.passU});
+@@ -85,12 +93,13 @@
+    barrier=d*(level/i.close-1)/(risk*2);clear=!(barrier>0&&barrier<1);
+   }
+   Object.assign(item,{risk,capacity:med/(2*risk),room:med>=2*risk,barrier,clear});
+-  i.room=item.room;i.clear=item.clear;
++  i.room=item.room;i.clear=item.clear;i.advance=item.advance;
+   assert(!registry.has(k));registry.set(k,item);data.gates.push(item);
+  }
+  return {orig,signal:pairs.some(s=>orig[s].code.B)};
+ }
+ function select(v,orig,quotes){
++ if(v==='G')return map(s=>{const i=orig[s];return direct(s,i)&&i.advance<.5?{...i,code:{}}:i;});
+  if(['Q','U'].includes(v))return map(s=>{
+    const i=orig[s];return i.type.B==='retest'&&i.origin==='fast'&&!i['pass'+v]?{...i,code:{}}:i;
+  });
+@@ -216,7 +225,7 @@
+   const extra=o.reason==='fast'&&(v==='A')?audit(o,z,fact,hi,e):{};
+   if(o.reason==='retest'){
+    extra.origin=table.get(o.signal)[o.s].origin;
+-   assert(['fast','breakout'].includes(extra.origin)&&v!=='R'&&(v!=='F'||extra.origin==='breakout')&&(v!=='C'||extra.origin==='fast'));
++   assert(['fast','breakout'].includes(extra.origin)&&v!=='R'&&(v!=='F'||extra.origin==='breakout'));
+   }
+   local.push({...meta,...extra,k,s:o.s,d:Math.sign(o.q),q:o.q,setup:cn(o.setup),signal:cn(o.signal),entry:cn(o.t),exit:cn(z.t),type:o.reason,why:z.reason,entryPrice:o.fill,exitPrice:z.fill,entryRaw,exitRaw,stop:o.stop,take:o.take,goal:o.goal,eq:o.eqBefore,margin:o.margin,gross,slip,fee:o.fee+z.fee,fund:z.fund,net:z.net,fixed:5*z.net/o.margin});
+  }
+@@ -296,18 +305,18 @@
+ 
+ 
+ assert(!data.choices.length&&!data.blocks.length);
+-if(!['april24','march24'].includes(label)){
+- const old=read('ref/'+label+'.json');
++if(label!=='janfeb'){
++ const old=read('runs/'+label+'.json');
+  for(const n of ['A','F','Y','A2','F2','Y2']){
+   const test=r=>r.n===n;
+   assert.deepEqual(data.accounts.filter(test),old.accounts.filter(test));
+   assert.deepEqual(data.trades.filter(test),old.trades.filter(test));
+-  assert.deepEqual(data.delayed.filter(test),old.delayed.filter(test));
++
+   data.matched+=old.accounts.filter(test).length;data.matchedTrades+=old.trades.filter(test).length;
+  }
+ }
+-const output={accounts:data.accounts,trades:data.trades,orders:data.orders,matched:data.matched,matchedTrades:data.matchedTrades};
+-const raw=JSON.stringify(output),path='runs/'+label+'.json';
++assert(!data.orders.length);const output={features:data.features,gates:data.gates,delayed:data.delayed,accounts:data.accounts,trades:data.trades,orders:data.orders,matched:data.matched,matchedTrades:data.matchedTrades};
++const raw=JSON.stringify(output),path='out/'+label+'.json';
+ if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+ assert(fs.readFileSync(path,'utf8')===raw);
+ console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');

@@ -1,0 +1,19 @@
+--- janfeb/pre.py
++++ hold23/pre.py
+@@ -17,14 +17,14 @@
+     time.sleep(max(2,int(getattr(e,"headers",{}).get("Retry-After",0))))
+  return file.read_bytes()
+ def rows():
+- url="https://www.okx.com/api/v5/public/market-data-history?"+up.urlencode(dict(module=3,instType="SWAP",instFamilyList="BTC-USDT,ETH-USDT",dateAggrType="monthly",begin=1701388800000,end=1706745600000))
++ url="https://www.okx.com/api/v5/public/market-data-history?"+up.urlencode(dict(module=3,instType="SWAP",instFamilyList="BTC-USDT,ETH-USDT",dateAggrType="monthly",begin=1696118400000,end=1701302400000))
+  index=json.loads(grab(url,"earlier-funding.json"))
+  for item in index["data"][0]["details"]:
+   sym=item["instFamily"]
+   assert sym in ('BTC-USDT','ETH-USDT')
+   for a in item["groupDetails"]:
+    name=a['filename'];url=a['url']
+-   if not (name.endswith('2023-12.zip') or name.endswith('2024-01.zip')):continue
++   if not (name.endswith('2023-10.zip') or name.endswith('2023-11.zip')):continue
+    assert url.startswith('https://static.okx.com/cdn/okex/traderecords/swaprates/monthly/') and name==Path(name).name and name.startswith(sym)
+    with zipfile.ZipFile(io.BytesIO(grab(url,name))) as z:
+     assert len(z.infolist())==1 and z.infolist()[0].file_size<300000

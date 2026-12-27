@@ -1,0 +1,46 @@
+--- regime/shortDouble.mjs
++++ fade/shortDouble.mjs
+@@ -112,6 +112,9 @@
+   if(!scale||scale[0]>scale[1]){d.used[s]=i.bar;return '波动过滤';}
+  }
+  if(!d.pass(s,i.bar,t,dir,kind)){d.used[s]=i.bar;return '环境过滤';}
++ if(kind==='fast'&&s==='ETHUSDT'&&dir===-1&&d.mode2==='B'&&!i.released){
++  ok(!d.watch);d.used[s]=i.bar;d.watch={i,t,edge,quote:px};return '观察五分钟'
++ }
+  const n=++d.entries;
+  d.positions[s]={n,s,q,d:dir,entry,stop,initialStop:stop,edge,take,dist,margin,notional:N,fee,fund:0,since:t,kind,goal,protected:false,tick:r.tick,signal:i.bar,setup:i.start.B};
+  d.ledger.push({n,t,s,action:dir>0?'开多':'开空',q,fill:entry,net:null,fee,eqBefore:eq,margin,notional:N,reason:kind,signal:i.bar,setup:i.start.B,edge,ratio:i.v,er:i.er,goal,stop,take});
+@@ -215,7 +218,16 @@
+    const lastClose=d.closedPrice(s,t-M);
+    ok(p.edge>0&&p.since<=p.signal+4*M);
+    if(lastClose>=p.edge&&px>=p.edge)exit(d,s,t,'收回前低');
+-  }
++   else {
++    const net=fillExit(p,quotes[s].trade).net;
++    const f=d.five(p.signal,p.edge,t,px,'持仓',net);
++    if(f.alert&&net<=0){
++     if(d.mode2==='D')p.dueExit=t+M;
++     else if('APTV'.includes(d.mode2))exit(d,s,t,'半程失效');
++    }
++   }
++  }
++  else if(p.dueExit===t)exit(d,s,t,'延迟失效');
+   else if(d.allGuard||p.kind==='tap'&&'PGB'.includes(d.method)){
+    const net=fillExit(p,quotes[s].trade).net;
+    p.best=Math.max(p.best??-Infinity,net);
+@@ -256,12 +268,9 @@
+ 
+   if(s==='ETHUSDT'&&d.watch&&t===d.watch.i.bar+6*M){
+    const p=d.watch,last=d.closedPrice(s,t-M),now=quotes[s].price;
+-   const lead=d.closedPrice('BTCUSDT',t-M)<d.closedPrice('BTCUSDT',p.i.bar);
+-   const why=d.positions[s]||offers.has(s)?'冲突':
+-    last>=p.edge||now>=p.edge?'收回':
+-    !lead?'不同步':
+-    p.i.close-now>.5*p.i.atr?'追价':
+-    enter(d,s,t,{...p.i,released:true},rules[s]);
++   const f=d.five(p.i.bar,p.edge,t,now,'待开',null);
++   const why=d.positions[s]||offers.has(s)?'冲突':!f.follow?'未守住':enter(d,s,t,{...p.i,released:true},rules[s]);
++   f.result=why;
+    d.logWatch(p,t,why);delete d.watch;
+   }
+   if(s==='BTCUSDT'&&d.probe){
