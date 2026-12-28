@@ -1,0 +1,18 @@
+{
+  "reference/engine.mjs": "17a62abbc0777d121f512186f80f94d4dcd9be83b1e4a01403362f1882caa1f5",
+  "reference/candidate.mjs": "b0838070e1c292769e246d91cdac53dd35ab55fe6986c0f536ceb970cb23d9d6",
+  "reference/adaptive.mjs": "c2c751f6e8793a6ba99df74072d985bb262c9aebf9891bc39efe37275d5cbf37",
+  "reference/market.mjs": "45a7357c7ce937f094a24c9e2eb31f5b1dffbfa11fc1a1e7ffe50651a409ac5a",
+  "reference/fast.mjs": "f848a1f7ca6f71a3404ca7ab50401abe2996a6d523fcb56a1c1cddc1c3e85cc0",
+  "A/engine.mjs": "17a62abbc0777d121f512186f80f94d4dcd9be83b1e4a01403362f1882caa1f5",
+  "A/candidate.mjs": "b0838070e1c292769e246d91cdac53dd35ab55fe6986c0f536ceb970cb23d9d6",
+  "A/adaptive.mjs": "c2c751f6e8793a6ba99df74072d985bb262c9aebf9891bc39efe37275d5cbf37",
+  "A/market.mjs": "45a7357c7ce937f094a24c9e2eb31f5b1dffbfa11fc1a1e7ffe50651a409ac5a",
+  "A/fast.mjs": "f848a1f7ca6f71a3404ca7ab50401abe2996a6d523fcb56a1c1cddc1c3e85cc0",
+  "A2/engine.mjs": "7749e7ad2fda6b1c9cdfc3c2e9f4e0d4add1fd28a35b79f05862dcb0b3ff1ea3",
+  "A2/candidate.mjs": "b0838070e1c292769e246d91cdac53dd35ab55fe6986c0f536ceb970cb23d9d6",
+  "A2/adaptive.mjs": "c2c751f6e8793a6ba99df74072d985bb262c9aebf9891bc39efe37275d5cbf37",
+  "A2/market.mjs": "45a7357c7ce937f094a24c9e2eb31f5b1dffbfa11fc1a1e7ffe50651a409ac5a",
+  "A2/fast.mjs": "f848a1f7ca6f71a3404ca7ab50401abe2996a6d523fcb56a1c1cddc1c3e85cc0",
+  "cloudtest.mjs": "08d33e8bd3e69f1d6fc34bf8fd225fe666ff884d3feeb4edfe4cc2a79c66f7c7"
+}

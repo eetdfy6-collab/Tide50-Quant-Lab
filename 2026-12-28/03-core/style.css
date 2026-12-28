@@ -1,0 +1,21 @@
+
+:root{--ink:#172e39;--teal:#006554;--thin:#d7e2e1;--warm:#914418}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f3f6f5;color:var(--ink);font:16px/1.72 "Microsoft YaHei",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div,nav>div{width:min(1080px,94%);margin:auto}
+header{background:#112f3b;color:#f8fcfc;border-bottom:4px solid #4fbba4}header>div{padding:36px 10px 32px}
+small,.eyebrow{font-size:13px;letter-spacing:.04em}header small{color:#bde9dc}h1{font-size:clamp(27px,4vw,42px);margin:10px 0 2px;line-height:1.35}
+header p{max-width:810px;margin:13px 0 0;color:#e3efec}nav{background:white;border-bottom:1px solid var(--thin)}nav>div{display:flex;flex-wrap:wrap;gap:8px 22px;padding:13px 10px}a{color:var(--teal);text-underline-offset:4px}nav a{text-decoration:none;font-size:14px;font-weight:600}
+section{margin:20px 0;background:white;padding:26px 30px;border:1px solid var(--thin);border-radius:13px}h2{text-wrap:balance;font-size:24px;line-height:1.4;margin:0 0 13px}h3{font-size:18px;margin:24px 0 5px}p{margin:9px 0 13px}strong,.eyebrow{color:var(--teal)}.eyebrow{font-weight:bold;margin-bottom:6px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}article{background:#f0f6f4;padding:15px;border-radius:10px;font-size:14px}article b{display:block;font:700 29px/1.55 Arial;color:var(--teal)}article small{color:#476069}article.bad b{color:var(--warm)}
+.scroll{overflow-x:auto;border:1px solid var(--thin);border-radius:8px;margin:14px 0 12px}table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}th,td{text-align:right;padding:10px 12px;white-space:nowrap}th{background:#e8f0f1;color:#2d4d5b}td:first-child,th:first-child{text-align:left}td{border-top:1px solid #e8eeed}tr:nth-child(even){background:#fafcfb}tr.hi{background:#def4eb;color:#004f40}tbody tr:hover{background:#fff2d9}details{margin:15px 0}summary{cursor:pointer;font-weight:600;color:var(--teal)}.note,.alert{border-left:4px solid #25856f;background:#eef8f4;padding:13px 16px;margin:14px 0}.alert{border-color:#c7753c;background:#fff5e9;color:#773b1b}.muted,footer{font-size:14px;color:#516772}footer{padding:10px 12px 34px}li{margin:8px 0}ol,ul{padding-left:22px}.bars{display:flex;align-items:flex-end;height:100px;border-top:2px dashed #bb7d53;border-bottom:1px solid #83a49e;gap:4px}.bars>div{flex:1;text-align:center;min-width:0}.bars b{background:#14866f;display:block;min-width:2px;border-radius:3px 3px 0 0}.bars>div:nth-child(n+13) b{background:#29597c}.bars small{font-size:13px}.ticks{display:flex;justify-content:space-between;font-size:13px;color:#587078;margin-top:6px}.target{font-size:13px;color:#914418;margin-top:18px}code{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:720px){section{padding:18px 15px;margin:13px 0}.cards{grid-template-columns:1fr 1fr;gap:7px}article{padding:11px 9px}article b{font-size:24px}article small{font-size:12px}h2{font-size:21px}header>div{padding:26px 5px 22px}nav>div{gap:6px 14px}body{font-size:15px}th,td{font-size:13px;padding:8px 9px}.bars{gap:2px}.bars small{font-size:10px;letter-spacing:0}}
+@media print{body{background:white;font-size:11pt}section{padding:12px;border:none}section h2,h3{break-after:avoid}nav{display:none}.scroll{overflow:visible}table{font-size:8pt}th,td{padding:5px;white-space:normal}article,.scroll,tr,.bars{break-inside:avoid}*{print-color-adjust:exact}}
+
+.heading{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+select{padding:9px 14px;border-radius:7px;max-width:100%;background:#ecf6f5;color:#15474b;font-size:15px;border:1px solid #8cbdb5}
+.chart{padding:12px 15px;border:1px solid #dae7e5;border-radius:10px;margin:20px 0}
+.grp{display:grid;grid-template-columns:108px 1fr 68px;gap:8px;align-items:center;padding:6px 0;font-size:14px}
+.track{height:12px;background:#eff4f3;border-radius:4px;overflow:hidden}
+.track b{display:block;background:#0b8970;height:100%;border-radius:4px}
+.grp:first-child b{background:#455e70}.grp:last-child b{background:#ba6829}
+.grp em{font:600 15px Arial;text-align:right}section h2{font-size:clamp(20px,3.4vw,24px)}
+li::marker{color:#008272}nav a:hover{text-decoration:underline}details[open] summary{margin-bottom:10px}

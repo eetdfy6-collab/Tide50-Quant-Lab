@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>50 U 模拟交易 · 前向检验与成本压力</title>
+<style>@@style@@
+label{font-size:14px;color:#405c65;display:block;max-width:100%}label select{display:block;margin-top:6px}
+.pos{color:var(--teal)}.neg{color:#973e16}.heat{display:grid;grid-template-columns:56px repeat(12,minmax(0,1fr));gap:4px;min-width:780px;align-items:center;font-size:13px;text-align:center}
+.heat span{padding:6px 1px}.heat .box{border-radius:5px;padding:8px 0;font:600 14px/1.6 Arial}
+.gridwrap{padding:6px;overflow-x:auto}.big{font-size:18px}.scroll.tall{max-height:482px;overflow:auto}.tall th{position:sticky;top:0;z-index:1}
+@media print{.scroll.tall{max-height:none;overflow:visible}.heat{min-width:0;font-size:9px}.heat .box{font-size:10px}.tall th{position:static}.gridwrap{padding:0}}
+</style></head><body>
+<header><div><small>潮汐　 / 　核心机制研究　 · 　BTC 与 ETH 永续合约　 · 　2026 年 12 月 28 日</small>
+<h1>50 U 模拟交易能承受几倍成本？</h1>
+<p>每个月空仓起步，月底平仓后再算收益。25 套规则中，按标准成本计算，月均净利最高的是把原版的主动止盈距离从初始止损距离的 2 倍改到 3 倍。45 个研究月里，没有一套规则实现月末翻倍。</p></div></header>
+<nav><div><a href="#risk">压力测试</a><a href="#walk">滚动前向</a><a href="#shadow">实时影子</a><a href="#result">入场与退出</a><a href="#exits">止盈与回吐</a><a href="#entries">增加交易</a><a href="#more">补充月份</a><a href="#view">分月查询</a><a href="#method">核算方法</a></div></nav>
+<main>
+<section id="risk"><div class="eyebrow">优先检验　/　保留 100 倍模拟杠杆　·　5 档止盈距离　·　3 档成本</div>
+<h2>标准成本下月均最高净赚 3.91 U。三倍压力下，5 档全部亏损。</h2>
+<p>止盈倍数指目标距离与初始止损距离的比值。成本倍数只作用于手续费、滑点和资金费。两组倍数均与杠杆参数无关。</p>
+@@sensitivity@@
+<p>压力测试每档重跑入场、出场、仓位与资金费结算。标准档按历史资金费正负计入。两档压力分别把每边手续费加至 0.10% 和 0.15%，每边不利滑点加至 0.12% 和 0.18%。每笔资金费均用绝对值乘以 2 或 3 后计作支出，包含历史上收到资金的情形。这是人为设置的严苛情景，无法涵盖跳空或流动性消失时的所有损失。</p>
+<div class="alert"><strong>集中度也值得警惕。</strong> 以 3 倍止盈为例，标准档 45 个月净盈亏相加为 +175.76 U，扣掉最赚钱的 10 笔只剩 +22.99 U。双倍压力下，由 +59.37 U 降到扣除最佳 5 笔后的 −20.27 U。若剔除 2024 年 12 月至 2025 年 2 月这段最好的连续三个月，双倍压力下其余月份平均亏 0.18 U。</div>
+<p class="muted">扣除盈利交易只用来衡量贡献集中度，保留该次回测后续仓位与交易路径。各月独立起算，月净额相加不代表一个账户持续复利的余额。</p></section>
+<section id="walk"><div class="eyebrow">时间顺序　/　每次训练 12 个月，向前检验 1 个月</div>
+<h2>滚动选择止盈距离，三倍压力下每月仅剩 0.06 U</h2>
+<p>首轮以 2024 年全年选择 2025 年 1 月的参数，随后每次向前移动 1 个月，最后检验到 2026 年 11 月。只用当时已结束的 12 个月，选标准成本下平均净收益最高的止盈距离，平手选更近的距离。三档成本使用同一个事前选择。23 个月中选了 13 次 3 倍、10 次 3.5 倍。</p>
+@@walk@@
+<p>同一段 23 个月，固定原版月均 +5.19 U，固定 3 倍止盈 +6.40 U，滚动选择 +6.56 U。双倍压力下固定 3 倍为 +4.26 U，高于滚动版的 +4.14 U。三倍压力下，滚动版 23 个月净额合计 +1.43 U，扣除最佳一笔后为 −14.21 U，月内最大回撤 36.85%。</p>
+<details><summary>展开 23 个月每轮训练、事前选择和次月结果</summary>@@windows@@</details>
+<p>参数选择遵循时间顺序，但这些行情参与过早期研究，仍有反复试验的影响。新增的 2022 年 11 月在拿到本轮数据前冻结了原版和 3 倍版，作为一次独立的历史补测。月份早于训练期，不能代替真实的未来样本。</p>
+@@extraTest@@
+<p class="muted">2022 年 11 月每币有 43,200 个交易分钟。BTC 和 ETH 分别有 124 与 122 个零成交量分钟。ETH 有几次资金费时间戳比整点晚 1 秒，按该分钟对齐。该月每版各 4 笔，样本很小。</p>
+</section>
+<section id="shadow"><div class="eyebrow">真实时间观察　/　只读公开行情</div><h2>已启动 100 天本地影子实验</h2>
+<p>北京时间 2026 年 12 月 28 日 03:15 开始，计划观察至 2027 年 4 月 7 日 03:15。原版和 3 倍止盈版各分只多、只空两个独立账本，每本 50 U，各自连续记录。与下面每月重置的单账户历史实验分开看。开始时间固定，关机或断网会减少有效观察时间。</p>
+<p>每分钟记录公共盘口、标记价、请求耗时、报价年龄和相对波动环境。发生模拟开平仓时记录模型滑点和盘口深度估算值，记录本地拒绝原因。首轮上线完成连通性测试和本地演练，尚需积累多种波动环境。交易所实际拒单与成交滑点仍未知。</p>
+<div class="note">页面为研究快照，影子实验最新状态在本机 shadow 目录的 latest.json 和“查看影子记录.cmd”中。没有真实交易、账户接入或资金操作。</div>
+</section>
+<div class="alert">以下为前一阶段的 25 套规则筛选。这里的“双倍成本”只翻倍手续费和滑点，资金费仍按历史收付。上方压力测试另计了更不利的资金费。</div>
+<section id="result"><div class="eyebrow">01　/　按标准成本，3 倍止盈的整户表现</div>
+<h2>月均净赚 3.91 U，距离目标还差 46.09 U</h2>
+<div class="cards"><article>月均结余<b>53.91 U</b><small>月度净利中位数 1.33 U</small></article><article>月末翻倍<b>0 / 45</b><small>24 赚，18 亏，3 持平</small></article><article class="bad">最差月末<b>40.63 U</b><small>2025 年 8 月</small></article><article class="bad">最大月内回撤<b>29.07%</b><small>按月内权益峰值计</small></article></div>
+<p>全期净赚的交易有 85 笔，共 173 笔，净胜率 49.13%。月均 3.84 笔，最忙的一个月也只有 10 笔。月末 100 U、至少 40 笔、净胜率至少 75% 三项同时达标的月份为零。</p>
+<div class="alert">3 倍止盈每笔平均净赚 1.02 U。若一个月正好做 40 笔，50 U 的利润目标要求平均每笔净赚 1.25 U。提高交易次数还需要找到足够多能覆盖费用的新机会。</div>
+<p>173 笔交易中，168 笔是空单，只有 5 笔是多单。样本主要检验了做空的效果，无法据此判断多单有稳定优势。云端的两个单向账户没有参与实验。</p></section>
+<section id="exits"><div class="eyebrow">02　/　保留入场条件，改变退出方式</div><h2>多赚的部分有 69% 来自一个月</h2>
+@@take@@
+<p>3 倍与 2 倍指目标价距入场价有几倍初始止损距离，仓位不变。3 倍版有 21 个月优于原版，8 个月逊于原版，16 个月持平。逐月差额合计 +27.03 U，其中 2025 年 2 月占 +18.68 U。把这个月从两组同时剔除，月均净利从原版的 2.83 U 提至 3.02 U，仅多 0.19 U。双倍成本下同样剔除后只多 0.10 U。</p>
+<div class="scroll"><table><thead><tr><th>月份范围</th><th>月数</th><th>原版月均净额 U</th><th>3 倍月均净额 U</th><th>月均差额 U</th><th>双倍成本月均差额 U</th></tr></thead><tbody>
+<tr><td>2023 年 2 至 11 月</td><td>10</td><td>+1.03</td><td>−0.22</td><td>−1.25</td><td>−1.53</td></tr>
+<tr><td>2024 全年</td><td>12</td><td>+1.59</td><td>+2.57</td><td>+0.98</td><td>+0.50</td></tr>
+<tr><td>2025 全年</td><td>12</td><td>+5.86</td><td>+8.85</td><td>+2.99</td><td>+3.11</td></tr>
+<tr><td>2026 年 1 至 11 月</td><td>11</td><td>+4.46</td><td>+3.72</td><td>−0.74</td><td>−0.38</td></tr>
+</tbody></table></div>
+<h3>原来能主动止盈的 59 笔，后来怎样了？</h3>
+<p>按同币种、同方向、同信号时刻配对。改版后仍主动止盈的 39 笔合计多赚 114.21 U，7 笔改由移动保护退出，合计少赚 44.85 U。11 笔持仓超时，合计少赚 21.14 U。另有 2 笔没有入场，少赚 19.99 U。四组在这 59 笔上合计多赚 28.23 U。其他原信号和新增交易又使整户增量降到 27.03 U。</p>
+<p class="muted">修改退出时间会影响后续仓位与可用权益。差额含这些影响，分组按未四舍五入的金额求和。各月独立，差额合计仅用于解释变化。</p>
+<div class="note"><strong>保留 3 倍版做对照，暂不替换原版。</strong> 2023 和 2026 的研究月里，3 倍版月均都落后于原版。延长持仓有时能抓到大行情，也会让部分浮盈回吐。</div></section>
+<section id="entries"><div class="eyebrow">03　/　尝试增加交易</div>
+<h2>月均 55 笔的方案，45 个月里亏了 41 个月</h2>@@overview@@
+<p>上轮强势突破规则新增 2,312 笔多单，按未扣交易摩擦的价格计算，所有研究月合计毛利 71.75 U。手续费 468.76 U，滑点 562.51 U，资金费净支出 17.04 U，这批新单净亏 976.56 U。最终整户月均亏 19.61 U。</p>
+<p>把入场限制到放量突破日高后首次回踩，新增 221 笔净亏 54.65 U。“上涨整理后再突破”曾在 2024 年 12 月做到 96.58 U，离翻倍只差 3.42 U，但它在 45 个月里亏了 31 个月，月均净亏 1.63 U。</p>
+<h3>新增 ETH 空单是否挤掉了原本更好的机会？</h3>@@shorts@@
+<p>等 ETH 放量跌破日低后再确认 5 分钟，新增的 75 笔合计净赚 20.23 U，缺少的 8 笔原信号却净赚过 21.95 U。再算相同信号的仓位、退出等差异，整户合计少赚 3.94 U。双倍费滑下这 75 笔对应的新增规则共成交 77 笔，合计净亏 23.46 U。</p>
+<p class="muted">专属成交仅统计新增逻辑开出的单。少做原单按信号匹配，少做原单净额为这些信号在原版的盈亏。全户差额为新旧方案月末权益的差额之和。多赚与少赚月数未含持平月份。</p></section>
+<section id="more"><div class="eyebrow">04　/　另外抽出的历史月份</div><h2>与 45 个月的主样本分开看</h2>
+<p>2022 年 10 月，原版与 3 倍版均未开仓，月末维持 50 U。ETH 放量跌破日低的版本收在 47.38 U，放量突破日高后首次回踩的版本收在 50.37 U。退出规则在看过 10 月后才提出，10 月又没有可用于比较这两版退出规则的交易。</p>
+<p>新增 2022 年 11 月的两版对照见上方滚动前向章节。两个补测月均不并入主样本。</p></section>
+<section id="view"><div class="eyebrow">05　/　分月查询</div><h2>切换成本与方案，检查具体月份</h2>
+<div class="heading"><label>交易规则<select id="rule"></select></label><label>手续费与滑点<select id="fee"><option value="1">标准成本</option><option value="2">双倍成本</option></select></label></div>
+<div id="cards" class="cards" aria-live="polite"></div><p id="info"></p><h3>各月净盈亏 · U</h3>
+<div class="gridwrap"><div id="heat" class="heat"></div></div><p class="muted">绿色盈利，橙色亏损，灰色为零。横线代表缺少完整月份。手机上可以左右滑动查看全部列。</p>
+<details open><summary>所选方案的逐月结果和原版差额</summary><div id="each"></div></details>
+<details><summary>按月均净额查看 25 套规则的排名</summary><div id="rank"></div></details>
+<p id="extra" class="muted"></p></section>
+<section id="method"><div class="eyebrow">06　/　口径与边界</div><h2>如何读这些数字</h2><ul>
+<li>主样本覆盖 2023 年 2 月至 11 月、2024 年 1 月至 2026 年 11 月。每个自然月按北京时间从 50 USDT 空仓开始，按实际天数回放，月末平仓。计算月均值时包含无交易月份。各方案共享行情和大量信号，不能视为相互独立的试验。</li>
+<li>单个模拟账户同时研究 BTC、ETH 两个 USDT 永续合约，可做多或做空，同一币种最多一个方向，最多两仓。全仓，杠杆参数 100 倍，按当前权益的 5% 作为单笔保证金预算，依数量步长向下取整。不补钱，无返佣。主动止盈必须净赚至少 4 U 且不低于实际保证金的 80%。止损、超时、月底结算等退出可能低于这个数。</li>
+<li>标准模型在开仓和平仓时各计手续费 0.05% 和不利滑点 0.06%，另计历史资金费。双倍成本重跑成交、止盈与后续仓位，资金费不翻倍。滑点已体现在成交价中，核算时只扣一次。胜率用净盈利笔数除以总平仓笔数。</li>
+<li>15 分钟信号取已收盘数据，常规入场至少延后一分。日高日低参考信号之前的 24 根完整小时线和当前小时已收完的 15 分钟线。放量使用前 20 根 15 分钟成交量的中位数。最大回撤为单月内模拟权益相对先前峰值的最大跌幅，按分钟检查，可与最差月末出现在不同月份。</li>
+<li>行情来自 <a href="https://www.okx.com/historical-data">OKX 公开历史数据</a> 与 <a href="https://www.okx.com/docs-v5/en/">OKX 公共行情接口</a>。一分钟成交价和标记价无法还原逐笔成交顺序、盘口深度、排队与交易所的完整强平过程。账户参数为研究假设，未核验真实下单可行性。</li>
+<li>在同一段历史上比较多套条件容易高估表现。月末余额、费滑、资金费、信号与入场先后、仓位和主动止盈门槛均做了逐笔核查。样本均值只能描述回测，不能作为下个月的收益预测。</li>
+</ul></section><footer>本地模拟研究　·　所有数值以未舍入记录计算　·　页面离线可用</footer></main>
+<script>
+const stats=@@summary@@, accounts=@@month@@;
+const el=id=>document.getElementById(id), num=x=>x.toFixed(2), sign=x=>(x>0?'+':'')+num(x), pc=x=>num(x)+'%';
+const val=x=>'<span class="'+(x<0?'neg':'pos')+'">'+sign(x)+'</span>';
+const show=(id,heads,rows)=>el(id).innerHTML='<div class="scroll tall" tabindex="0"><table><thead><tr>'+heads.split(' ').map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const card=(title,n,s,bad)=>'<article class="'+(bad?'bad':'')+'">'+title+'<b>'+n+'</b><small>'+s+'</small></article>';
+el('rule').innerHTML=stats.filter(q=>q.cost===1).map(q=>'<option value="'+q.code+'">'+q.title+'</option>').join('');
+el('rule').value='triple';
+function draw(){
+ const code=el('rule').value,cost=Number(el('fee').value),list=stats.filter(q=>q.cost===cost).sort((a,b)=>b.mean-a.mean),a=list.find(q=>q.code===code);
+ const subset=accounts.filter(r=>r.code===code&&r.cost===cost),m=subset.filter(r=>r.month>='2023').sort((a,b)=>a.month.localeCompare(b.month));
+ el('cards').innerHTML=card('月均净盈亏 U',sign(a.mean),'中位数 '+sign(a.median)+' U',a.mean<0)+card('月均成交',num(a.permonth),'净胜率 '+pc(a.wr))+card('亏损月份',a.loss+' / 45','最差余额 '+num(a.worst)+' U',true)+card('最大月内回撤',pc(a.dd),'最低权益 '+num(a.lowest)+' U',true);
+ el('info').innerHTML='最高月末余额 <strong>'+num(a.best)+' U</strong>（'+a.bestmonth+'），达到 40 笔的有 '+a.n40+' 个月，月末翻倍 '+a.double+' 个月，三项同时达标 '+a.allpass+' 个月。';
+ let cells='<span>年份</span>'+Array.from({length:12},(_,i)=>'<span>'+(i+1)+'月</span>').join('');
+ for(let year=2023;year<=2026;year++){
+  cells+='<span>'+year+'</span>';
+  for(let k=1;k<=12;k++){
+   const label=year+'-'+String(k).padStart(2,'0'),r=m.find(x=>x.month===label);
+   if(!r){cells+='<span>—</span>';continue;}
+   const v=r.net,color=v===0?'#eee':('rgba('+(v>0?'38,162,125':'226,108,44')+','+(.10+Math.min(.37,Math.abs(v)/70))+')');
+   cells+='<span class="box" style="background:'+color+'" title="'+label+' 月末 '+num(r.eq)+' U，成交 '+r.count+' 笔">'+sign(v)+'</span>';
+  }
+ }
+ el('heat').innerHTML=cells;
+ show('each','月份 月末U 净盈亏U 相对原版U 成交 胜率 回撤 费滑U 资金费U 最低权益U',m.map(r=>[r.month,num(r.eq),val(r.net),val(r.diff),r.count,r.count?pc(100*r.win/r.count):'—',pc(r.dd),num(r.fee+r.slip),sign(r.fund),num(r.low)]));
+ show('rank','规则 月均净额U 月中位数U 月均笔数 胜率 最差余额U 亏损月数 最大回撤 翻倍月数',list.map(r=>[r.code===code?'<strong>'+r.title+'</strong>':r.title,val(r.mean),sign(r.median),num(r.permonth),pc(r.wr),num(r.worst),r.loss,pc(r.dd),r.double]));
+ const oct=subset.find(r=>r.month==='2022-10');
+ el('extra').textContent='另列 2022 年 10 月，共成交 '+oct.count+' 笔，月末 '+num(oct.eq)+' U。以上 45 个月的统计不含 2022 年。';
+}
+el('fee').onchange=el('rule').onchange=draw;draw();
+</script></body></html>

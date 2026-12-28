@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>潮汐 · 核心交易机制第一轮</title>
+<style>
+:root{--ink:#172e39;--teal:#006554;--thin:#d7e2e1;--warm:#914418}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f3f6f5;color:var(--ink);font:16px/1.72 "Microsoft YaHei",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div,nav>div{width:min(1080px,94%);margin:auto}
+header{background:#112f3b;color:#f8fcfc;border-bottom:4px solid #4fbba4}header>div{padding:36px 10px 32px}
+small,.eyebrow{font-size:13px;letter-spacing:.04em}header small{color:#bde9dc}h1{font-size:clamp(27px,4vw,42px);margin:10px 0 2px;line-height:1.35}
+header p{max-width:810px;margin:13px 0 0;color:#e3efec}nav{background:white;border-bottom:1px solid var(--thin)}nav>div{display:flex;flex-wrap:wrap;gap:8px 22px;padding:13px 10px}a{color:var(--teal);text-underline-offset:4px}nav a{text-decoration:none;font-size:14px;font-weight:600}
+section{margin:20px 0;background:white;padding:26px 30px;border:1px solid var(--thin);border-radius:13px}h2{text-wrap:balance;font-size:24px;line-height:1.4;margin:0 0 13px}h3{font-size:18px;margin:24px 0 5px}p{margin:9px 0 13px}strong,.eyebrow{color:var(--teal)}.eyebrow{font-weight:bold;margin-bottom:6px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}article{background:#f0f6f4;padding:15px;border-radius:10px;font-size:14px}article b{display:block;font:700 29px/1.55 Arial;color:var(--teal)}article small{color:#476069}article.bad b{color:var(--warm)}
+.scroll{overflow-x:auto;border:1px solid var(--thin);border-radius:8px;margin:14px 0 12px}table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}th,td{text-align:right;padding:10px 12px;white-space:nowrap}th{background:#e8f0f1;color:#2d4d5b}td:first-child,th:first-child{text-align:left}td{border-top:1px solid #e8eeed}tr:nth-child(even){background:#fafcfb}tr.hi{background:#def4eb;color:#004f40}tbody tr:hover{background:#fff2d9}details{margin:15px 0}summary{cursor:pointer;font-weight:600;color:var(--teal)}.note,.alert{border-left:4px solid #25856f;background:#eef8f4;padding:13px 16px;margin:14px 0}.alert{border-color:#c7753c;background:#fff5e9;color:#773b1b}.muted,footer{font-size:14px;color:#516772}footer{padding:10px 12px 34px}li{margin:8px 0}ol,ul{padding-left:22px}.bars{display:flex;align-items:flex-end;height:100px;border-top:2px dashed #bb7d53;border-bottom:1px solid #83a49e;gap:4px}.bars>div{flex:1;text-align:center;min-width:0}.bars b{background:#14866f;display:block;min-width:2px;border-radius:3px 3px 0 0}.bars>div:nth-child(n+13) b{background:#29597c}.bars small{font-size:13px}.ticks{display:flex;justify-content:space-between;font-size:13px;color:#587078;margin-top:6px}.target{font-size:13px;color:#914418;margin-top:18px}code{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:720px){section{padding:18px 15px;margin:13px 0}.cards{grid-template-columns:1fr 1fr;gap:7px}article{padding:11px 9px}article b{font-size:24px}article small{font-size:12px}h2{font-size:21px}header>div{padding:26px 5px 22px}nav>div{gap:6px 14px}body{font-size:15px}th,td{font-size:13px;padding:8px 9px}.bars{gap:2px}.bars small{font-size:10px;letter-spacing:0}}
+@media print{body{background:white;font-size:11pt}section{padding:12px;border:none}section h2,h3{break-after:avoid}nav{display:none}.scroll{overflow:visible}table{font-size:8pt}th,td{padding:5px;white-space:normal}article,.scroll,tr,.bars{break-inside:avoid}*{print-color-adjust:exact}}
+</style></head>
+<body><header id="top"><div><small>潮汐研究　 /　 OKX 永续合约模拟　 /　 2026.12.28</small><h1>核心交易机制 · 第一轮优化</h1><p>01 至 07 继续研究，08 至 17 暂缓。对比 26 个版本之后，最紧迫的两个问题是止损穿价造成的大额亏损，以及现有信号覆盖不了每月 40 笔的目标。未更改任何运行中的模拟盘。</p></div></header>
+<nav><div><a href="#decision">结论</a><a href="#risk">穿价与仓位</a><a href="#supply">每月机会</a><a href="#entry">入场确认</a><a href="#long">独立做多</a><a href="#year">跨年验证</a><a href="#method">口径与复核</a></div></nav>
+<main><section id="decision"><div class="eyebrow">研究版 LG　 /　 100 USDT 起步　 /　 连续 699 天</div>
+<h2>少做两笔亏损单，仍未达标</h2>
+<div class="cards"><article class="bad">净胜率<b>53.61%</b><small>52 胜 / 97 笔，目标 ≥75%</small></article><article class="bad">月均开仓<b>4.22 笔</b><small>0 / 23 个月达到 40 笔</small></article><article>最大回撤<b>30.40%</b><small>原版 36.22%，缩小 5.82 个百分点</small></article><article>期末模拟权益<b>953.39 U</b><small>原版 789.31 U，均按权益复投</small></article></div>
+<p>在原趋势版基础上，保留两个条件继续观察。第一，当 BTC、ETH 过去 24 小时都与拟开仓方向相反时，放弃信号。第二，回踩单每次确认前的 5 个完整一分钟收盘价都要守在关键位的正确一侧，仍需突破回踩极值才入场。任一次确认窗口失守即取消。</p>
+@@main@@
+<p class="muted">主区间按北京时间 2025-01-01 至 2026-11-30 统计。双倍成本独立重跑，成交笔数可能改变。横向滑动查看表格全部列。</p>
+<div class="note">主区间改善全部来自 24 小时方向过滤。2025 年 1 月 21 日和 4 月 11 日的 BTC 空单原本分别净亏 11.05 U 和 17.00 U。少亏约 28.05 U，复投和合约数量取整把期末差额放大到 164.08 U。2026 年 1 至 11 月独立起算时，两版均为 281.60 U，改进没有重复出现。</div>
+<p>另加“收回即取消”的版本在主区间净胜率最高，为 56.98%，但 2023 年分段仅余 96.87 U，频率也进一步下降。保留它作对照。当前没有版本通过全部要求。</p></section>
+<section id="risk"><div class="eyebrow">01　成交与止损　 /　 04　单笔和双币风险</div><h2>一次穿价把预计 6.74% 的亏损扩大到 13.05%</h2>
+<p>主候选最差的一笔相对亏损发生在 2025 年 8 月 29 日。ETH 空单开在 4,326.50，止损线 4,377.84，分钟回放含滑点的退出价为 4,435.06。按止损线及费用预计亏损 6.74%，实际模拟净亏 26.99 U，占开仓前权益 13.05%。这笔缺少同精度的秒级复核，不能据此断言秒级退出会省下差额。</p>
+<h3>提前检查止损能否少亏</h3><p>两笔云端旧户交易与研究版分列。用标记价秒线的高低点找首次触线，等该秒走完，再取后续有成交的秒线开价估算退出。1 秒表示触线所在秒的下一整秒。成交量只用来排除无成交的价格，无法复原当时的订单簿。</p>
+@@seconds@@
+<p class="muted">¹ 研究版每笔按原开仓名义 500 U 等比例折算变化，正数表示改善，不能相加为账户收益。旧户两列按原数量列净额，原记录分别为 −4.66 U、−7.04 U。6 笔研究版样本只含初始止损，未混入移动保护。旧户首次触线所在秒到记账约 49、55 秒。</p>
+<div class="alert">下一秒退出只让 6 笔中的 1 笔少亏。ETH 旧户按触线后第 15 秒估算反而亏 10.03 U。样本太少，不能选择这张表里表现最好的延迟作为执行规则。</div>
+<details><summary>入场延迟测试 · 21 笔 × 8 个时间点</summary>@@entry@@
+<p>固定已获准入场的 21 笔研究版空单和数量，调整首笔成交价，重算止损、止盈、移动保护、资金费和退出，入场秒之前的价格不参与止损。后续继续逐分钟检查，超时取首个满足 12 小时的整分钟。结果只度量入场价和时点的敏感性，不重排组合及后续信号。第 5 百分位按最近秩法取 21 笔中第 2 差的一笔。</p>
+<p>2026 年 12 月 3 日 18:01 的 ETH 空单，整分进场净亏 0.62 U，推迟 15 秒后净赚 2.51 U。旧户 BTC 用整分价重建的止损线在原持仓观察期内没有被触及，延后 10 或 15 秒则触及。旧户 ETH 八个入场时点均触及初始止损。两个旧户案例原本就不满足研究版条件，未计为新规则避损。</p></details>
+<h3>把风险限制加在开仓前</h3>@@riskcases@@
+<p>单笔 10% 按计划止损价、退出滑点和双边手续费估算，超过当时权益 10% 放弃信号。合计 10% 另加已有仓从当前标记价到止损的剩余风险。旧仓已保护方案在单笔 10% 的基础上，要求同向旧仓已移动止损。三种规则都挡不住上述穿价。更严的单笔 5% 方案在双倍成本下零成交，不能视为保护成功。</p>
+@@risktable@@
+<p class="muted">首月为 2025 年 1 月。最差单笔为净损益除以开仓前权益。逆跳列在每个估值时点假设双币同步向组合不利方向瞬间跳价，列出最大浮亏占当时权益的比例。10% 列按跳价后权益低于模拟维持压力线的最大缺口计，压力线为跳后名义金额 ×（0.4% ＋ 单边费率）。仅作压力对照，未模拟真实强平、补仓或穿仓追偿。</p>
+<p>限制同向双仓能明显减小跳价风险，但 2026 年 12 月 1–25 日的分段期末权益从 116.52 U 降至 84.88 U。下一轮先用最差单和双仓重叠时段验证穿价后的风险预算。保持每笔 5% 保证金和原杠杆，不因连亏暂停。</p></section>
+<section id="supply"><div class="eyebrow">07　机会与开仓频率</div><h2>有 @@incapable@@ 个月，原有信号全部成交也不足 40 笔</h2>
+<p>在原信号生成逻辑不变、每个信号最多开一笔的前提下，先忽略等待、持仓冲突、价格偏离和其他过滤，逐月数所有可用信号。2026 年 8 月原有分支只有 14 个信号。即使把原规则关闭的直接突破做多也算上，仍有 @@whole@@ 个月不够，2026 年 5 月有 36 个，10 月有 39 个。</p>
+<div class="target">每月目标 40 笔</div>@@bars@@<div class="ticks"><span>2025.01　绿色</span><span>2026.01　蓝色</span><span>2026.11</span></div>
+<p class="muted">图中为主候选按开仓月统计的实际模拟成交数，最高 11 笔，三个月零成交。目标要求每个自然月都达标。</p>
+<details><summary>逐月核对信号与成交</summary>@@capacity@@<p>原分支排除原版已关闭的直接突破和快速拉升做多。全分支包含这两类，未计另写的独立多头规则。对离月末不足一小时的信号，最多延后 59 分钟的可能月份也计入，形成宽松上限。改变信号生成逻辑后应重新计算。</p></details>
+@@free@@<p>单独去掉三个主要过滤条件都提高了成交数，同时压低净胜率和期末权益。下一轮优先找到能在缺单月份独立产生盈利机会的入场依据，按月复核新增净收益和被挤掉的交易。</p></section>
+<section id="entry"><div class="eyebrow">02　破位失效　 /　 03　回踩确认</div><h2>保留二次确认，收回即取消继续对照</h2>
+@@back@@
+<ul><li><b>BTC 空单。</b>跌破后的等待期内，首根完整 15 分钟线收回原边界即取消，少做了原来的 8 笔亏损和 4 笔盈利，原账本分别合计亏 105.67 U、赚 59.69 U，另新增 1 笔赚 4.57 U。2023 年分段却从 99.34 U 降至 89.11 U。连续两次收回才取消，主区间少做 3 亏 1 盈，2023 年降至 85.41 U。两个方案均不直接启用。</li>
+<li><b>回踩确认。</b>原版在信号后第 6、11、16 分钟依次核对，收盘和当前价都要突破回踩极值。取消等待后，新增 35 笔中 23 笔亏损，同时漏掉原来 3 笔盈利和 1 笔亏损。新增交易合计净亏约 128.91 U。只等第一次检查又会错过一些后续机会。</li>
+<li><b>增加守位条件。</b>主区间没有改变入场。2023 年和 2024 年分别少做了一笔亏损回踩单，分别约 9.75 U、3.64 U。两个案例只支持继续观察。</li></ul>
+<p class="muted">按合约、信号时间、方向配对。少做的金额来自原账户，新增金额来自重跑账户。相同信号仍可能改变成交时点、仓位和费用，以上金额不能直接相加得到最终权益差。</p></section>
+<section id="long"><div class="eyebrow">06　独立做多</div><h2>新增最多的做多机制，90 笔里只有 37 笔盈利</h2>
+@@longs@@
+<p>前三组只在原信号为空、小时趋势非空头时补充。上涨回调要求前一根 15 分钟阴线回踩并守住此前 20 根均线。前低收回要求前一根刺破再收回此前 20 根最低。突破守位要求前一根收在此前 20 根最高上方，后一根低点不失守。三组均要求最新一根阳线收过前一根高点，继续执行原来的双币同步、波动和空间过滤。</p>
+<p>另外两组分别放开普通突破与快速拉升做多。快速拉升要求本币三个 5 分钟段连续上涨且另一个币种在该 15 分钟内同涨。此组新增 34 笔，净贡献为正，但 2024 年双倍成本只剩 25.09 U。五组主区间均未挤掉原空单。每币的多单统计包含原有多单，新增列仅计算额外成交。以上五组没有进入主候选。</p></section>
+<section id="year"><div class="eyebrow">05　行情环境与跨年失效</div><h2>早期年份提高成本后仍亏损</h2>@@years@@
+<p>各行从 100 U 单独起算，只用于观察阶段差异。连续 699 天的主账户没有月末重置或追加本金。不能把这些重叠区间的收益相加。2024 年主候选常规成本最终盈利，期间最低却到过 58.46 U。2023 和 2024 两段双倍成本均无法保住本金。</p>
+<div class="alert">新增检验段在确定主候选后补取。23 天只出现 6 笔交易，主候选和原版的成交相同，常规成本 106.09 U，双倍 99.91 U。这段没有新增的有效区分证据。</div>
+<p class="muted">新增段使用 2022 年 8 月 8 日至 30 日双币各 33,120 根一分钟标记价和成交价，另取前 60 天用于已有指标及延续率预热。8 月 11、18、25 日各有一段双币零成交，每个币合计 25 分钟。没有一笔该段持仓覆盖这些分钟，但回看数据可能受影响。该段时间早于主要研究期，不是前瞻实盘验证。其余多个历史区间此前已用于筛选，同样存在过拟合风险。</p></section>
+<section id="method"><div class="eyebrow">研究记录　 /　 只用于模拟</div><h2>复核与接续</h2>
+<details><summary>展开 26 个版本的全量对照</summary>@@full@@<p>为便于核对，表中 LG 为原趋势研究版，guard 为主候选，check 另加 BTC 收回取消，shield 另限同向第二仓。其余以复算包说明为准。后加的三种 10% 风险测试没有用新增检验段挑选。每个分段均从 100 U 起算。</p></details>
+<p><b>资金规则。</b>BTC、ETH 永续模拟共用 100 U，100 倍全仓。每笔保证金预算为开仓前权益 5%，按合约步长向下取整，同币一仓，最多两仓。单边手续费 0.05%、滑点 0.06%，历史资金费，零返佣。压力测试将手续费和滑点同时翻倍，重新计算交易。主动止盈净额至少 4 U 且不低于实际保证金的 80%。不因连续亏损停单。</p>
+<p><b>统计规则。</b>胜率按净盈利笔数除以全部已平仓笔数，频率按北京时间开仓月计。回撤为模拟引擎估值时点的峰谷回落，未测得全部分钟内的真实最低权益。净值不包含网格、独立多空两户和其他模拟盘。真实交易的强平、深度、排队、网络延迟均未完整建模。</p>
+<p><b>核验范围。</b>共核对 @@auditN@@ 份版本与区间账本，含重叠区间，不能当作独立样本。对照旧版 14 份账本、600 条交易记录，复核各版本手续费、滑点、资金费、数量、净额、止盈门槛、月度笔数。研究版 21 笔的整分重放逐笔匹配原始净额、出场时间与原因。逐秒行情仅用于局部敏感性检验，未替换 699 天账户的分钟回放。</p>
+<p>行情说明见 <a href="https://www.okx.com/docs-v5/en/">OKX API 文档</a> 和 <a href="https://www.okx.com/historical-data">OKX 历史行情</a>。成交秒线保留量和开高低收，标记价与成交价分开。前两笔云端旧户引用 2026-12-28 已留存的复盘快照，未查询实时账户。</p>
+<h3>下一轮仍限 01–07 项</h3><ol><li>先重放穿价最重的交易和双币重合持仓，按跳价后的实际风险评估能否守住本金。</li><li>针对缺少机会的月份检验新的独立做多机制，保留单币、方向和新增净贡献明细。</li><li>冻结候选后继续按时间顺序验证，跟踪所有新增与被拦截的信号。达到净胜率与逐月频率目标，并通过本金风险和跨期复核后，再考虑外围机制。</li></ol></section>
+<footer>潮汐研究 · 2026 年 12 月 28 日　　<a href="#top">回到顶部</a>　　全部数值为历史模拟，不代表当前余额或未来收益。</footer></main></body></html>
+
+

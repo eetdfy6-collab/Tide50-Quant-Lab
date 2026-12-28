@@ -1,0 +1,66 @@
+--- a/A/engine.mjs
++++ b/A/engine.mjs
+@@ -1,6 +1,6 @@
+ // A single, independently funded paper portfolio. Never submits an exchange order.
+ import {offersAt} from './candidate.mjs';
+-export const H=3600000,M=60000,SPAN=15*M,DAY=24*H,LIFE=15*DAY;
++export const H=3600000,M=60000,SPAN=15*M,DAY=24*H,LIFE=699*DAY;
+ export const RUN='tide100-pull-v1',LEVERAGE=100,F=.0005,SL=.0006;
+ export const pairs=Object.freeze(['BTCUSDT','ETHUSDT']);
+ export const policy=Object.freeze({initial:100,leverage:LEVERAGE,share:.05,margin:'cross',maxPositions:2,mode:'one-way',strategy:'pull',fee:F,slippage:SL,hold:12*H,life:LIFE});
+--- a/A2/engine.mjs
++++ b/A2/engine.mjs
+@@ -1,6 +1,6 @@
+ // A single, independently funded paper portfolio. Never submits an exchange order.
+ import {offersAt} from './candidate.mjs';
+-export const H=3600000,M=60000,SPAN=15*M,DAY=24*H,LIFE=15*DAY;
++export const H=3600000,M=60000,SPAN=15*M,DAY=24*H,LIFE=699*DAY;
+ export const RUN='tide100-pull-v1',LEVERAGE=100,F=.001,SL=.0012;
+ export const pairs=Object.freeze(['BTCUSDT','ETHUSDT']);
+ export const policy=Object.freeze({initial:100,leverage:LEVERAGE,share:.05,margin:'cross',maxPositions:2,mode:'one-way',strategy:'pull',fee:F,slippage:SL,hold:12*H,life:LIFE});
+--- a/cloudtest.mjs
++++ b/cloudtest.mjs
+@@ -4,11 +4,11 @@
+ import assert from 'node:assert/strict';
+ import {pricePlan,resolveSignal} from './reference/market.mjs';
+ const base=path.dirname(fileURLToPath(import.meta.url));
+-const trend=path.resolve(process.env.TREND_HOME||path.join(base,'../01-trend'));
++const trend=path.resolve(process.argv[4]);
+ process.chdir(trend);
+-const {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars}=await import(pathToFileURL(path.join(trend,'lab/src/inputs.mjs')));
++const {M,H,Q,DAY,begin,until,x,pairs,cn,funds,lots,tiers,bars}=await import(pathToFileURL(path.join(trend,'fade/valid.mjs')));
+ const extra=process.argv.includes('--retest');
+-const variants=extra?['R','F','T','R2','F2','T2']:['A','B','A2','B2'],engine={};
++const variants=extra?['R','F','T','R2','F2','T2']:['A','A2'],engine={};
+ for(const n of variants)engine[n]=await import('./'+(extra?(n.endsWith('2')?'A2':'A'):n)+'/engine.mjs');
+ const map=f=>Object.fromEntries(pairs.map(s=>[s,f(s)]));
+ const rules=map(s=>({...lots[s],minqty:lots[s].min,maxqty:lots[s].max,maxLever:+tiers[s].maxLever}));
+@@ -52,7 +52,7 @@
+   if(!d.complete){
+    d.quotes=map(s=>({price:x[s].m.get(cutoff-M)[4],trade:x[s].tick.get(cutoff-M)[4],ts:cutoff}));
+    for(const ft of funds.get(cutoff)||[])v.settle(d,{...ft,t:cutoff});
+-   v.finish(d,cutoff,probe?'探针结束计价':'15 天到期');
++   v.finish(d,cutoff,g==='dev'?'15 天到期':'期末结算');
+   }
+   v.check(d);assert(d.entries===d.closed&&!d.gaps&&!d.fallback);
+   const closed=d.ledger.filter(a=>a.net!==null),id=g+'_'+cn(lo).slice(0,10)+'_'+n;
+@@ -77,13 +77,9 @@
+   out.push({id,n,g,lo:cn(lo),hi:cn(hi),count:d.entries,w:d.wins,net:d.eq-100,dd:d.dd*100,low:d.low,btc:shorts.length,bw:shorts.filter(a=>a.net>0).length,bnet:shorts.reduce((a,z)=>a+z.net,0),fees:d.fees,funding:d.funding,why:d.reason,tp:closed.filter(a=>a.reason==='主动止盈').length,ticks:d.count});
+  }
+ }
+-const intervals=label==='main'?[['dev',begin,dt('2026-01-01')],['check',dt('2026-01-01'),dt('2026-12-01')],['recent',dt('2026-12-01'),until]]:[[label,begin,until]];
+-for(const [g,lo,hi] of intervals){
+- for(let t=lo;t+15*day<=hi;t+=15*day)run(g,t,t+15*day);
+- console.log(g,'done',out.length,'cases',records.length,'rows');
+-}
+-if(label==='main')run('probe',dt('2026-12-25')+21*H,until,true);
+-const f=path.join(base,label+(extra?'-retest':'')+'.json'),result=JSON.stringify({out,records,checks});
+-if(process.argv.includes('--save')&&!fs.existsSync(f))fs.writeFileSync(f,result);
+-assert(result===fs.readFileSync(f,'utf8'));
+-console.log('PASS',label,records.length,'closures',out.length,'cases',checks);
++assert(begin===dt('2025-01-01')&&until>=dt('2026-12-01')&&(dt('2026-12-01')-begin)/DAY===699);
++run('dev',begin,begin+15*DAY);
++run('carry',begin,dt('2026-12-01'));
++run('y25',begin,dt('2026-01-01'));
++run('y26',dt('2026-01-01'),dt('2026-12-01'));
++fs.writeFileSync(path.join(base,'answer.json'),JSON.stringify({out,records}),{flag:'wx'});

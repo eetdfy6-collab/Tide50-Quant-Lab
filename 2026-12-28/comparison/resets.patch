@@ -1,0 +1,47 @@
+--- a/range27/skip.mjs
++++ b/range27/skip.mjs
+@@ -121,7 +121,7 @@
+  }
+ const micro=process.argv.includes('--micro'),tape=micro?read('flow/book.json'):{};
+ const observations=[];
+-const runs=['LG','LGB','LGR','LGM','LGD','LGN'].flatMap(n=>[n,n+'2']);
++const runs=['LG','LGM'].flatMap(n=>[n,n+'2']);
+ const records=[],candidates=[];
+ function boxes(t,lo,g,roll){
+  const out={};
+@@ -652,24 +652,14 @@
+ }
+  for(const s of pairs)data.regimes.push({...ctx,s,...regime[s]});
+ }
+-for(const batch of intervals)if(['carry','y23','y24','y25','y26','recent','early22','winter'].includes(batch[0]))trial(...batch);
+-
+-if(compare)assert(data.matched===prior.accounts.length&&data.matchedTrades===prior.trades.length);
+-
+-
+-assert(!data.choices.length&&!data.blocks.length);
+-{
+- const old=read('fade/skip/'+label+'.json');
+- for(const n of ['LG','LG2']){
+-  for(const item of ['accounts','trades']){
+-   const x=data[item].filter(i=>i.n===n),y=old[item].filter(i=>i.n===n&&data.accounts.some(k=>k.g===i.g));
+-   assert.deepEqual(x,y);
+-   if(item==='accounts')data.matched+=x.length;else data.matchedTrades+=x.length;
+-  }
+- }
+-}
+-assert(!data.orders.length);const output={candidates,records,rules,accounts:data.accounts,trades:data.trades};
+-const raw=JSON.stringify(output),path='range27/out/'+label+'.json';
+-if(!fs.existsSync(path)&&process.argv.includes('--save'))fs.writeFileSync(path,raw,{flag:'wx'});
+-assert(fs.readFileSync(path,'utf8')===raw);
+-console.log('PASS',label,intervals.length,'periods',data.accounts.length,'accounts',data.trades.length,'trades',data.orders.length,'orders',data.matched,'baselines',data.matchedTrades,'matched trades');
++
++for(const batch of intervals)if(batch[0]==='dev'||batch[0]==='check')trial(...batch);
++trial('carry',begin,dt('2026-12-01'));
++assert(data.accounts.length===47*4);
++const ref=read('range27/out/carry.json');
++for(const group of ['accounts','trades']){
++ const a=data[group].filter(x=>x.g==='carry'),b=ref[group].filter(x=>runs.includes(x.n));
++ assert.deepEqual(a,b);
++}
++console.log('PASS full carry and cost replay',data.trades.filter(x=>x.g==='carry').length);
++fs.writeFileSync(process.argv[4],JSON.stringify({out:data.accounts,records:data.trades}),{flag:'wx'});
