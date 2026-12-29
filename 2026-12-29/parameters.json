@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "archive_date": "2026-12-29",
+  "purpose": "Offline simulation reference only. No live settings.",
+  "engine": {
+    "round": 8,
+    "model": "pure",
+    "book": "LGcomboShort",
+    "active_direction": "short",
+    "signal_mode": "B",
+    "tag": "triple",
+    "test5": "btcfirst",
+    "variant": "O",
+    "path": "U",
+    "mode2": "G",
+    "arm": "D",
+    "method": "A",
+    "extra_delay_min": 0
+  },
+  "units": {
+    "ratios": "decimal, 0.01 = 1%",
+    "prices": "USDT per coin",
+    "quantity": "coin",
+    "time": "Asia/Shanghai"
+  },
+  "account": {
+    "initial_usdt": 50,
+    "margin_mode": "cross",
+    "leverage": 100,
+    "per_entry_margin_fraction": 0.05,
+    "per_symbol_positions": 1,
+    "max_positions": 2,
+    "second_symbol_only": "BTC",
+    "same_tick_priority": [
+      "BTC",
+      "ETH"
+    ],
+    "maintenance_proxy_base": 0.004,
+    "maintenance_proxy_add_exit_fee": true,
+    "stop_risk_cap_enabled": false,
+    "daily_loss_limit_enabled": false,
+    "pyramiding": false
+  },
+  "instruments": {
+    "BTC": {
+      "symbol": "BTC-USDT-SWAP",
+      "tick": 0.1,
+      "lot_coin": 0.0001,
+      "min_coin": 0.0001,
+      "max_coin": 350,
+      "contract_unit_coin": 0.01,
+      "contract_step": 0.01
+    },
+    "ETH": {
+      "symbol": "ETH-USDT-SWAP",
+      "tick": 0.01,
+      "lot_coin": 0.001,
+      "min_coin": 0.001,
+      "max_coin": 9000,
+      "contract_unit_coin": 0.1,
+      "contract_step": 0.01
+    }
+  },
+  "inputs": {
+    "decision_clock_min": 1,
+    "signal_min": 15,
+    "trend_min": 60,
+    "closed_signal_bars": 32,
+    "closed_hour_bars": 100,
+    "signal_price": "mark",
+    "fill_price": "trade_open",
+    "max_quote_age_ms_exclusive": 30000,
+    "volume_baseline": "median",
+    "volume_bars": 20,
+    "short_volume_ratio_min": 3,
+    "atr_period": 14,
+    "atr_method": "SMA of true ranges",
+    "ema_period": 20,
+    "ema_seed": "first close of window",
+    "hour_range": 24,
+    "short_rank_lt": 0.35,
+    "long_rank_gt": 0.65,
+    "hourly_ema_lag": 3,
+    "atr_fraction_max": 0.015,
+    "signal_range_atr_max": 3
+  },
+  "environment": {
+    "amplitude_current_hours": 24,
+    "amplitude_prior_blocks": 3,
+    "minimum": "median of preceding nonoverlapping blocks",
+    "reject_both_rising_hours": [
+      24,
+      96
+    ],
+    "reject_if_either_window": true
+  },
+  "signal": {
+    "priority": [
+      "breakout",
+      "pullback",
+      "fast"
+    ],
+    "breakout": {
+      "atr_fraction_min": 0.0025,
+      "channel_bars": 20,
+      "exclude_last_bars": 2,
+      "confirmation_move_atr_max": 1.5
+    },
+    "pullback": {
+      "atr_fraction_min": 0.0033,
+      "ema_lag": 6,
+      "preceding_no_touch_bars": 6,
+      "close_to_ema_atr_max": 1.5
+    },
+    "fast": {
+      "atr_fraction_min": 0.0025,
+      "channel_bars": 20,
+      "exclude_last_bars": 1,
+      "penetration_atr_min": 0.25,
+      "lower_wick_fraction_max": 0.25,
+      "requires_peer_short_rank": true
+    }
+  },
+  "execution": {
+    "offer_delays_min": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "max_abs_mark_deviation": 0.005,
+    "btc": {
+      "all_signal_types_wait": true,
+      "bounce_ratio": 0.008,
+      "trigger": "previous_1m_mark_high",
+      "first_check_min": 2,
+      "expiry_exclusive_min": 60,
+      "require_still_below_edge": false,
+      "retry_after_touch": false,
+      "require_current_rank_at_most": 0.65
+    },
+    "eth": {
+      "direct_types": [
+        "breakout",
+        "fast"
+      ],
+      "direct_max_chase_atr": 0.5,
+      "direct_crowded_distance_R": 2,
+      "efficiency_period_hours": 24,
+      "retest_below_efficiency": 0.3,
+      "retest_window_bars": 4,
+      "retest_edge_atr_tolerance": 0.25,
+      "retest_checks_min": [
+        6,
+        11,
+        16
+      ],
+      "retest_closed_minutes": 5,
+      "retest_max_chase_atr": 0.5,
+      "fast_history_days": 30,
+      "fast_spacing_min": 180,
+      "fast_price_offsets_min": [
+        6,
+        180
+      ],
+      "fast_min_events_for_filter": 10,
+      "fast_fraction_required_gt": 0.5,
+      "fast_reclaim_check_min": 6
+    }
+  },
+  "exits": {
+    "atr_multiplier": 2,
+    "stop_ratio_min": 0.008,
+    "stop_ratio_max": 0.02,
+    "stop_price_round_short": "floor",
+    "protect_trigger_R": {
+      "BTC": 1.5,
+      "ETH": 1
+    },
+    "protection_signal": "closed_15m_after_entry",
+    "protection_move_once": 0.0025,
+    "protection_round_short": "floor",
+    "take_R": 3,
+    "take_price_round_short": "ceil",
+    "minimum_net_usdt": 4,
+    "minimum_net_fraction_of_margin": 0.8,
+    "require_both_take_and_net_goal": true,
+    "max_hold_min": 720,
+    "order": [
+      "maintenance",
+      "stop_or_adjusted_stop",
+      "take_and_net",
+      "opposite_hour_range",
+      "timeout",
+      "eth_fast_reclaim"
+    ],
+    "scale_out": false
+  },
+  "cost": {
+    "fee_per_leg": 0.0005,
+    "adverse_slip_per_leg": 0.0006,
+    "base_funding": "historical signed",
+    "stress_multiples": [
+      2,
+      3
+    ],
+    "stress_funding": "negative absolute payment times multiple"
+  },
+  "optional_flip": {
+    "enabled_in_pure": false,
+    "model": "flip",
+    "lookback_hours": 24,
+    "btc_min_return": 0.03,
+    "eth_return_gt": 0,
+    "require_green_both_signal_and_entry_for_long": true,
+    "block_new_short_if_green_at_either": true,
+    "need_independent_long_signal": true,
+    "simultaneous_opposite_positions": false,
+    "allow_reversal_same_minute": false,
+    "long_book": "LGstrongbtcLong",
+    "btc_breakout_check_min": 6,
+    "long_standard_volume_ratio_min": 1.5,
+    "long_fast_volume_ratio_min": 3,
+    "long_protection_R": 1,
+    "long_protection_signal": "minute mark open"
+  },
+  "sample": {
+    "start": "2025-01-01 00:00",
+    "end_exclusive": "2026-12-01 00:00",
+    "days": 699,
+    "base_fills": 89,
+    "ending_usdt": 1340.567818560533
+  }
+}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>潮汐 08 · 空单仓位与退出试算</title>
+<style>
+*{box-sizing:border-box}body{background:#eef2ef;color:#102e3a;margin:0;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1060px;padding:32px 4vw;margin:auto}h1,h2,p{margin:.35em 0}h1{font-size:clamp(25px,4vw,34px)}h2{font-size:19px}b{color:#106854}
+small,p{font-size:14px;color:#4b6270}header{border-top:5px solid #147466;padding:18px 0}section{background:#fff;padding:21px;border-radius:13px;border:1px solid #d5e1dd;min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1.13fr;gap:16px;margin:12px 0}
+label{display:block;color:#33535e;font-size:14px;margin:9px 0}select,input,button{font:inherit;padding:8px;color:#143a42;background:#fff;border:1px solid #b7cbc8;border-radius:6px;max-width:100%}
+select,input{width:100%;margin-top:3px}button{color:#fff;background:#165750;cursor:pointer;margin-right:6px;font-size:14px}
+.line{display:flex;justify-content:space-between;border-bottom:1px solid #e5ebe9;gap:12px;align-items:center;padding:8px 0;font-size:14px}
+.line strong{font-size:18px;text-align:right;overflow-wrap:anywhere}strong.red{color:#a63a26}strong.green{color:#087263}
+aside{margin-top:14px;background:#ecf5f2;padding:12px;border-radius:7px;font-size:14px}#err{color:#a63a26}footer{margin-top:20px}
+@media(max-width:720px){.grid{display:block}section{margin:10px 0}main{padding:16px 4vw}.line strong{font-size:16px}}
+</style></head><body><main>
+<header><b>潮汐 08　/　纯空模拟　/　2026-12-29</b><h1>空单仓位与退出试算</h1>
+<p>常规成本 · 全仓 100 倍 · 每笔权益的 5% 作保证金预算 · 手续费单边 0.05% · 滑点单边 0.06%</p></header>
+<button type="button" onclick="example(0)">第 1 笔 · BTC</button><button type="button" onclick="example(1)">第 2 笔 · ETH</button>
+<div class="grid"><section><h2>输入已确认信号的数据</h2>
+<form id="form" onsubmit="return false">
+<label>合约和入场路径<select id="pair"><option value="BTC">BTC · 等反弹</option><option value="ETH">ETH · 直接或回测后确认</option></select></label>
+<label>入场前权益（U）<input type="number" step="any" id="eq"></label>
+<label>止损参考价（U）<input type="number" step="any" id="ref"></label>
+<label>15 分钟 ATR14（价格单位）<input type="number" step="any" id="atr"></label>
+<label>入场分钟交易开盘价（滑点前）<input type="number" step="any" id="raw"></label>
+<label>预计累计资金费净额（U，支出填负）<input type="number" step="any" id="fund"></label>
+</form><p id="tip"></p><p id="err" role="alert"></p></section>
+<section><h2>试算结果</h2><div id="out" aria-live="polite"></div><aside>保护启动看新收完的 15 分钟标记收盘。主动止盈要同时通过标记价和净利门槛。若交易价跳过止损，实际损失会变化。</aside></section></div>
+<footer><p>此页只按给定输入换算仓位和价位，不判断信号有效性、剩余保证金、持仓冲突、强平或盘口成交。按线估算时假设交易开盘价等于触发价，再叠加平仓滑点。仅离线计算，不发出交易指令。</p></footer>
+<script>
+const $=id=>document.getElementById(id),keys=['eq','ref','atr','raw','fund'];
+const presets=[[50,91992.4,406.14285714285717,92667.9,0],[47.6578279,3075.71,23.1092857142857,3078.8,0]];
+function example(i){$('pair').selectedIndex=i;keys.forEach((k,j)=>$(k).value=presets[i][j]);calc()}
+function calc(){
+const sym=$('pair').value,btc=sym==='BTC',step=btc?.0001:.001,tick=btc?.1:.01;
+$('out').replaceChildren();$('err').textContent='';
+$('tip').textContent=btc?'BTC 参考价用反弹前的原信号收盘，0.8% 反弹线另算。':'ETH 直接信号用信号收盘。回测后确认用通过复核的五分钟组最后收盘。';
+const [w,ref,atr,raw,fund]=keys.map(k=>$(k).valueAsNumber);
+if(![w,ref,atr,raw].every(x=>Number.isFinite(x)&&x>0)||!Number.isFinite(fund)){$('err').textContent='请填写正数价格、ATR 和权益。资金费可填 0。';return}
+const fee=.0005,slip=.0006,e=raw*(1-slip),q=Math.floor(w*5/(e*step)+1e-10)*step;
+if(q<step||q>(btc?350:9000)){$('err').textContent='数量超过回放快照的范围，或不足最小数量。';return}
+const m=e*q/100,d=Math.min(.02,Math.max(.008,2*atr/ref)),floor=p=>Math.floor(p/tick)*tick,ceil=p=>Math.ceil(p/tick)*tick;
+const stop=floor(e*(1+d)),guard=floor(e*.9975),arm=e*(1-(btc?1.5:1)*d),take=ceil(e*(1-3*d)),goal=Math.max(4,.8*m);
+const net=x=>q*(e*(1-fee)-x*(1+slip)*(1+fee))+fund;
+const maxBuy=(e*(1-fee)+(fund-goal)/q)/((1+slip)*(1+fee));
+const fmt=(v,n=2)=>v.toLocaleString('zh-CN',{minimumFractionDigits:n,maximumFractionDigits:n});
+const row=(label,v,cls='')=>{const r=document.createElement('div'),a=document.createElement('span'),b=document.createElement('strong');r.className='line';a.textContent=label;b.textContent=v;b.className=cls;r.append(a,b);$('out').append(r)};
+const pr=v=>fmt(v,btc?1:2);
+if(btc)row('反弹触发线',fmt(ref*1.008,4));
+row('模拟空单成交价',fmt(e,5));row('数量',fmt(q,btc?4:3)+' '+sym);row('保证金 / 名义金额',fmt(m,4)+' / '+fmt(m*100)+' U');
+row('初始止损幅度',fmt(d*100,4)+'%');row('初始止损',pr(stop),'red');row('按止损价估算净额',fmt(net(stop),4)+' U',net(stop)<0?'red':'green');
+row('保护启动收盘上限',fmt(arm,5));row('移动后止损',pr(guard));row('3R 目标',pr(take),'green');
+row('主动止盈最低净额',fmt(goal,4)+' U');row('达到净额所需交易价上限',maxBuy>0?fmt(maxBuy,5):'无法达到');
+row('按目标价估算净额',fmt(net(take),4)+' U',net(take)>=goal?'green':'red');
+}
+$('form').addEventListener('input',calc);example(0);
+</script></main></body></html>
