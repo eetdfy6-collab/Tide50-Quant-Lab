@@ -1,0 +1,19 @@
+{
+  "date_beijing": "2026-12-31",
+  "collector_scope": [
+    "entry_candidate",
+    "position_open"
+  ],
+  "independent_cloud_collector_deployed": true,
+  "exchange_trading_access": false,
+  "public_ws_preflight_passed": [
+    "books5",
+    "mark-price",
+    "trades"
+  ],
+  "beijing_idle_check": {
+    "time": "14:49",
+    "recorded_second_rows": false
+  },
+  "live_active_window_storage_verified": false
+}

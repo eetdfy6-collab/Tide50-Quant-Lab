@@ -1,0 +1,64 @@
+{
+  "signal": 1741026600000,
+  "signalLocal": "2025-03-04T02:30:00+08:00",
+  "checks": [
+    {
+      "cut": 1741026900000,
+      "cutLocal": "2025-03-04T02:35:00+08:00",
+      "hashAndCounts": [
+        "11c14a190192e59c5a065960caf8c9f4950e6df42b761aba6f1a6cd0cfc39aef",
+        299,
+        9,
+        "e1e5e2219c9e1d4ad145425235d636d715634b1225649f50fc25465b5752744f",
+        141
+      ],
+      "signalPhaseCounts": {
+        "armed": 15,
+        "due": 6,
+        "completed": 6
+      },
+      "partialFastSignalCount": 1
+    },
+    {
+      "cut": 1741027200000,
+      "cutLocal": "2025-03-04T02:40:00+08:00",
+      "hashAndCounts": [
+        "a3f544c1a0e58eea21ff7736102227b18268e8bdd60952ead01f8fb48437c4b5",
+        299,
+        15,
+        "a93a7727c0f99558dc76c4c1af25a7e083f34b08e2e3eb1208cdbffb5c4d409b",
+        165
+      ],
+      "signalPhaseCounts": {
+        "armed": 15,
+        "due": 15,
+        "completed": 15
+      },
+      "partialFastSignalCount": 1
+    },
+    {
+      "cut": 1741027500000,
+      "cutLocal": "2025-03-04T02:45:00+08:00",
+      "hashAndCounts": [
+        "a3f544c1a0e58eea21ff7736102227b18268e8bdd60952ead01f8fb48437c4b5",
+        299,
+        15,
+        "a93a7727c0f99558dc76c4c1af25a7e083f34b08e2e3eb1208cdbffb5c4d409b",
+        165
+      ],
+      "signalPhaseCounts": {
+        "armed": 15,
+        "due": 15,
+        "completed": 15
+      },
+      "partialFastSignalCount": 1
+    }
+  ],
+  "fullMarchMatchesArchiveFields": [
+    "accounts",
+    "trades",
+    "stops",
+    "fastAudit",
+    "fastSignals"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "labels": [
+    "bear",
+    "bridge",
+    "y23",
+    "gap",
+    "w24",
+    "y24",
+    "w25",
+    "month",
+    "carry",
+    "recent"
+  ],
+  "checks": {
+    "baseline:accounts": 177,
+    "baseline:trades": 905,
+    "baseline:stops": 501,
+    "trades": 5345,
+    "accounts": 1062,
+    "signals": 270,
+    "events": 25057,
+    "due": 288,
+    "archived-physical-cuts": 4
+  }
+}

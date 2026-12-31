@@ -1,0 +1,39 @@
+{
+  "exactPure": {
+    "accounts": 177,
+    "trades": 905,
+    "stops": 501
+  },
+  "cuts": [
+    {
+      "cut": 1796278800000,
+      "hashAndCounts": [
+        "61e2fa21673428fbe38e9be240432f21685f4201e547a1c36a5f6118e495aec6",
+        250,
+        15,
+        "8b2deec474f65546170368e56535a9afc0299b5daddd1581c557fc65f94ce024",
+        162
+      ]
+    },
+    {
+      "cut": 1797292800000,
+      "hashAndCounts": [
+        "0b9ddc284f39ab1f8c9ec2b5f399d74c97c98f970bd9c64c7bd9b5f964a7324b",
+        1376,
+        120,
+        "0fdc219e3283ba9d28a28a935b44e3c7b07deda9c6c63aed35cedf2a1199279e",
+        699
+      ]
+    },
+    {
+      "cut": 1798300800000,
+      "hashAndCounts": [
+        "fd57d28795568e85698d77e419d5b47c5d8e74517f1b632349ee8927212e2beb",
+        2496,
+        180,
+        "746108d5526109abadcfd14fd40fd0c7b5de7d85dd610596e5bcaec66c339b73",
+        1224
+      ]
+    }
+  ]
+}

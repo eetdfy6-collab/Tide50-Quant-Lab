@@ -1,0 +1,63 @@
+{
+  "exactPure": {
+    "accounts": 177,
+    "trades": 905,
+    "stops": 501
+  },
+  "cuts": [
+    {
+      "label": "recent",
+      "cut": 1796278800000,
+      "hashAndCounts": [
+        "9e303a97eb704bfb23d1c43432245857a216b008761c0f828b319daf2be0af18",
+        250,
+        18,
+        "abdef67a6a7effcd52ae1946b48d56319ff0f0e71a7441c5696da9ec86236ba6",
+        90
+      ],
+      "dueCoveredModels": []
+    },
+    {
+      "label": "recent",
+      "cut": 1797292800000,
+      "hashAndCounts": [
+        "aeb24e6c251eda42ced87116d36fd49077d15454cfac84c0c1e5d4d62085fdda",
+        1376,
+        144,
+        "ce35ad363cea8daed461c81cc1720dd59723ab9b1b43df987b553e46ae3c069b",
+        180
+      ],
+      "dueCoveredModels": []
+    },
+    {
+      "label": "recent",
+      "cut": 1798300800000,
+      "hashAndCounts": [
+        "31003b8bdafa904f9935a031c39e94ca246c65077d3f215685cf750dbbd78dee",
+        2496,
+        216,
+        "ce35ad363cea8daed461c81cc1720dd59723ab9b1b43df987b553e46ae3c069b",
+        180
+      ],
+      "dueCoveredModels": []
+    },
+    {
+      "label": "carry",
+      "cut": 1744041600000,
+      "hashAndCounts": [
+        "c81a67f1225644969b7f759b24353a38929123ae0e79792a9be8bc2594307ff1",
+        9312,
+        668,
+        "01c61bbf9b003dbf6e8a3ca1b879c5720b092abe64500db6fb49e215d63f280e",
+        1685
+      ],
+      "dueCoveredModels": [
+        "continue6",
+        "delay6",
+        "delayEarly",
+        "hold6",
+        "holdEarly"
+      ]
+    }
+  ]
+}

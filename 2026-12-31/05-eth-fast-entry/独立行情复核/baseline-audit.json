@@ -1,0 +1,15 @@
+{
+  "base_cost_trades": 905,
+  "base_fast_origin_retest": 9,
+  "identical_base_accounts": 177,
+  "identical_base_trades": 905,
+  "identical_base_stops": 501,
+  "raw_direct_signals_matched": 270,
+  "full_cost_trades": 5345,
+  "full_accounts": 1062,
+  "full_signal_histories": 4860,
+  "full_gate_event_rows": 25057,
+  "raw_fields_read": 10804759,
+  "base_direct_fast_trades": 50,
+  "physically_truncated_prefix_matches": 3
+}

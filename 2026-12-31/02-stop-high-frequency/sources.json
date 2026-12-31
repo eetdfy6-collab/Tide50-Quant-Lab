@@ -1,0 +1,158 @@
+{
+  "sources": [
+    {
+      "symbol": "BTC",
+      "date": "2022-06-12",
+      "file": "BTC-2022-06-12.zip",
+      "first": 1654963200158,
+      "last_read": 1655047200156,
+      "sha256": "983798945e8e122d4ffad38ea22a855717acaa7beaa103a5f827f611ceec1721",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20220612/BTC-USDT-SWAP-trades-2022-06-12.zip?v=1001"
+    },
+    {
+      "symbol": "BTC",
+      "date": "2022-06-19",
+      "file": "BTC-2022-06-19.zip",
+      "first": 1655568000648,
+      "last_read": 1655587500011,
+      "sha256": "5947c31a873a423a72d2fef36ab80ce352e5ae44be1c9273a64fd98dd17d8876",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20220619/BTC-USDT-SWAP-trades-2022-06-19.zip?v=1001"
+    },
+    {
+      "symbol": "ETH",
+      "date": "2022-08-29",
+      "file": "ETH-2022-08-29.zip",
+      "first": 1661702398837,
+      "last_read": 1661743440023,
+      "sha256": "5a0f60e12ff6c9fc2115105637b1fd2f1055ff74225fde435b499574f8d7f6be",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20220829/ETH-USDT-SWAP-trades-2022-08-29.zip?v=1001"
+    },
+    {
+      "symbol": "ETH",
+      "date": "2022-09-07",
+      "file": "ETH-2022-09-07.zip",
+      "first": 1662479993486,
+      "last_read": 1662555960081,
+      "sha256": "758e97824954ea51e3a8f5c928f7a913fcdf6b02755355d409e2b3058a3adcc0",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20220907/ETH-USDT-SWAP-trades-2022-09-07.zip?v=1001"
+    },
+    {
+      "symbol": "ETH",
+      "date": "2023-03-10",
+      "file": "ETH-2023-03-10.zip",
+      "first": 1678377601288,
+      "last_read": 1678451280007,
+      "sha256": "5b8a68166e7930675afd355a3176bcc703ef52b0154d9144deceabf967b08198",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20230310/ETH-USDT-SWAP-trades-2023-03-10.zip?v=1001"
+    },
+    {
+      "symbol": "BTC",
+      "date": "2024-01-20",
+      "file": "BTC-2024-01-20.zip",
+      "first": 1705680000007,
+      "last_read": 1705686000315,
+      "sha256": "00bfe2b77abfd3071e70bc609ad1117ad8a6888cd741312ce70119be2a4c6075",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20240120/BTC-USDT-SWAP-trades-2024-01-20.zip?v=1001"
+    },
+    {
+      "symbol": "ETH",
+      "date": "2024-11-15",
+      "file": "ETH-2024-11-15.zip",
+      "first": 1731600000006,
+      "last_read": 1731602640081,
+      "sha256": "6f743cfb20de4eb0ed9e8f72f1e9b46992364f2e736c921daa47041003192d08",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20241115/ETH-USDT-SWAP-trades-2024-11-15.zip?v=1001"
+    },
+    {
+      "symbol": "BTC",
+      "date": "2024-12-03",
+      "file": "BTC-2024-12-03.zip",
+      "first": 1733155200020,
+      "last_read": 1733237580028,
+      "sha256": "10cf64ff4029d68617031fa4252e607a67b447cfd67d77bac869409d40906085",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20241203/BTC-USDT-SWAP-trades-2024-12-03.zip?v=1001"
+    },
+    {
+      "symbol": "ETH",
+      "date": "2025-02-02",
+      "file": "ETH-2025-02-02.zip",
+      "first": 1738425600220,
+      "last_read": 1738504980502,
+      "sha256": "51de56bba2be99a37bc0ea4fa122d009e2d1ff4293655d96653bed54f54827bf",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20250202/ETH-USDT-SWAP-trades-2025-02-02.zip?v=1001"
+    },
+    {
+      "symbol": "BTC",
+      "date": "2025-02-26",
+      "file": "BTC-2025-02-26.zip",
+      "first": 1740499200074,
+      "last_read": 1740515340121,
+      "sha256": "a589864819797a9b90683892c2a562892550d8f67ef99632670a59fe1a517f22",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20250226/BTC-USDT-SWAP-trades-2025-02-26.zip?v=1001"
+    },
+    {
+      "symbol": "BTC",
+      "date": "2025-03-07",
+      "file": "BTC-2025-03-07.zip",
+      "first": 1741276800101,
+      "last_read": 1741311780047,
+      "sha256": "71c936dc6e2878be3fe00fe0d012e7f99f134a16a0c468bd82e79c8039459b77",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20250307/BTC-USDT-SWAP-trades-2025-03-07.zip?v=1001"
+    },
+    {
+      "symbol": "ETH",
+      "date": "2025-04-30",
+      "file": "ETH-2025-04-30.zip",
+      "first": 1745942400008,
+      "last_read": 1746023760250,
+      "sha256": "0884c8d12edba3b6da7f00100acc9b7369022d3c20bd427819e229e405b8f692",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20250430/ETH-USDT-SWAP-trades-2025-04-30.zip?v=1001"
+    },
+    {
+      "symbol": "ETH",
+      "date": "2025-08-20",
+      "file": "ETH-2025-08-20.zip",
+      "first": 1755619200003,
+      "last_read": 1755656220072,
+      "sha256": "58a512fc0dc666e09920ef7db401fbac7574a8a378b262ec33db2d6a106aeb68",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20250820/ETH-USDT-SWAP-trades-2025-08-20.zip?v=1001"
+    },
+    {
+      "symbol": "ETH",
+      "date": "2025-08-29",
+      "file": "ETH-2025-08-29.zip",
+      "first": 1756396800004,
+      "last_read": 1756470780017,
+      "sha256": "72c909ca4c172ed6b8f797fbda24526e463b21d0c854b69caec4d50894f2f4f5",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20250829/ETH-USDT-SWAP-trades-2025-08-29.zip?v=1001"
+    },
+    {
+      "symbol": "BTC",
+      "date": "2025-11-21",
+      "file": "BTC-2025-11-21.zip",
+      "first": 1763654400002,
+      "last_read": 1763729280000,
+      "sha256": "4b994cd32aa38f630a14d3368a274923986261e5915a61ff8b63acf841c63d7f",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20251121/BTC-USDT-SWAP-trades-2025-11-21.zip?v=1001"
+    },
+    {
+      "symbol": "ETH",
+      "date": "2026-06-06",
+      "file": "ETH-2026-06-06.zip",
+      "first": 1780675200026,
+      "last_read": 1780723500004,
+      "sha256": "8f5d746b45efbbaabf663e51c60c879300a16ba093cd8ee251127793eb75ac0d",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20260606/ETH-USDT-SWAP-trades-2026-06-06.zip?v=1001"
+    },
+    {
+      "symbol": "ETH",
+      "date": "2026-11-21",
+      "file": "ETH-2026-11-21.zip",
+      "first": 1795190400027,
+      "last_read": 1795238940068,
+      "sha256": "9b32221a661e51c46a77ce2b0daedfcce9d906c467dd2c06d3a9511d55347031",
+      "url": "https://static.okx.com/cdn/okex/traderecords/trades/daily/20261121/ETH-USDT-SWAP-trades-2026-11-21.zip?v=1001"
+    }
+  ],
+  "errors": []
+}
